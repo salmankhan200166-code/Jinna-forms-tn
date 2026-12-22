@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jinna Farms | From Farm to Customer</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f7faf5;color:#203326;line-height:1.6}
+header{background:#174d2b;color:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:25px;font-weight:bold}
+.logo span{color:#c9ed9c}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 16px;font-weight:bold}
+.lang{background:#e5f5d8;color:#174d2b}
+.hero{padding:65px 6%;background:linear-gradient(120deg,#e4f3d8,#f8f8e9);text-align:center}
+.hero h1{font-size:38px;color:#174d2b;margin-bottom:12px}
+.hero p{font-size:17px;margin:10px auto;max-width:650px}
+.primary{background:#26783d;color:white;margin-top:18px}
+section{padding:45px 6%}
+.heading{text-align:center;margin-bottom:28px}
+.heading h2{color:#174d2b;font-size:27px}
+.heading p{color:#657468}
+.categories,.products,.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:16px}
+.category,.product,.feature{background:white;border:1px solid #e0e9dc;border-radius:13px;padding:20px;text-align:center;box-shadow:0 3px 12px #00000008}
+.category .emoji{font-size:35px}
+.category h3{margin-top:8px;font-size:16px}
+.product .emoji{font-size:48px;background:#edf6e8;border-radius:10px;padding:15px}
+.product h3{margin:12px 0 5px}
+.price{color:#26783d;font-weight:bold;font-size:18px}
+.note{font-size:12px;color:#7b857c;margin-top:8px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.step{background:#edf5e8;border-radius:12px;padding:22px}
+.step h3{color:#174d2b;margin-bottom:8px}
+.farmer{background:#e6f2df;text-align:center}
+.farmer p{max-width:650px;margin:12px auto}
+.info{background:white;border-radius:12px;padding:20px;margin-top:20px;text-align:left;max-width:700px;margin-left:auto;margin-right:auto}
+footer{background:#153c24;color:white;padding:30px 6%;text-align:center}
+footer a{color:#d6efc8}
+.small{font-size:12px;color:#d4e3d2;margin-top:12px}
+@media(max-width:600px){
+.hero h1{font-size:29px}
+header{justify-content:center}
+nav{justify-content:center}
+section{padding:35px 5%}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🌱 Jinna <span>Farms</span></div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#categories">Categories</a>
+    <a href="#products">Products</a>
+    <a href="#farmers">Farmers</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <button class="lang" onclick="toggleLang()">தமிழ் / English</button>
+</header>
+
+<div class="hero" id="home">
+  <h1 id="heroTitle">வயலில் இருந்து உங்கள் வீட்டிற்கு!</h1>
+  <p id="heroText">விவசாயிகளிடமிருந்து நேரடியாக புதிய விளைபொருட்களை வாங்குங்கள். விவசாயிகளுக்கும் வாடிக்கையாளர்களுக்கும் ஒரு நேரடி சந்தை.</p>
+  <a href="#products"><button class="primary" id="shopBtn">பொருட்களைப் பாருங்கள்</button></a>
+</div>
+
+<section id="categories">
+  <div class="heading">
+    <h2 id="catTitle">🌾 பொருட்கள் வகைகள்</h2>
+    <p id="catSub">விவசாயப் பொருட்களை ஒரே இடத்தில் பாருங்கள்</p>
+  </div>
+  <div class="categories">
+    <div class="category"><div class="emoji">🥬</div><h3>காய்கறிகள்</h3><p>Vegetables</p></div>
+    <div class="category"><div class="emoji">🥭</div><h3>பழங்கள்</h3><p>Fruits</p></div>
+    <div class="category"><div class="emoji">🌾</div><h3>அரிசி & தானியங்கள்</h3><p>Rice & Grains</p></div>
+    <div class="category"><div class="emoji">🫘</div><h3>பயறு வகைகள்</h3><p>Pulses</p></div>
+    <div class="category"><div class="emoji">🥥</div><h3>தேங்காய்</h3><p>Coconut</p></div>
+    <div class="category"><div class="emoji">🍯</div><h3>தேன் & வெல்லம்</h3><p>Honey & Jaggery</p></div>
+    <div class="category"><div class="emoji">🥚</div><h3>முட்டை & பால்</h3><p>Eggs & Dairy</p></div>
+    <div class="category"><div class="emoji">🌶️</div><h3>மசாலா பொருட்கள்</h3><p>Spices</p></div>
+  </div>
+</section>
+
+<section id="products">
+  <div class="heading">
+    <h2 id="productTitle">🛒 விவசாயப் பொருட்கள்</h2>
+    <p id="productSub">விவசாயிகள் பதிவிடும் பொருட்களை இங்கே பார்க்கலாம்</p>
+  </div>
+  <div class="products">
+    <div class="product">
+      <div class="emoji">🍅</div>
+      <h3>தக்காளி / Tomato</h3>
+      <p class="price">விலை விரைவில்</p>
+      <p class="note">Demo product – உண்மையான விற்பனைப் பதிவு அல்ல</p>
+    </div>
+    <div class="product">
+      <div class="emoji">🥥</div>
+      <h3>தேங்காய் / Coconut</h3>
+      <p class="price">விலை விரைவில்</p>
+      <p class="note">Demo product – உண்மையான விற்பனைப் பதிவு அல்ல</p>
+    </div>
+    <div class="product">
+      <div class="emoji">🌾</div>
+      <h3>நாட்டு அரிசி / Rice</h3>
+      <p class="price">விலை விரைவில்</p>
+      <p class="note">Demo product – உண்மையான விற்பனைப் பதிவு அல்ல</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="heading">
+    <h2 id="howTitle">எப்படி செயல்படுகிறது?</h2>
+    <p id="howSub">எளிமையான நேரடி சந்தை</p>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <h3>👨‍🌾 1. விவசாயி பதிவு</h3>
+      <p>விவசாயி தனது விளைபொருள், விலை, அளவு மற்றும் புகைப்படத்தைப் பதிவிடுவார்.</p>
+    </div>
+    <div class="step">
+      <h3>🛍️ 2. வாடிக்கையாளர் தேர்வு</h3>
+      <p>வாடிக்கையாளர் பொருளைப் பார்த்து பண்ணையில் நேரடியாக வாங்கலாம் அல்லது ஆன்லைனில் ஆர்டர் செய்யலாம்.</p>
+    </div>
+    <div class="step">
+      <h3>🚚 3. பொருள் டெலிவரி</h3>
+      <p>Courier தேர்வு செய்தால் விவசாயி பேக் செய்து Courier ஏற்பாடு செய்வார். கட்டணம் முன்பே தெரிவிக்கப்படும்.</p>
+    </div>
+  </div>
+</section>
+
+<section class="farmer" id="farmers">
+  <div class="heading">
+    <h2 id="farmerTitle">🌱 விவசாயிகளே! எங்களுடன் இணையுங்கள்</h2>
+    <p id="farmerText">உங்கள் விளைபொருட்களை அதிக வாடிக்கையாளர்களிடம் கொண்டு செல்ல Jinna Farms-ல் இணையுங்கள்.</p>
+  </div>
+  <a href="mailto:jinnafarms@example.com?subject=Farmer%20Registration">
+    <button class="primary" id="joinBtn">விவசாயியாக இணையுங்கள்</button>
+  </a>
+  <div class="info">
+    <h3>📦 வாங்கும் வசதிகள்</h3>
+    <p>✅ பண்ணைக்குச் சென்று பொருளைப் பார்த்து வாங்கலாம்.</p>
+    <p>✅ ஆன்லைனில் ஆர்டர் செய்து Courier மூலம் பெறலாம்.</p>
+    <p>✅ Courier மற்றும் பேக்கிங் கட்டணங்கள் ஆர்டருக்கு முன்பே தெரிவிக்கப்படும்.</p>
+  </div>
+</section>
+
+<section>
+  <div class="heading">
+    <h2>🤝 நம்பிக்கையான சந்தை</h2>
+  </div>
+  <div class="features">
+    <div class="feature">🔍<h3>Listing Review</h3><p>பொருள் விவரங்கள் பரிசீலிக்கப்படும்.</p></div>
+    <div class="feature">⭐<h3>Customer Ratings</h3><p>முடிக்கப்பட்ட ஆர்டர்களுக்கு மதிப்பீடு.</p></div>
+    <div class="feature">📞<h3>Customer Support</h3><p>புகார்கள் மற்றும் உதவிக்கான வசதி.</p></div>
+  </div>
+</section>
+
+<footer id="contact">
+  <h2>🌱 Jinna Farms</h2>
+  <p>From Farm to Customer</p>
+  <p>விவசாயியும் வாடிக்கையாளரும் இணையும் சந்தை.</p>
+  <p style="margin-top:12px">Contact: jinnafarms@example.com</p>
+  <p class="small">Demo website. Online orders, payments and farmer registrations are not active yet. Real contact details and business policies will be added before launch.</p>
+  <p class="small">© 2026 Jinna Farms. All rights reserved.</p>
+</footer>
+
+<script>
+let tamil = true;
+function toggleLang(){
+  tamil = !tamil;
+  document.getElementById("heroTitle").innerText = tamil ? "வயலில் இருந்து உங்கள் வீட்டிற்கு!" : "From Farm to Your Home!";
+  document.getElementById("heroText").innerText = tamil ? "விவசாயிகளிடமிருந்து நேரடியாக புதிய விளைபொருட்களை வாங்குங்கள். விவசாயிகளுக்கும் வாடிக்கையாளர்களுக்கும் ஒரு நேரடி சந்தை." : "Buy fresh farm products directly from farmers. A marketplace connecting farmers and customers.";
+  document.getElementById("shopBtn").innerText = tamil ? "பொருட்களைப் பாருங்கள்" : "Explore Products";
+  document.getElementById("catTitle").innerText = tamil ? "🌾 பொருட்கள் வகைகள்" : "🌾 Product Categories";
+  document.getElementById("catSub").innerText = tamil ? "விவசாயப் பொருட்களை ஒரே இடத்தில் பாருங்கள்" : "Explore farm products in one place";
+  document.getElementById("productTitle").innerText = tamil ? "🛒 விவசாயப் பொருட்கள்" : "🛒 Farm Products";
+  document.getElementById("productSub").innerText = tamil ? "விவசாயிகள் பதிவிடும் பொருட்களை இங்கே பார்க்கலாம்" : "Products listed by farmers will appear here";
+  document.getElementById("howTitle").innerText = tamil ? "எப்படி செயல்படுகிறது?" : "How It Works";
+  document.getElementById("howSub").innerText = tamil ? "எளிமையான நேரடி சந்தை" : "A simple direct marketplace";
+  document.getElementById("farmerTitle").innerText = tamil ? "🌱 விவசாயிகளே! எங்களுடன் இணையுங்கள்" : "🌱 Farmers! Join Us";
+  document.getElementById("farmerText").innerText = tamil ? "உங்கள் விளைபொருட்களை அதிக வாடிக்கையாளர்களிடம் கொண்டு செல்ல Jinna Farms-ல் இணையுங்கள்." : "Join Jinna Farms to reach more customers with your farm products.";
+  document.getElementById("joinBtn").innerText = tamil ? "விவசாயியாக இணையுங்கள்" : "Join as a Farmer";
+}
+</script>
+</body>
+</html>
