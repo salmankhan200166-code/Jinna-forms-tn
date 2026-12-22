@@ -239,12 +239,58 @@ Jinna Farms குழுவின் சரிபார்ப்புக்க�
 © 2026 Jinna Farms | From Farm to Customer
 </footer>
 
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-document.getElementById("farmerForm").addEventListener("submit", function(e) {
+const SUPABASE_URL = "https://euetvawahwcsnpvrwatp.supabase.co";
+const SUPABASE_KEY = sb_publishable_6ovnNfs-d5tyv6B8BrdV-w_vVsH_ZXp
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+document.getElementById("farmerForm").addEventListener("submit", async function(e) {
   e.preventDefault();
-  alert("Demo only: Your details have not been saved. Registration will be activated soon.");
+
+  const button = this.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.innerText = "Submitting...";
+
+  const farmer = {
+    farmer_name: document.getElementById("name").value.trim(),
+    mobile: document.getElementById("phone").value.trim(),
+    district: document.getElementById("district").value,
+    village: document.getElementById("village").value.trim(),
+    farm_address: document.getElementById("address").value.trim(),
+    farm_type: document.getElementById("farmType").value,
+    products: document.getElementById("products").value.trim(),
+    selling_preference: document.getElementById("delivery").value,
+    additional_details: document.getElementById("details").value.trim(),
+    consent: document.getElementById("consent").checked
+  };
+
+  try {
+    const { error } = await supabaseClient
+      .from("farmers")
+      .insert([farmer]);
+
+    if (error) throw error;
+
+    alert("Registration submitted successfully! Jinna Farms team will review your details.");
+    this.reset();
+
+  } catch (error) {
+    console.error(error);
+    alert("Registration failed. Please try again.");
+  } finally {
+    button.disabled = false;
+    button.innerText = "பதிவு செய்யவும் / Register";
+  }
 });
 </script>
+
 
 </body>
 </html>
