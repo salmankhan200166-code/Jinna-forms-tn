@@ -105,6 +105,7 @@ async function login() {
   await loadFarmers();
 }
 
+
 async function loadFarmers() {
   const list = document.getElementById("farmers");
   list.textContent = "Loading...";
@@ -140,14 +141,43 @@ async function loadFarmers() {
       " | Status: " + farmer.status;
 
     item.appendChild(details);
+
+    if (farmer.status === "pending") {
+      const approveBtn = document.createElement("button");
+      approveBtn.textContent = "Approve";
+      approveBtn.onclick = () => updateFarmerStatus(farmer.id, "approved");
+
+      const rejectBtn = document.createElement("button");
+      rejectBtn.textContent = "Reject";
+      rejectBtn.onclick = () => updateFarmerStatus(farmer.id, "rejected");
+
+      item.appendChild(approveBtn);
+      item.appendChild(rejectBtn);
+    }
+
     list.appendChild(item);
   });
 }
 
-async function logout() {
-  await db.auth.signOut();
-  location.reload();
+async function updateFarmerStatus(id, status) {
+  const action = status === "approved" ? "Approve" : "Reject";
+
+  if (!confirm(action + " this farmer?")) return;
+
+  const { error } = await db
+    .from("farmers")
+    .update({ status })
+    .eq("id", id);
+
+  if (error) {
+    alert("Update failed: " + error.message);
+    return;
+  }
+
+  alert("Farmer status updated: " + status);
+  await loadFarmers();
 }
+
 </script>
 
 </body>
