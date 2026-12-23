@@ -135,7 +135,7 @@ document.getElementById("productForm").addEventListener("submit", async function
 
     const { data: publicData } =
       supabaseClient.storage
-        .from("product-photos")
+        .from("product_photos")
         .getPublicUrl(photoData.path);
 
     // Save farmer
