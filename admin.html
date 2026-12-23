@@ -61,7 +61,7 @@ button {
 
 <script>
 const SUPABASE_URL = "https://euetvawahwcsnpvrwatp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_6ovnNfs-d5tyv6B8BrdV-w_vVsH_ZXp";
+const SUPABASE_KEY = "sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -176,8 +176,88 @@ async function updateFarmerStatus(id, status) {
 
   alert("Farmer status updated: " + status);
   await loadFarmers();
+  await loadProducts();
+}
+async function loadProducts() {
+  const dashboard = document.getElementById("dashboard");
+
+  let section = document.getElementById("productsSection");
+
+  if (!section) {
+    section = document.createElement("div");
+    section.id = "productsSection";
+    dashboard.insertBefore(section, dashboard.querySelector("button"));
+  }
+
+  section.replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Pending Products";
+  section.appendChild(heading);
+
+  const { data, error } = await db
+    .from("products")
+    .select("*")
+    .eq("status", "pending")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    section.textContent = "Error: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    section.append("No pending products.");
+    return;
+  }
+
+  data.forEach(product => {
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const details = document.createElement("p");
+    details.textContent =
+      product.product_name + " | ₹" +
+      product.price_per_kg + "/kg | Quantity: " +
+      product.quantity_kg + " kg | Harvest: " +
+      product.harvest_date;
+
+    item.appendChild(details);
+
+    if (product.photo_url) {
+      const img = document.createElement("img");
+      img.src = product.photo_url;
+      img.width = 150;
+      item.appendChild(img);
+    }
+
+    ["approved", "rejected"].forEach(status => {
+      const btn = document.createElement("button");
+      btn.textContent = status === "approved" ? "Approve" : "Reject";
+      btn.onclick = () => updateProductStatus(product.id, status);
+      item.appendChild(btn);
+    });
+
+    section.appendChild(item);
+  });
 }
 
+async function updateProductStatus(id, status) {
+  if (!confirm("Confirm " + status + " this product?")) return;
+
+  const { error } = await db
+    .from("products")
+    .update({ status })
+    .eq("id", id);
+
+  if (error) {
+    alert("Update failed: " + error.message);
+    return;
+  }
+
+  alert("Product " + status + "!");
+  await loadProducts();
+}
 </script>
 
 </body>
