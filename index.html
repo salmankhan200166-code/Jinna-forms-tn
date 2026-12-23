@@ -95,26 +95,10 @@ section{padding:35px 5%}
     <h2 id="productTitle">🛒 விவசாயப் பொருட்கள்</h2>
     <p id="productSub">விவசாயிகள் பதிவிடும் பொருட்களை இங்கே பார்க்கலாம்</p>
   </div>
-  <div class="products">
-    <div class="product">
-      <div class="emoji">🍅</div>
-      <h3>தக்காளி / Tomato</h3>
-      <p class="price">விலை விரைவில்</p>
-      <p class="note">Demo product – உண்மையான விற்பனைப் பதிவு அல்ல</p>
+  <div class="products" id="homeProducts">
+    <div id="homeProducts" class="products">
+  <p>Loading products...</p>
     </div>
-    <div class="product">
-      <div class="emoji">🥥</div>
-      <h3>தேங்காய் / Coconut</h3>
-      <p class="price">விலை விரைவில்</p>
-      <p class="note">Demo product – உண்மையான விற்பனைப் பதிவு அல்ல</p>
-    </div>
-    <div class="product">
-      <div class="emoji">🌾</div>
-      <h3>நாட்டு அரிசி / Rice</h3>
-      <p class="price">விலை விரைவில்</p>
-      <p class="note">Demo product – உண்மையான விற்பனைப் பதிவு அல்ல</p>
-    </div>
-  </div>
 </section>
 
 <section>
@@ -173,7 +157,7 @@ section{padding:35px 5%}
   <p class="small">Demo website. Online orders, payments and farmer registrations are not active yet. Real contact details and business policies will be added before launch.</p>
   <p class="small">© 2026 Jinna Farms. All rights reserved.</p>
 </footer>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let tamil = true;
 function toggleLang(){
