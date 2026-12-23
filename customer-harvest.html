@@ -117,6 +117,7 @@ async function loadProducts() {
 bookButton.textContent = "Book Now";
 bookButton.style.cssText = "width:100%;padding:12px;background:#28743b;color:white;border:0;border-radius:8px;font-size:16px;";
 bookButton.onclick = () => bookProduct(product);
+    card.append(image, name, category, price, quantity, harvest, bookButton);
     container.appendChild(card);
   });
 }
