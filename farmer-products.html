@@ -128,7 +128,7 @@ document.getElementById("productForm").addEventListener("submit", async function
     // Upload photo
     const { data: photoData, error: photoError } =
       await supabaseClient.storage
-        .from("product-photos")
+        .from("product_photos")
         .upload(fileName, photo);
 
     if (photoError) throw photoError;
