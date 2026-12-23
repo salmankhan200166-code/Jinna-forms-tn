@@ -71,7 +71,7 @@ async function loadProducts() {
 
   const { data, error } = await db
     .from("products")
-    .select("product_name, category, price_per_kg, quantity_kg, harvest_date, photo_url")
+    .select("id, farmer_id, product_name, category, price_per_kg, quantity_kg, harvest_date, photo_url")
     .eq("status", "approved")
     .order("harvest_date", { ascending: true });
 
@@ -113,11 +113,64 @@ async function loadProducts() {
     const harvest = document.createElement("p");
     harvest.textContent = "Expected Harvest: " + product.harvest_date;
 
-    card.append(image, name, category, price, quantity, harvest);
+    const bookButton = document.createElement("button");
+bookButton.textContent = "Book Now";
+bookButton.style.cssText = "width:100%;padding:12px;background:#28743b;color:white;border:0;border-radius:8px;font-size:16px;";
+bookButton.onclick = () => bookProduct(product);
     container.appendChild(card);
   });
 }
+async function bookProduct(product) {
+  const customer_name = prompt("Enter your name:");
+  if (!customer_name) return;
 
+  const customer_mobile = prompt("Enter mobile number:");
+  if (!customer_mobile) return;
+
+  const quantity_kg = Number(prompt("Enter quantity in kg:"));
+  if (!quantity_kg || quantity_kg <= 0 ||
+      quantity_kg > Number(product.quantity_kg)) {
+    alert("Invalid quantity!");
+    return;
+  }
+
+  const delivery_date = prompt("Enter delivery date (YYYY-MM-DD):");
+  if (!delivery_date) return;
+
+  const total_amount = quantity_kg * Number(product.price_per_kg);
+  const advance_amount = Number(prompt("Enter advance amount:", "0"));
+
+  if (isNaN(advance_amount) || advance_amount < 0 ||
+      advance_amount > total_amount) {
+    alert("Invalid advance amount!");
+    return;
+  }
+
+  const balance_amount = total_amount - advance_amount;
+
+  const { error } = await db.from("booking").insert({
+    product_id: product.id,
+    farmer_id: product.farmer_id,
+    customer_name,
+    customer_mobile,
+    quantity_kg,
+    total_amount,
+    advance_amount,
+    balance_amount,
+    delivery_date,
+    booking_status: "pending",
+    payment_status: "pending",
+    payment_method: "not_selected",
+    refund_status: "not_applicable"
+  });
+
+  if (error) {
+    alert("Booking failed: " + error.message);
+    return;
+  }
+
+  alert("Booking successful!");
+}
 loadProducts();
 </script>
 
