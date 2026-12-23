@@ -163,7 +163,7 @@ async function updateFarmerStatus(id, status) {
   if (!confirm(action + " this farmer?")) return;
 
   const { error } = await db
-    .from("farmers")
+    .from("Farmer")
     .update({ status })
     .eq("id", id);
 
