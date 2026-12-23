@@ -111,8 +111,8 @@ async function loadFarmers() {
   list.textContent = "Loading...";
 
   const { data, error } = await db
-    .from("farmers")
-    .select("id, farmer_name, mobile, district, village, products, status")
+    .from("Farmer")
+    .select("id, farmer_name, mobile, address, status")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -135,9 +135,7 @@ async function loadFarmers() {
     details.textContent =
       "Name: " + farmer.farmer_name +
       " | Phone: " + farmer.mobile +
-      " | District: " + farmer.district +
-      " | Village: " + farmer.village +
-      " | Products: " + (farmer.products || "-") +
+      " | Address: " + farmer.address +
       " | Status: " + farmer.status;
 
     item.appendChild(details);
