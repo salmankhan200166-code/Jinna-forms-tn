@@ -44,7 +44,9 @@ button{width:100%;padding:14px;background:#28743b;color:white;border:0;border-ra
   
 <label>Expected Harvest Date</label>
 
-<input type="date" id="harvestDate" min="2026-12-23" required>
+
+<input type="date" id="harvestDate" required>
+
 
 
 <input type="number" id="quantity" min="1" placeholder="Enter quantity" required>
@@ -59,6 +61,15 @@ button{width:100%;padding:14px;background:#28743b;color:white;border:0;border-ra
 </form>
 </div>
 <script>
+  
+const harvestInput = document.getElementById("harvestDate");
+const today = new Date();
+const localDate = new Date(
+  today.getTime() - today.getTimezoneOffset() * 60000
+).toISOString().split("T")[0];
+
+harvestInput.min = localDate;
+
 document.getElementById("productForm").addEventListener("submit",function(e){
 e.preventDefault();
 alert("Product form ready! Database connection pending.");
