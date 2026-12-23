@@ -1,56 +1,59 @@
-
 <!DOCTYPE html>
 <html lang="ta">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Farmer Product Upload | Jinna Farms</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f3f8ef;color:#263b27;padding:20px}
-.container{max-width:500px;margin:auto;background:white;padding:22px;border-radius:15px}
+body{
+  font-family:Arial,sans-serif;
+  background:#f3f8ef;
+  color:#263b27;
+  padding:20px
+}
+.container{
+  max-width:500px;
+  margin:auto;
+  background:white;
+  padding:22px;
+  border-radius:15px
+}
 h2{text-align:center;color:#28743b;margin-bottom:8px}
 p{text-align:center;color:#666;margin-bottom:20px}
 label{display:block;font-weight:bold;margin:14px 0 7px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px}
-button{width:100%;padding:14px;background:#28743b;color:white;border:0;border-radius:8px;font-size:17px;margin-top:20px}
-</style>
-</head>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://kjjhvpcpkswrrsfgtifp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-console.log("Jinna Farms Supabase Connected!");
-</script>
-  <script>
-async function testConnection() {
-  const { data, error } = await supabaseClient
-    .from("products")
-    .select("id")
-    .limit(1);
-
-  if (error) {
-    console.log("Connection Error:", error.message);
-  } else {
-    console.log("Jinna Farms Database Connected!");
-  }
+input,select{
+  width:100%;
+  padding:12px;
+  border:1px solid #ccc;
+  border-radius:8px;
+  font-size:16px
 }
+button{
+  width:100%;
+  padding:14px;
+  background:#28743b;
+  color:white;
+  border:0;
+  border-radius:8px;
+  font-size:17px;
+  margin-top:20px
+}
+button:disabled{opacity:.6}
+</style>
 
-testConnection();
-  </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
 <body>
+
 <div class="container">
 <h2>🌱 Jinna Farms</h2>
 <p>Farmer Product Upload</p>
 
 <form id="productForm">
+
 <label>Product Name</label>
 <input type="text" id="product" placeholder="Example: Tomato" required>
 
@@ -67,30 +70,35 @@ testConnection();
 <input type="file" id="photo" accept="image/*" required>
 
 <label>Price (₹ per kg)</label>
-<input type="number" id="price" min="1" placeholder="Enter price" required>
+<input type="number" id="price" min="1" required>
 
-<label>Available Quantity (kg)</label>
-  
 <label>Expected Harvest Date</label>
-
-
 <input type="date" id="harvestDate" required>
 
-
-
-<input type="number" id="quantity" min="1" placeholder="Enter quantity" required>
+<label>Available Quantity (kg)</label>
+<input type="number" id="quantity" min="1" required>
 
 <label>Farmer Name</label>
-<input type="text" id="farmer" placeholder="Your name" required>
+<input type="text" id="farmer" required>
 
 <label>Mobile Number</label>
-<input type="tel" id="mobile" pattern="[0-9]{10}" placeholder="10 digit mobile number" required>
+<input type="tel" id="mobile" pattern="[0-9]{10}" required>
 
 <button type="submit">Submit Product</button>
+
 </form>
 </div>
+
 <script>
-  
+const SUPABASE_URL = "https://kjjhvpcpkswrrsfgtifp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// Harvest date minimum
 const harvestInput = document.getElementById("harvestDate");
 const today = new Date();
 const localDate = new Date(
@@ -99,10 +107,76 @@ const localDate = new Date(
 
 harvestInput.min = localDate;
 
-document.getElementById("productForm").addEventListener("submit",function(e){
-e.preventDefault();
-alert("Product form ready! Database connection pending.");
+// Product submission
+document.getElementById("productForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const btn = this.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  btn.textContent = "Uploading...";
+
+  try {
+    const farmerName = document.getElementById("farmer").value;
+    const mobile = document.getElementById("mobile").value;
+    const photo = document.getElementById("photo").files[0];
+
+    if (!photo) throw new Error("Please select a product photo.");
+
+    const fileName = Date.now() + "_" +
+      photo.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    // Upload photo
+    const { data: photoData, error: photoError } =
+      await supabaseClient.storage
+        .from("product-photos")
+        .upload(fileName, photo);
+
+    if (photoError) throw photoError;
+
+    const { data: publicData } =
+      supabaseClient.storage
+        .from("product-photos")
+        .getPublicUrl(photoData.path);
+
+    // Save farmer
+    const { error: farmerError } =
+      await supabaseClient
+        .from("Farmer")
+        .insert({
+          farmer_name: farmerName,
+          mobile: mobile,
+          status: "pending"
+        });
+
+    if (farmerError) throw farmerError;
+
+    // Save product
+    const { error: productError } =
+      await supabaseClient
+        .from("products")
+        .insert({
+          product_name: document.getElementById("product").value,
+          category: document.getElementById("category").value,
+          price_per_kg: Number(document.getElementById("price").value),
+          quantity_kg: Number(document.getElementById("quantity").value),
+          harvest_date: harvestInput.value,
+          photo_url: publicData.publicUrl,
+          status: "pending"
+        });
+
+    if (productError) throw productError;
+
+    alert("Product submitted! Waiting for admin approval.");
+    this.reset();
+
+  } catch (error) {
+    alert("Upload Error: " + error.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Submit Product";
+  }
 });
 </script>
+
 </body>
 </html>
