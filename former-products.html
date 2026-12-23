@@ -29,6 +29,22 @@ const supabaseClient = window.supabase.createClient(
 
 console.log("Jinna Farms Supabase Connected!");
 </script>
+  <script>
+async function testConnection() {
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select("id")
+    .limit(1);
+
+  if (error) {
+    console.log("Connection Error:", error.message);
+  } else {
+    console.log("Jinna Farms Database Connected!");
+  }
+}
+
+testConnection();
+  </script>
 <body>
 <div class="container">
 <h2>🌱 Jinna Farms</h2>
