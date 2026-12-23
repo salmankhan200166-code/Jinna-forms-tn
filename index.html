@@ -96,7 +96,6 @@ section{padding:35px 5%}
     <p id="productSub">விவசாயிகள் பதிவிடும் பொருட்களை இங்கே பார்க்கலாம்</p>
   </div>
   <div class="products" id="homeProducts">
-    <div id="homeProducts" class="products">
   <p>Loading products...</p>
     </div>
 </section>
@@ -159,6 +158,66 @@ section{padding:35px 5%}
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+  const SUPABASE_URL =
+"https://kjjhvpcpkswrrsfgtifp.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+  async function loadHomeProducts() {
+  const container = document.getElementById("homeProducts");
+
+  const { data, error } = await db
+    .from("products")
+    .select("product_name, category, price_per_kg, quantity_kg, harvest_date, photo_url")
+    .eq("status", "approved")
+    .order("harvest_date", { ascending: true });
+
+  if (error) {
+    container.textContent = "Products load ஆகவில்லை.";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.textContent = "இப்போது பொருட்கள் இல்லை.";
+    return;
+  }
+
+  container.innerHTML = "";
+
+  data.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "product";
+
+    const img = document.createElement("img");
+    img.src = p.photo_url || "";
+    img.alt = p.product_name;
+    img.style.cssText = "width:100%;height:150px;object-fit:cover;border-radius:10px";
+
+    const name = document.createElement("h3");
+    name.textContent = p.product_name;
+
+    const price = document.createElement("p");
+    price.className = "price";
+    price.textContent = "₹" + p.price_per_kg + " / kg";
+
+    const quantity = document.createElement("p");
+    quantity.textContent = "Available: " + p.quantity_kg + " kg";
+
+    const date = document.createElement("p");
+    date.textContent = "Harvest: " + p.harvest_date;
+
+    if (p.photo_url) card.appendChild(img);
+    card.append(name, price, quantity, date);
+    container.appendChild(card);
+  });
+}
+
+loadHomeProducts();
 let tamil = true;
 function toggleLang(){
   tamil = !tamil;
