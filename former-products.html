@@ -16,6 +16,19 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radiu
 button{width:100%;padding:14px;background:#28743b;color:white;border:0;border-radius:8px;font-size:17px;margin-top:20px}
 </style>
 </head>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://kjjhvpcpkswrrsfgtifp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+console.log("Jinna Farms Supabase Connected!");
+</script>
 <body>
 <div class="container">
 <h2>🌱 Jinna Farms</h2>
