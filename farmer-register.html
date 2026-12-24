@@ -258,22 +258,18 @@ document.getElementById("farmerForm").addEventListener("submit", async function(
   button.disabled = true;
   button.innerText = "Submitting...";
 
-  const farmer = {
+    const farmer = {
     farmer_name: document.getElementById("name").value.trim(),
     mobile: document.getElementById("phone").value.trim(),
-    district: document.getElementById("district").value,
-    village: document.getElementById("village").value.trim(),
-    farm_address: document.getElementById("address").value.trim(),
-    farm_type: document.getElementById("farmType").value,
-    products: document.getElementById("products").value.trim(),
-    selling_preference: document.getElementById("delivery").value,
-    additional_details: document.getElementById("details").value.trim(),
-    consent: document.getElementById("consent").checked
+    address:
+      document.getElementById("address").value.trim() +
+      ", " + document.getElementById("village").value.trim() +
+      ", " + document.getElementById("district").value,
+    status: "pending"
   };
-
   try {
     const { error } = await supabaseClient
-      .from("farmers")
+      .from("Farmer")
       .insert([farmer]);
 
     if (error) throw error;
