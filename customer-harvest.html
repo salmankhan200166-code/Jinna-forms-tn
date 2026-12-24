@@ -122,56 +122,188 @@ bookButton.onclick = () => bookProduct(product);
   });
 }
 async function bookProduct(product) {
-  const customer_name = prompt("Enter your name:");
-  if (!customer_name) return;
+  const overlay = document.createElement("div");
 
-  const customer_mobile = prompt("Enter mobile number:");
-  if (!customer_mobile) return;
+  overlay.style.cssText = `
+    position:fixed; inset:0; background:rgba(0,0,0,.65);
+    z-index:99999; display:flex; align-items:center;
+    justify-content:center; padding:12px; overflow-y:auto;
+  `;
 
-  const quantity_kg = Number(prompt("Enter quantity in kg:"));
-  if (!quantity_kg || quantity_kg <= 0 ||
-      quantity_kg > Number(product.quantity_kg)) {
-    alert("Invalid quantity!");
-    return;
+  overlay.innerHTML = `
+    <div style="background:white;width:100%;max-width:430px;
+      max-height:95vh;overflow-y:auto;padding:20px;
+      border-radius:14px;font-family:Arial,sans-serif;color:#222;">
+
+      <h2 style="color:#28743b;text-align:center;margin-top:0;">
+        Book Product / பொருள் முன்பதிவு
+      </h2>
+
+      <p style="background:#f0f7ef;padding:10px;border-radius:8px;">
+        <b>Product / பொருள்:</b>
+        <span id="bookingProduct"></span>
+      </p>
+
+      <form id="bookingForm">
+
+        <label>Customer Name / வாடிக்கையாளர் பெயர்</label>
+        <input id="customerName" type="text" required
+          placeholder="Enter your name / உங்கள் பெயர்"
+          style="width:100%;padding:11px;margin:6px 0 14px;box-sizing:border-box;">
+
+        <label>Mobile Number / கைபேசி எண்</label>
+        <input id="customerMobile" type="tel" inputmode="numeric"
+          maxlength="10" required placeholder="10 digit mobile number / 10 இலக்க எண்"
+          style="width:100%;padding:11px;margin:6px 0 14px;box-sizing:border-box;">
+
+        <label>Booking Quantity (kg) / முன்பதிவு அளவு (கிலோ)</label>
+        <input id="bookingQty" type="number" min="0.1"
+          step="0.1" required placeholder="Quantity in kg / அளவு"
+          style="width:100%;padding:11px;margin:6px 0 14px;box-sizing:border-box;">
+
+        <label>Total Amount / மொத்த தொகை (₹)</label>
+        <input id="totalAmount" type="text" readonly
+          style="width:100%;padding:11px;margin:6px 0 14px;
+          box-sizing:border-box;background:#eee;">
+
+        <label>Advance Amount / முன்பணம் (₹)</label>
+        <input id="advanceAmount" type="number" min="0"
+          step="0.01" value="0" required
+          style="width:100%;padding:11px;margin:6px 0 14px;box-sizing:border-box;">
+
+        <label>Balance Amount / மீதித் தொகை (₹)</label>
+        <input id="balanceAmount" type="text" readonly
+          style="width:100%;padding:11px;margin:6px 0 14px;
+          box-sizing:border-box;background:#eee;">
+
+        <label>Delivery Date / விநியோக தேதி</label>
+        <input id="deliveryDate" type="date" required
+          style="width:100%;padding:11px;margin:6px 0 8px;box-sizing:border-box;">
+
+        <p style="font-size:12px;color:#555;margin:0 0 16px;">
+          Select harvest date or later / அறுவடை தேதி அல்லது அதற்குப் பிறகான தேதியைத் தேர்வு செய்யவும்.
+        </p>
+
+        <button id="confirmBooking" type="submit"
+          style="width:100%;padding:13px;background:#28743b;color:white;
+          border:0;border-radius:8px;font-size:16px;font-weight:bold;">
+          Confirm Booking / முன்பதிவை உறுதிசெய்
+        </button>
+
+        <button id="cancelBooking" type="button"
+          style="width:100%;padding:12px;margin-top:9px;
+          background:#ddd;color:#222;border:0;border-radius:8px;font-size:15px;">
+          Cancel / ரத்து செய்
+        </button>
+
+      </form>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  const $ = id => overlay.querySelector("#" + id);
+
+  $("bookingProduct").textContent = product.product_name;
+
+  const price = Number(product.price_per_kg);
+  const available = Number(product.quantity_kg);
+
+  const dateInput = $("deliveryDate");
+  const now = new Date();
+
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0")
+  ].join("-");
+
+  const harvestDate = product.harvest_date || today;
+  dateInput.min = harvestDate > today ? harvestDate : today;
+
+  function calculateAmount() {
+    const qty = Number($("bookingQty").value) || 0;
+    const total = qty * price;
+    const advance = Number($("advanceAmount").value) || 0;
+
+    $("totalAmount").value = total.toFixed(2);
+    $("balanceAmount").value = (total - advance).toFixed(2);
   }
 
-  const delivery_date = prompt("Enter delivery date (YYYY-MM-DD):");
-  if (!delivery_date) return;
+  $("bookingQty").max = available;
+  $("bookingQty").addEventListener("input", calculateAmount);
+  $("advanceAmount").addEventListener("input", calculateAmount);
 
-  const total_amount = quantity_kg * Number(product.price_per_kg);
-  const advance_amount = Number(prompt("Enter advance amount:", "0"));
+  $("cancelBooking").onclick = () => overlay.remove();
 
-  if (isNaN(advance_amount) || advance_amount < 0 ||
-      advance_amount > total_amount) {
-    alert("Invalid advance amount!");
-    return;
-  }
+  $("bookingForm").onsubmit = async function(event) {
+    event.preventDefault();
 
-  const balance_amount = total_amount - advance_amount;
+    const name = $("customerName").value.trim();
+    const mobile = $("customerMobile").value.trim();
+    const qty = Number($("bookingQty").value);
+    const total = qty * price;
+    const advance = Number($("advanceAmount").value);
+    const balance = total - advance;
+    const deliveryDate = dateInput.value;
 
-  const { error } = await db.from("booking").insert({
-    product_id: product.id,
-    farmer_id: product.farmer_id,
-    customer_name,
-    customer_mobile,
-    quantity_kg,
-    total_amount,
-    advance_amount,
-    balance_amount,
-    delivery_date,
-    booking_status: "pending",
-    payment_status: "pending",
-    payment_method: "not_selected",
-    refund_status: "not_applicable"
-  });
+    if (!name) {
+      alert("Please enter your name / உங்கள் பெயரை உள்ளிடவும்");
+      return;
+    }
 
-  if (error) {
-    alert("Booking failed: " + error.message);
-    return;
-  }
+    if (!/^[6-9]\d{9}$/.test(mobile)) {
+      alert("Enter a valid 10-digit mobile number / சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடவும்");
+      return;
+    }
 
-  alert("Booking successful!");
-}
+    if (!Number.isFinite(qty) || qty <= 0 || qty > available) {
+      alert("Enter a valid quantity. Available: " + available + " kg / கிடைக்கும் அளவுக்குள் சரியான அளவை உள்ளிடவும்");
+      return;
+    }
+
+    if (!Number.isFinite(advance) || advance < 0 || advance > total) {
+      alert("Advance cannot exceed total amount / முன்பணம் மொத்த தொகையை விட அதிகமாக இருக்கக்கூடாது");
+      return;
+    }
+
+    if (!deliveryDate || deliveryDate < dateInput.min) {
+      alert("Choose a valid delivery date / சரியான விநியோக தேதியைத் தேர்வு செய்யவும்");
+      return;
+    }
+
+    const button = $("confirmBooking");
+    button.disabled = true;
+    button.textContent = "Please wait... / காத்திருக்கவும்...";
+
+    const { error } = await db.from("booking").insert([{
+      product_id: product.id,
+      farmer_id: product.farmer_id,
+      customer_name: name,
+      customer_mobile: mobile,
+      quantity_kg: qty,
+      total_amount: total,
+      advance_amount: advance,
+      balance_amount: balance,
+      delivery_date: deliveryDate,
+      booking_status: "pending",
+      payment_status: "pending",
+      payment_method: "not_selected",
+      refund_status: "not_applicable"
+    }]);
+
+    if (error) {
+      console.error(error);
+      alert("Booking failed. Please try again. / முன்பதிவு தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.");
+      button.disabled = false;
+      button.textContent = "Confirm Booking / முன்பதிவை உறுதிசெய்";
+      return;
+    }
+
+    overlay.remove();
+    alert("Booking submitted successfully! / முன்பதிவு வெற்றிகரமாக அனுப்பப்பட்டது!");
+  };
+
 loadProducts();
 </script>
 
