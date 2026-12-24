@@ -294,7 +294,7 @@ async function bookProduct(product) {
 
     if (error) {
       console.error(error);
-      alert("Booking failed. Please try again. / முன்பதிவு தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.");
+      alert("Booking failed / முன்பதிவு தோல்வியடைந்தது: " + error.message);
       button.disabled = false;
       button.textContent = "Confirm Booking / முன்பதிவை உறுதிசெய்";
       return;
