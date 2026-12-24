@@ -8,11 +8,47 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f8faf5;color:#203326;line-height:1.7}
-header{background:#123d27;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;box-shadow:0 4px 18px #00000018;position:sticky;top:0;z-index:100}
-.logo{font-size:28px;font-weight:800;letter-spacing:.3px}
+header{
+background:#123d27;
+color:white;
+padding:18px 6%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:18px;
+box-shadow:0 4px 18px #00000018;
+position:sticky;
+top:0;
+z-index:100;
+}
+.logo{
+font-size:29px;
+font-weight:800;
+letter-spacing:.4px;
+white-space:nowrap;
+}
 .logo span{color:#b9e58b}
-nav{display:flex;gap:20px;flex-wrap:wrap}
-nav a{color:white;text-decoration:none;font-size:14px;font-weight:600}
+nav{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:8px;
+flex-wrap:wrap;
+}
+nav a{
+color:white;
+text-decoration:none;
+font-size:14px;
+font-weight:600;
+padding:9px 13px;
+border-radius:9px;
+transition:background .2s,color .2s;
+}
+nav a:hover{
+background:#ffffff18;
+color:#c9efa9;
+}
 button{cursor:pointer;border:0;border-radius:12px;padding:12px 20px;font-weight:bold;transition:.2s}
 .lang{background:#e5f5d8;color:#174d2b}
 .hero{padding:100px 6%;background:linear-gradient(125deg,#dcefcf 0%,#f8f5e8 55%,#e5f2df 100%);text-align:center}
