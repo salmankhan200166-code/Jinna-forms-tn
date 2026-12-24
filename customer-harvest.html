@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,9 +7,8 @@
 <title>Jinna Farms - Fresh Harvest</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
+
 body {
   font-family: Arial, sans-serif;
   background: #f3f8ef;
@@ -16,14 +16,17 @@ body {
   padding: 15px;
   margin: 0;
 }
+
 h2 {
   text-align: center;
   color: #28743b;
 }
+
 #products {
   max-width: 600px;
   margin: auto;
 }
+
 .product {
   background: white;
   padding: 15px;
@@ -31,19 +34,21 @@ h2 {
   border-radius: 12px;
   box-shadow: 0 2px 8px #ddd;
 }
+
 .product img {
   width: 100%;
   height: 200px;
   object-fit: cover;
   border-radius: 8px;
 }
-.product h3 {
-  color: #28743b;
-}
+
+.product h3 { color: #28743b; }
+
 .message {
   text-align: center;
   padding: 20px;
 }
+
 .top-nav {
   max-width: 600px;
   margin: 12px auto 20px;
@@ -53,6 +58,7 @@ h2 {
   gap: 10px;
   flex-wrap: wrap;
 }
+
 .top-nav a {
   display: inline-block;
   padding: 11px 16px;
@@ -63,8 +69,23 @@ h2 {
   font-size: 14px;
   font-weight: bold;
 }
-.top-nav a:hover {
-  background: #174d2b;
+
+.top-nav a:hover { background: #174d2b; }
+
+.book-button {
+  width: 100%;
+  padding: 12px;
+  background: #28743b;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.book-button:disabled {
+  background: #888;
+  cursor: not-allowed;
 }
 </style>
 
@@ -74,7 +95,10 @@ h2 {
 <body>
 
 <h2>🌱 Jinna Farms</h2>
-<p class="message">Fresh Products & Upcoming Harvest / புதிய விளைபொருட்கள்</p>
+
+<p class="message">
+Fresh Products & Upcoming Harvest / புதிய விளைபொருட்கள்
+</p>
 
 <div class="top-nav">
   <a href="index.html">← Home / முகப்பு</a>
@@ -82,7 +106,7 @@ h2 {
 </div>
 
 <div id="products">
-  <p class="message">Loading products...</p>
+  <p class="message">Loading products... / பொருட்கள் ஏற்றப்படுகின்றன...</p>
 </div>
 
 <script>
@@ -100,6 +124,9 @@ const db = window.supabase.createClient(
 async function loadProducts() {
   const container = document.getElementById("products");
 
+  container.innerHTML =
+    "<p class='message'>Loading products... / பொருட்கள் ஏற்றப்படுகின்றன...</p>";
+
   const params = new URLSearchParams(window.location.search);
   const selectedCategory = params.get("category");
 
@@ -116,49 +143,108 @@ async function loadProducts() {
     .order("harvest_date", { ascending: true });
 
   if (error) {
-    container.innerHTML =
-      "<p class='message'>Unable to load products: " +
-      error.message + "</p>";
+    container.textContent =
+      "Unable to load products / பொருட்களை ஏற்ற முடியவில்லை: " +
+      error.message;
     return;
   }
 
   if (!data || data.length === 0) {
     container.innerHTML =
-      "<p class='message'>No approved products available yet.</p>";
+      "<p class='message'>No approved products available yet. / அங்கீகரிக்கப்பட்ட பொருட்கள் இன்னும் இல்லை.</p>";
     return;
   }
+
+  // Get reserved quantities without exposing customer details.
+  const { data: reservedData, error: reservedError } =
+    await db.rpc("get_reserved_product_quantities");
+
+  if (reservedError) {
+    console.error(reservedError);
+    container.textContent =
+      "Unable to check available stock. Please try again. / மீதமுள்ள இருப்பை சரிபார்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.";
+    return;
+  }
+
+  const reservedMap = {};
+
+  (reservedData || []).forEach(item => {
+    reservedMap[String(item.product_id)] =
+      Number(item.reserved_quantity) || 0;
+  });
 
   container.innerHTML = "";
 
   data.forEach(product => {
+    const originalQuantity = Number(product.quantity_kg) || 0;
+
+    const reservedQuantity =
+      reservedMap[String(product.id)] || 0;
+
+    const remainingQuantity = Math.max(
+      0,
+      originalQuantity - reservedQuantity
+    );
+
+    const displayProduct = {
+      ...product,
+      remaining_quantity: remainingQuantity
+    };
+
     const card = document.createElement("div");
     card.className = "product";
 
-    const image = document.createElement("img");
-    image.src = product.photo_url || "";
-    image.alt = product.product_name;
+    if (product.photo_url) {
+      const image = document.createElement("img");
+      image.src = product.photo_url;
+      image.alt = product.product_name;
+      image.loading = "lazy";
+      card.appendChild(image);
+    }
 
     const name = document.createElement("h3");
     name.textContent = product.product_name;
 
     const category = document.createElement("p");
-    category.textContent = "Category: " + product.category;
+    category.textContent =
+      "Category / வகை: " + product.category;
 
     const price = document.createElement("p");
-    price.textContent = "Price: ₹" + product.price_per_kg + " / kg";
+    price.textContent =
+      "Price / விலை: ₹" + product.price_per_kg + " / kg";
 
     const quantity = document.createElement("p");
-    quantity.textContent = "Available: " + product.quantity_kg + " kg";
+    quantity.style.fontWeight = "bold";
+    quantity.textContent =
+      "Available / மீதமுள்ள அளவு: " +
+      remainingQuantity + " kg";
 
     const harvest = document.createElement("p");
-    harvest.textContent = "Expected Harvest: " + product.harvest_date;
+    harvest.textContent =
+      "Expected Harvest / எதிர்பார்க்கப்படும் அறுவடை: " +
+      (product.harvest_date || "Not specified / குறிப்பிடப்படவில்லை");
 
     const bookButton = document.createElement("button");
-    bookButton.textContent = "Book Now";
-    bookButton.style.cssText = "width:100%;padding:12px;background:#28743b;color:white;border:0;border-radius:8px;font-size:16px;";
-    bookButton.onclick = () => bookProduct(product);
+    bookButton.className = "book-button";
 
-    card.append(image, name, category, price, quantity, harvest, bookButton);
+    if (remainingQuantity > 0) {
+      bookButton.textContent = "Book Now / முன்பதிவு செய்";
+      bookButton.onclick = () => bookProduct(displayProduct);
+    } else {
+      bookButton.textContent =
+        "Fully Booked / முழுவதும் முன்பதிவு செய்யப்பட்டது";
+      bookButton.disabled = true;
+    }
+
+    card.append(
+      name,
+      category,
+      price,
+      quantity,
+      harvest,
+      bookButton
+    );
+
     container.appendChild(card);
   });
 }
@@ -186,41 +272,43 @@ async function bookProduct(product) {
         <span id="bookingProduct"></span>
       </p>
 
+      <p id="availableStock" style="font-weight:bold;color:#28743b;"></p>
+
       <form id="bookingForm">
 
         <label>Customer Name / வாடிக்கையாளர் பெயர்</label>
         <input id="customerName" type="text" required
           placeholder="Enter your name / உங்கள் பெயர்"
-          style="width:100%;padding:11px;margin:6px 0 14px;box-sizing:border-box;">
+          style="width:100%;padding:11px;margin:6px 0 14px;">
 
         <label>Mobile Number / கைபேசி எண்</label>
         <input id="customerMobile" type="tel" inputmode="numeric"
-          maxlength="10" required placeholder="10 digit mobile number / 10 இலக்க எண்"
-          style="width:100%;padding:11px;margin:6px 0 14px;box-sizing:border-box;">
+          maxlength="10" required
+          placeholder="10 digit mobile number / 10 இலக்க எண்"
+          style="width:100%;padding:11px;margin:6px 0 14px;">
 
         <label>Booking Quantity (kg) / முன்பதிவு அளவு (கிலோ)</label>
         <input id="bookingQty" type="number" min="0.1"
-          step="0.1" required placeholder="Quantity in kg / அளவு"
-          style="width:100%;padding:11px;margin:6px 0 14px;box-sizing:border-box;">
+          step="0.1" required
+          placeholder="Quantity in kg / அளவு"
+          style="width:100%;padding:11px;margin:6px 0 14px;">
 
         <label>Total Amount / மொத்த தொகை (₹)</label>
         <input id="totalAmount" type="text" readonly
-          style="width:100%;padding:11px;margin:6px 0 14px;
-          box-sizing:border-box;background:#eee;">
+          style="width:100%;padding:11px;margin:6px 0 14px;background:#eee;">
 
         <label>Advance Amount / முன்பணம் (₹)</label>
         <input id="advanceAmount" type="number" min="0"
           step="0.01" value="0" required
-          style="width:100%;padding:11px;margin:6px 0 14px;box-sizing:border-box;">
+          style="width:100%;padding:11px;margin:6px 0 14px;">
 
         <label>Balance Amount / மீதித் தொகை (₹)</label>
         <input id="balanceAmount" type="text" readonly
-          style="width:100%;padding:11px;margin:6px 0 14px;
-          box-sizing:border-box;background:#eee;">
+          style="width:100%;padding:11px;margin:6px 0 14px;background:#eee;">
 
         <label>Delivery Date / விநியோக தேதி</label>
         <input id="deliveryDate" type="date" required
-          style="width:100%;padding:11px;margin:6px 0 8px;box-sizing:border-box;">
+          style="width:100%;padding:11px;margin:6px 0 8px;">
 
         <p style="font-size:12px;color:#555;margin:0 0 16px;">
           Select harvest date or later / அறுவடை தேதி அல்லது அதற்குப் பிறகான தேதியைத் தேர்வு செய்யவும்.
@@ -249,7 +337,10 @@ async function bookProduct(product) {
   $("bookingProduct").textContent = product.product_name;
 
   const price = Number(product.price_per_kg);
-  const available = Number(product.quantity_kg);
+  const available = Number(product.remaining_quantity);
+
+  $("availableStock").textContent =
+    "Available / மீதமுள்ள அளவு: " + available + " kg";
 
   const dateInput = $("deliveryDate");
   const now = new Date();
@@ -273,6 +364,7 @@ async function bookProduct(product) {
   }
 
   $("bookingQty").max = available;
+
   $("bookingQty").addEventListener("input", calculateAmount);
   $("advanceAmount").addEventListener("input", calculateAmount);
 
@@ -300,7 +392,7 @@ async function bookProduct(product) {
     }
 
     if (!Number.isFinite(qty) || qty <= 0 || qty > available) {
-      alert("Enter a valid quantity. Available: " + available + " kg / கிடைக்கும் அளவுக்குள் சரியான அளவை உள்ளிடவும்");
+      alert("Enter a valid quantity within available stock / மீதமுள்ள அளவுக்குள் சரியான அளவை உள்ளிடவும்");
       return;
     }
 
@@ -343,7 +435,13 @@ async function bookProduct(product) {
     }
 
     overlay.remove();
-    alert("Booking submitted successfully! / முன்பதிவு வெற்றிகரமாக அனுப்பப்பட்டது!");
+
+    alert(
+      "Booking submitted successfully! / முன்பதிவு வெற்றிகரமாக அனுப்பப்பட்டது!"
+    );
+
+    // Refresh stock after successful booking.
+    await loadProducts();
   };
 }
 
