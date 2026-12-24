@@ -291,9 +291,44 @@ async function loadBookings() {
       "\nPayment Status / பணம் செலுத்திய நிலை: " + booking.payment_status;
 
     item.appendChild(details);
+    if (booking.booking_status === "pending") {
+  const confirmBtn = document.createElement("button");
+  confirmBtn.textContent = "Confirm Booking / முன்பதிவை உறுதிசெய்";
+  confirmBtn.onclick = () => updateBookingStatus(booking.id, "confirmed");
+
+  const rejectBtn = document.createElement("button");
+  rejectBtn.textContent = "Reject Booking / முன்பதிவை நிராகரி";
+  rejectBtn.onclick = () => updateBookingStatus(booking.id, "rejected");
+
+  item.appendChild(confirmBtn);
+  item.appendChild(rejectBtn);
+    }
     section.appendChild(item);
   });
 }
+  async function updateBookingStatus(id, status) {
+  const action = status === "confirmed" ? "Confirm" : "Reject";
+
+  if (!confirm(action + " this booking? / இந்த முன்பதிவை உறுதிசெய்யவா?")) return;
+
+  const { error } = await db
+    .from("booking")
+    .update({ booking_status: status })
+    .eq("id", id);
+
+  if (error) {
+    alert("Booking update failed / முன்பதிவு மாற்றம் தோல்வி: " + error.message);
+    return;
+  }
+
+  alert(
+    status === "confirmed"
+      ? "Booking confirmed / முன்பதிவு உறுதிசெய்யப்பட்டது"
+      : "Booking rejected / முன்பதிவு நிராகரிக்கப்பட்டது"
+  );
+
+  await loadBookings();
+  }
 async function updateProductStatus(id, status) {
   if (!confirm("Confirm " + status + " this product?")) return;
 
