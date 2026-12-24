@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jinna Farms - Track Booking</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f8ef;
+  color: #263b27;
+  padding: 15px;
+  margin: 0;
+}
+.container {
+  max-width: 450px;
+  margin: 45px auto;
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px #ddd;
+}
+h2 {
+  text-align: center;
+  color: #28743b;
+}
+h3 {
+  text-align: center;
+}
+label {
+  display: block;
+  margin-top: 15px;
+}
+input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 7px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 16px;
+}
+button, .back {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin-top: 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #28743b;
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+}
+#trackingResult {
+  margin-top: 18px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>🌱 Jinna Farms</h2>
+
+  <h3>Track My Booking / முன்பதிவு நிலை அறிய</h3>
+
+  <label>Booking ID / முன்பதிவு எண்</label>
+  <input
+    id="trackBookingId"
+    type="number"
+    placeholder="Enter Booking ID / முன்பதிவு எண்ணை உள்ளிடவும்"
+    required
+  >
+
+  <label>Mobile Number / கைபேசி எண்</label>
+  <input
+    id="trackMobile"
+    type="tel"
+    inputmode="numeric"
+    maxlength="10"
+    placeholder="Enter 10 digit mobile number / 10 இலக்க எண்"
+    required
+  >
+
+  <button id="trackButton" onclick="trackBooking()">
+    Check Status / நிலையைப் பார்க்க
+  </button>
+
+  <p id="trackingResult"></p>
+
+  <a class="back" href="customer-harvest.html">
+    Back to Products / பொருட்களுக்குத் திரும்ப
+  </a>
+
+</div>
+
+<script>
+const SUPABASE_URL =
+"https://kjjhvpcpkswrrsfgtifp.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function trackBooking() {
+
+  const id = Number(
+    document.getElementById("trackBookingId").value
+  );
+
+  const mobile = document
+    .getElementById("trackMobile")
+    .value.trim();
+
+  const result = document.getElementById("trackingResult");
+  const button = document.getElementById("trackButton");
+
+  result.textContent = "";
+
+  if (!Number.isInteger(id) || id <= 0) {
+    result.textContent =
+      "Enter a valid Booking ID / சரியான முன்பதிவு எண்ணை உள்ளிடவும்.";
+    return;
+  }
+
+  if (!/^[6-9]\d{9}$/.test(mobile)) {
+    result.textContent =
+      "Enter a valid 10-digit mobile number / சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடவும்.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Checking... / சரிபார்க்கிறது...";
+
+  const { data, error } = await db.rpc("track_booking", {
+    p_booking_id: id,
+    p_mobile: mobile
+  });
+
+  button.disabled = false;
+  button.textContent = "Check Status / நிலையைப் பார்க்க";
+
+  if (error) {
+    console.error(error);
+    result.textContent =
+      "Unable to check booking. Please try again. / முன்பதிவைச் சரிபார்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    result.textContent =
+      "Booking not found. Check your details. / முன்பதிவு கிடைக்கவில்லை. விவரங்களைச் சரிபார்க்கவும்.";
+    return;
+  }
+
+  const booking = data[0];
+
+  result.textContent =
+    "Booking Status / முன்பதிவு நிலை: " +
+    booking.booking_status +
+    " | Payment Status / பணம் செலுத்திய நிலை: " +
+    booking.payment_status +
+    " | Delivery Date / விநியோக தேதி: " +
+    booking.delivery_date;
+}
+</script>
+
+</body>
+</html>
