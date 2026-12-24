@@ -1,351 +1,445 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ta">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jinna Farms Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f3f8ef;
-  padding: 20px;
-  color: #203326;
-}
-.card {
-  max-width: 500px;
-  margin: 40px auto;
-  background: white;
-  padding: 24px;
-  border-radius: 14px;
-}
-input, button {
-  width: 100%;
-  padding: 13px;
-  margin: 9px 0;
-  box-sizing: border-box;
-}
-button {
-  background: #246b38;
-  color: white;
-  border: 0;
-  border-radius: 7px;
-}
-.item {
-  border: 1px solid #ddd;
-  padding: 12px;
-  margin: 12px 0;
-  border-radius: 8px;
-}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f3f8ef;padding:16px;color:#203326;line-height:1.6}
+.card{max-width:850px;margin:25px auto;background:white;padding:22px;border-radius:14px;box-shadow:0 4px 18px #00000010}
+input,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box}
+input{border:1px solid #ccd8ca;border-radius:7px}
+button{background:#246b38;color:white;border:0;border-radius:7px;cursor:pointer;font-weight:bold}
+button:hover{background:#174d2b}
+.item{border:1px solid #ddd;padding:13px;margin:12px 0;border-radius:8px;background:#fff}
+h2,h3{color:#174d2b}
+.section{border-top:1px solid #e0e9dc;margin-top:22px;padding-top:15px}
+.stock-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:15px 0}
+.stock-box{background:#edf6e8;padding:14px;border-radius:10px;text-align:center}
+.stock-number{font-size:24px;font-weight:bold;color:#174d2b}
+.small{font-size:13px;color:#687568}
+.status{font-weight:bold}
+@media(max-width:600px){.card{padding:16px;margin:10px auto}.stock-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 
 <div class="card">
-  <h2>Jinna Farms Admin</h2>
-  <p>Admin Login</p>
+<h2>🌱 Jinna Farms Admin</h2>
+<p>Admin Login / நிர்வாக உள்நுழைவு</p>
 
-  <input id="email" type="email" placeholder="Email">
-  <input id="password" type="password" placeholder="Password">
-  <button id="loginBtn" onclick="login()">Login</button>
+<div id="loginArea">
+<input id="email" type="email" placeholder="Email / மின்னஞ்சல்">
+<input id="password" type="password" placeholder="Password / கடவுச்சொல்">
+<button id="loginBtn" onclick="login()">Login / உள்நுழை</button>
+</div>
 
-  <p id="message"></p>
+<p id="message"></p>
 
-  <div id="dashboard" hidden>
-    <h3 id="welcome"></h3>
-    <h3>Farmer Registrations</h3>
-    <div id="farmers"></div>
-    <button onclick="logout()">Logout</button>
-  </div>
+<div id="dashboard" hidden>
+<h3 id="welcome"></h3>
+
+<div class="section">
+<h3>📦 Product Stock Summary / பொருட்களின் இருப்பு விவரம்</h3>
+<div id="stockSummary">Loading stock... / இருப்பு ஏற்றப்படுகிறது...</div>
+<button onclick="loadStockSummary()">Refresh Stock / இருப்பைப் புதுப்பி</button>
+</div>
+
+<div class="section">
+<h3>🛒 Customer Bookings / வாடிக்கையாளர் முன்பதிவுகள்</h3>
+<div id="bookings">Loading... / ஏற்றப்படுகிறது...</div>
+<button onclick="loadBookings()">Refresh Bookings / முன்பதிவுகளைப் புதுப்பி</button>
+</div>
+
+<div class="section">
+<h3>👨‍🌾 Farmer Registrations / விவசாயி பதிவுகள்</h3>
+<div id="farmers">Loading... / ஏற்றப்படுகிறது...</div>
+<button onclick="loadFarmers()">Refresh Farmers / விவசாயிகளைப் புதுப்பி</button>
+</div>
+
+<div class="section">
+<h3>🌾 Pending Products / நிலுவையில் உள்ள பொருட்கள்</h3>
+<div id="products">Loading... / ஏற்றப்படுகிறது...</div>
+<button onclick="loadProducts()">Refresh Products / பொருட்களைப் புதுப்பி</button>
+</div>
+
+<div class="section">
+<button onclick="logout()">Logout / வெளியேறு</button>
+</div>
+</div>
 </div>
 
 <script>
 const SUPABASE_URL = "https://kjjhvpcpkswrrsfgtifp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-async function login() {
-  const message = document.getElementById("message");
-  message.textContent = "Checking login...";
+async function login(){
+const message=document.getElementById("message");
+const loginBtn=document.getElementById("loginBtn");
+message.textContent="Checking login... / உள்நுழைவு சரிபார்க்கப்படுகிறது...";
+loginBtn.disabled=true;
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
 
-  const { data, error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
+const {data,error}=await db.auth.signInWithPassword({email,password});
 
-  if (error) {
-    message.textContent = "Login failed: " + error.message;
-    return;
-  }
-
-  const { data: roleData, error: roleError } = await db
-    .from("admin_roles")
-    .select("role")
-    .eq("user_id", data.user.id)
-    .single();
-
-  if (roleError || !roleData) {
-    await db.auth.signOut();
-    message.textContent = "Admin permission not found.";
-    return;
-  }
-
-  document.getElementById("dashboard").hidden = false;
-  document.getElementById("welcome").textContent =
-    "Welcome: " + roleData.role;
-
-  message.textContent = "Login successful!";
-  await loadFarmers();
-  await loadBookings();
+if(error){
+message.textContent="Login failed / உள்நுழைவு தோல்வி: "+error.message;
+loginBtn.disabled=false;
+return;
 }
 
+const {data:roleData,error:roleError}=await db
+.from("admin_roles")
+.select("role")
+.eq("user_id",data.user.id)
+.single();
 
-async function loadFarmers() {
-  const list = document.getElementById("farmers");
-  list.textContent = "Loading...";
-
-  const { data, error } = await db
-    .from("Farmer")
-    .select("id, farmer_name, mobile, address, status")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    list.textContent = "Could not load farmers: " + error.message;
-    return;
-  }
-
-  list.replaceChildren();
-
-  if (!data || data.length === 0) {
-    list.textContent = "No farmer registrations yet.";
-    return;
-  }
-
-  data.forEach(farmer => {
-    const item = document.createElement("div");
-    item.className = "item";
-
-    const details = document.createElement("p");
-    details.textContent =
-      "Name: " + farmer.farmer_name +
-      " | Phone: " + farmer.mobile +
-      " | Address: " + farmer.address +
-      " | Status: " + farmer.status;
-
-    item.appendChild(details);
-
-    if (farmer.status === "pending") {
-      const approveBtn = document.createElement("button");
-      approveBtn.textContent = "Approve";
-      approveBtn.onclick = () => updateFarmerStatus(farmer.id, "approved");
-
-      const rejectBtn = document.createElement("button");
-      rejectBtn.textContent = "Reject";
-      rejectBtn.onclick = () => updateFarmerStatus(farmer.id, "rejected");
-
-      item.appendChild(approveBtn);
-      item.appendChild(rejectBtn);
-    }
-
-    list.appendChild(item);
-  });
+if(roleError||!roleData){
+await db.auth.signOut();
+message.textContent="Admin permission not found / நிர்வாக அனுமதி இல்லை.";
+loginBtn.disabled=false;
+return;
 }
 
-async function updateFarmerStatus(id, status) {
-  const action = status === "approved" ? "Approve" : "Reject";
+document.getElementById("loginArea").hidden=true;
+document.getElementById("dashboard").hidden=false;
+document.getElementById("welcome").textContent="Welcome / வரவேற்கிறோம்: "+roleData.role;
+message.textContent="Login successful / உள்நுழைவு வெற்றி!";
 
-  if (!confirm(action + " this farmer?")) return;
-
-  const { error } = await db
-    .from("Farmer")
-    .update({ status })
-    .eq("id", id);
-
-  if (error) {
-    alert("Update failed: " + error.message);
-    return;
-  }
-
-  alert("Farmer status updated: " + status);
-  await loadFarmers();
-  await loadProducts();
+await Promise.all([
+loadStockSummary(),
+loadBookings(),
+loadFarmers(),
+loadProducts()
+]);
 }
-async function loadProducts() {
-  const dashboard = document.getElementById("dashboard");
 
-  let section = document.getElementById("productsSection");
+async function loadStockSummary(){
+const area=document.getElementById("stockSummary");
+area.textContent="Loading stock... / இருப்பு ஏற்றப்படுகிறது...";
 
-  if (!section) {
-    section = document.createElement("div");
-    section.id = "productsSection";
-    dashboard.insertBefore(section, dashboard.querySelector("button"));
-  }
+const {data:products,error:productError}=await db
+.from("products")
+.select("id, product_name, quantity_kg, status")
+.eq("status","approved")
+.order("created_at",{ascending:false});
 
-  section.replaceChildren();
-
-  const heading = document.createElement("h3");
-  heading.textContent = "Pending Products";
-  section.appendChild(heading);
-
-  const { data, error } = await db
-    .from("products")
-    .select("*")
-    .eq("status", "pending")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    section.textContent = "Error: " + error.message;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    section.append("No pending products.");
-    return;
-  }
-
-  data.forEach(product => {
-    const item = document.createElement("div");
-    item.className = "item";
-
-    const details = document.createElement("p");
-    details.textContent =
-      product.product_name + " | ₹" +
-      product.price_per_kg + "/kg | Quantity: " +
-      product.quantity_kg + " kg | Harvest: " +
-      product.harvest_date;
-
-    item.appendChild(details);
-
-    if (product.photo_url) {
-      const img = document.createElement("img");
-      img.src = product.photo_url;
-      img.width = 150;
-      item.appendChild(img);
-    }
-
-    ["approved", "rejected"].forEach(status => {
-      const btn = document.createElement("button");
-      btn.textContent = status === "approved" ? "Approve" : "Reject";
-      btn.onclick = () => updateProductStatus(product.id, status);
-      item.appendChild(btn);
-    });
-
-    section.appendChild(item);
-  });
+if(productError){
+area.textContent="Could not load products / பொருட்களை ஏற்ற முடியவில்லை: "+productError.message;
+return;
 }
-async function loadBookings() {
-  const dashboard = document.getElementById("dashboard");
-  let section = document.getElementById("bookingsSection");
 
-  if (!section) {
-    section = document.createElement("div");
-    section.id = "bookingsSection";
-    dashboard.insertBefore(section, dashboard.querySelector("button"));
-  }
+const {data:reservedData,error:reservedError}=await db
+.rpc("get_reserved_product_quantities");
 
-  section.replaceChildren();
-
-  const heading = document.createElement("h3");
-  heading.textContent = "Customer Bookings / வாடிக்கையாளர் முன்பதிவுகள்";
-  section.appendChild(heading);
-
-  const { data, error } = await db
-    .from("booking")
-    .select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, payment_status")
-    .order("id", { ascending: false });
-
-  if (error) {
-    section.textContent = "Could not load bookings / முன்பதிவுகளை ஏற்ற முடியவில்லை: " + error.message;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    section.textContent = "No bookings yet / இதுவரை முன்பதிவுகள் இல்லை.";
-    return;
-  }
-
-  data.forEach(booking => {
-    const item = document.createElement("div");
-    item.className = "item";
-
-    const details = document.createElement("p");
-    details.style.whiteSpace = "pre-line";
-    details.textContent =
-      "Booking ID / முன்பதிவு எண்: " + booking.id +
-      "\nCustomer / வாடிக்கையாளர்: " + booking.customer_name +
-      "\nMobile / கைபேசி: " + booking.customer_mobile +
-      "\nProduct ID / பொருள் எண்: " + booking.product_id +
-      "\nQuantity / அளவு: " + booking.quantity_kg + " kg" +
-      "\nTotal / மொத்தம்: ₹" + booking.total_amount +
-      "\nAdvance / முன்பணம்: ₹" + booking.advance_amount +
-      "\nBalance / மீதம்: ₹" + booking.balance_amount +
-      "\nDelivery / விநியோக தேதி: " + booking.delivery_date +
-      "\nBooking Status / முன்பதிவு நிலை: " + booking.booking_status +
-      "\nPayment Status / பணம் செலுத்திய நிலை: " + booking.payment_status;
-
-    item.appendChild(details);
-    if (booking.booking_status === "pending") {
-  const confirmBtn = document.createElement("button");
-  confirmBtn.textContent = "Confirm Booking / முன்பதிவை உறுதிசெய்";
-  confirmBtn.onclick = () => updateBookingStatus(booking.id, "confirmed");
-
-  const rejectBtn = document.createElement("button");
-  rejectBtn.textContent = "Reject Booking / முன்பதிவை நிராகரி";
-  rejectBtn.onclick = () => updateBookingStatus(booking.id, "rejected");
-
-  item.appendChild(confirmBtn);
-  item.appendChild(rejectBtn);
-    }
-    section.appendChild(item);
-  });
+if(reservedError){
+area.textContent="Could not load booked quantities / முன்பதிவு அளவை ஏற்ற முடியவில்லை: "+reservedError.message;
+return;
 }
-  async function updateBookingStatus(id, status) {
-  const action = status === "confirmed" ? "Confirm" : "Reject";
 
-  if (!confirm(action + " this booking? / இந்த முன்பதிவை உறுதிசெய்யவா?")) return;
+const reservedMap={};
+(reservedData||[]).forEach(row=>{
+reservedMap[String(row.product_id)]=Number(row.reserved_quantity)||0;
+});
 
-  const { error } = await db
-    .from("booking")
-    .update({ booking_status: status })
-    .eq("id", id);
+area.replaceChildren();
 
-  if (error) {
-    alert("Booking update failed / முன்பதிவு மாற்றம் தோல்வி: " + error.message);
-    return;
-  }
+if(!products||products.length===0){
+area.textContent="No approved products / அங்கீகரிக்கப்பட்ட பொருட்கள் இல்லை.";
+return;
+}
 
-  alert(
-    status === "confirmed"
-      ? "Booking confirmed / முன்பதிவு உறுதிசெய்யப்பட்டது"
-      : "Booking rejected / முன்பதிவு நிராகரிக்கப்பட்டது"
-  );
+let totalUploaded=0;
+let totalBooked=0;
+let totalAvailable=0;
 
-  await loadBookings();
-  }
-async function updateProductStatus(id, status) {
-  if (!confirm("Confirm " + status + " this product?")) return;
+products.forEach(product=>{
+const uploaded=Number(product.quantity_kg)||0;
+const booked=reservedMap[String(product.id)]||0;
+const available=Math.max(0,uploaded-booked);
 
-  const { error } = await db
-    .from("products")
-    .update({ status })
-    .eq("id", id);
+totalUploaded+=uploaded;
+totalBooked+=booked;
+totalAvailable+=available;
 
-  if (error) {
-    alert("Update failed: " + error.message);
-    return;
-  }
+const item=document.createElement("div");
+item.className="item";
 
-  alert("Product " + status + "!");
-  await loadProducts();
+const name=document.createElement("h4");
+name.textContent=product.product_name||"Product / பொருள்";
+item.appendChild(name);
+
+const details=document.createElement("p");
+details.textContent=
+"Uploaded / பதிவிட்ட அளவு: "+uploaded+" kg"+
+"\nBooked / முன்பதிவு: "+booked+" kg"+
+"\nAvailable / மீதமுள்ள இருப்பு: "+available+" kg";
+details.style.whiteSpace="pre-line";
+details.className="status";
+item.appendChild(details);
+
+area.appendChild(item);
+});
+
+const totals=document.createElement("div");
+totals.className="stock-grid";
+
+[
+["Total Uploaded / மொத்தம்",totalUploaded],
+["Total Booked / முன்பதிவு",totalBooked],
+["Total Available / இருப்பு",totalAvailable]
+].forEach(entry=>{
+const box=document.createElement("div");
+box.className="stock-box";
+
+const number=document.createElement("div");
+number.className="stock-number";
+number.textContent=entry[1]+" kg";
+
+const label=document.createElement("div");
+label.textContent=entry[0];
+label.className="small";
+
+box.appendChild(number);
+box.appendChild(label);
+totals.appendChild(box);
+});
+
+area.prepend(totals);
+}
+
+async function loadFarmers(){
+const list=document.getElementById("farmers");
+list.textContent="Loading... / ஏற்றப்படுகிறது...";
+
+const {data,error}=await db
+.from("Farmer")
+.select("id, farmer_name, mobile, address, status")
+.order("created_at",{ascending:false});
+
+if(error){
+list.textContent="Could not load farmers / விவசாயிகளை ஏற்ற முடியவில்லை: "+error.message;
+return;
+}
+
+list.replaceChildren();
+
+if(!data||data.length===0){
+list.textContent="No farmer registrations yet / விவசாயி பதிவுகள் இல்லை.";
+return;
+}
+
+data.forEach(farmer=>{
+const item=document.createElement("div");
+item.className="item";
+
+const details=document.createElement("p");
+details.textContent=
+"Name / பெயர்: "+farmer.farmer_name+
+"\nPhone / கைபேசி: "+farmer.mobile+
+"\nAddress / முகவரி: "+farmer.address+
+"\nStatus / நிலை: "+farmer.status;
+details.style.whiteSpace="pre-line";
+item.appendChild(details);
+
+if(farmer.status==="pending"){
+const approveBtn=document.createElement("button");
+approveBtn.textContent="Approve / அங்கீகரி";
+approveBtn.onclick=()=>updateFarmerStatus(farmer.id,"approved");
+
+const rejectBtn=document.createElement("button");
+rejectBtn.textContent="Reject / நிராகரி";
+rejectBtn.onclick=()=>updateFarmerStatus(farmer.id,"rejected");
+
+item.appendChild(approveBtn);
+item.appendChild(rejectBtn);
+}
+
+list.appendChild(item);
+});
+}
+
+async function updateFarmerStatus(id,status){
+const action=status==="approved"?"Approve":"Reject";
+if(!confirm(action+" this farmer? / இந்த விவசாயியின் பதிவை மாற்றவா?"))return;
+
+const {error}=await db.from("Farmer").update({status}).eq("id",id);
+
+if(error){
+alert("Update failed / மாற்றம் தோல்வி: "+error.message);
+return;
+}
+
+alert("Farmer status updated / விவசாயி நிலை மாற்றப்பட்டது.");
+await loadFarmers();
+}
+
+async function loadProducts(){
+const list=document.getElementById("products");
+list.textContent="Loading... / ஏற்றப்படுகிறது...";
+
+const {data,error}=await db
+.from("products")
+.select("*")
+.eq("status","pending")
+.order("created_at",{ascending:false});
+
+if(error){
+list.textContent="Error / பிழை: "+error.message;
+return;
+}
+
+list.replaceChildren();
+
+if(!data||data.length===0){
+list.textContent="No pending products / நிலுவையில் பொருட்கள் இல்லை.";
+return;
+}
+
+data.forEach(product=>{
+const item=document.createElement("div");
+item.className="item";
+
+const details=document.createElement("p");
+details.textContent=
+(product.product_name||"Product")+
+" | ₹"+product.price_per_kg+
+" | Quantity / அளவு: "+product.quantity_kg+" kg"+
+" | Harvest / அறுவடை: "+product.harvest_date;
+item.appendChild(details);
+
+if(product.photo_url){
+const img=document.createElement("img");
+img.src=product.photo_url;
+img.alt="Product photo";
+img.style.maxWidth="180px";
+img.style.display="block";
+item.appendChild(img);
+}
+
+["approved","rejected"].forEach(status=>{
+const btn=document.createElement("button");
+btn.textContent=status==="approved"?"Approve / அங்கீகரி":"Reject / நிராகரி";
+btn.onclick=()=>updateProductStatus(product.id,status);
+item.appendChild(btn);
+});
+
+list.appendChild(item);
+});
+}
+
+async function updateProductStatus(id,status){
+if(!confirm("Confirm "+status+" this product? / இந்தப் பொருளை மாற்றவா?"))return;
+
+const {error}=await db.from("products").update({status}).eq("id",id);
+
+if(error){
+alert("Update failed / மாற்றம் தோல்வி: "+error.message);
+return;
+}
+
+alert("Product status updated / பொருள் நிலை மாற்றப்பட்டது.");
+await loadProducts();
+await loadStockSummary();
+}
+
+async function loadBookings(){
+const section=document.getElementById("bookings");
+section.textContent="Loading... / ஏற்றப்படுகிறது...";
+
+const {data,error}=await db
+.from("booking")
+.select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, payment_status")
+.order("id",{ascending:false});
+
+if(error){
+section.textContent="Could not load bookings / முன்பதிவுகளை ஏற்ற முடியவில்லை: "+error.message;
+return;
+}
+
+section.replaceChildren();
+
+if(!data||data.length===0){
+section.textContent="No bookings yet / இதுவரை முன்பதிவுகள் இல்லை.";
+return;
+}
+
+data.forEach(booking=>{
+const item=document.createElement("div");
+item.className="item";
+
+const details=document.createElement("p");
+details.style.whiteSpace="pre-line";
+details.textContent=
+"Booking ID / முன்பதிவு எண்: "+booking.id+
+"\nCustomer / வாடிக்கையாளர்: "+booking.customer_name+
+"\nMobile / கைபேசி: "+booking.customer_mobile+
+"\nProduct ID / பொருள் எண்: "+booking.product_id+
+"\nQuantity / அளவு: "+booking.quantity_kg+" kg"+
+"\nTotal / மொத்தம்: ₹"+booking.total_amount+
+"\nAdvance / முன்பணம்: ₹"+booking.advance_amount+
+"\nBalance / மீதம்: ₹"+booking.balance_amount+
+"\nDelivery / விநியோக தேதி: "+booking.delivery_date+
+"\nBooking Status / முன்பதிவு நிலை: "+booking.booking_status+
+"\nPayment Status / பணம் செலுத்திய நிலை: "+booking.payment_status;
+
+item.appendChild(details);
+
+if(booking.booking_status==="pending"){
+const confirmBtn=document.createElement("button");
+confirmBtn.textContent="Confirm Booking / முன்பதிவை உறுதிசெய்";
+confirmBtn.onclick=()=>updateBookingStatus(booking.id,"confirmed");
+
+const rejectBtn=document.createElement("button");
+rejectBtn.textContent="Reject Booking / முன்பதிவை நிராகரி";
+rejectBtn.onclick=()=>updateBookingStatus(booking.id,"rejected");
+
+item.appendChild(confirmBtn);
+item.appendChild(rejectBtn);
+}
+
+section.appendChild(item);
+});
+}
+
+async function updateBookingStatus(id,status){
+const action=status==="confirmed"?"Confirm":"Reject";
+
+if(!confirm(action+" this booking? / இந்த முன்பதிவை மாற்றவா?"))return;
+
+const {error}=await db
+.from("booking")
+.update({booking_status:status})
+.eq("id",id);
+
+if(error){
+alert("Booking update failed / முன்பதிவு மாற்றம் தோல்வி: "+error.message);
+return;
+}
+
+alert(status==="confirmed"
+?"Booking confirmed / முன்பதிவு உறுதிசெய்யப்பட்டது."
+:"Booking rejected / முன்பதிவு நிராகரிக்கப்பட்டது.");
+
+await loadBookings();
+await loadStockSummary();
+}
+
+async function logout(){
+await db.auth.signOut();
+document.getElementById("dashboard").hidden=true;
+document.getElementById("loginArea").hidden=false;
+document.getElementById("message").textContent="Logged out / வெளியேறிவிட்டீர்கள்.";
+document.getElementById("password").value="";
+document.getElementById("loginBtn").disabled=false;
 }
 </script>
-
 </body>
 </html>
