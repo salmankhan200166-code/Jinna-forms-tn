@@ -1,546 +1,215 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ta">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jinna Farms Admin</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<meta name="theme-color" content="#123d27">
+<title>Jinna Farms | From Farm to Customer</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  font-family: Arial, sans-serif;
-  background: #f3f8ef;
-  padding: 15px;
-  color: #203326;
-  margin: 0;
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Arial,sans-serif;background:#f8faf5;color:#203326;line-height:1.7}
+header{background:#123d27;color:white;padding:16px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;box-shadow:0 4px 18px #00000018;position:sticky;top:0;z-index:100}
+.logo{font-size:29px;font-weight:800;letter-spacing:.4px;white-space:nowrap}
+.logo span{color:#b9e58b}
+nav{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px;font-weight:600;padding:9px 12px;border-radius:9px;transition:all .2s ease}
+nav a:hover{background:#ffffff18;color:#c9efa9}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 20px;font-weight:bold;transition:all .25s ease}
+.lang{background:#e5f5d8;color:#174d2b;padding:10px 16px}
+.lang:hover{background:#c9e9b8;transform:translateY(-2px)}
+.hero{padding:115px 6%;background:radial-gradient(circle at 15% 20%,#ffffff90 0%,transparent 35%),linear-gradient(125deg,#dcefcf 0%,#f8f5e8 55%,#e5f2df 100%);text-align:center;position:relative;overflow:hidden}
+.hero h1{font-size:50px;line-height:1.2;color:#123d27;font-weight:900;letter-spacing:-1.2px;max-width:900px;margin:0 auto 22px;text-shadow:0 2px 1px #123d2710}
+.hero p{font-size:19px;margin:16px auto 20px;max-width:720px;color:#435b49;line-height:1.9;font-weight:500;letter-spacing:.15px}
+.hero-actions{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin-top:25px}
+.primary{display:inline-block;background:linear-gradient(135deg,#2d8b45,#176332);color:white;padding:15px 30px;border-radius:12px;font-size:16px;font-weight:700;box-shadow:0 7px 18px #26783d35;transition:all .25s ease;text-decoration:none}
+.primary:hover{background:linear-gradient(135deg,#176332,#104a27);transform:translateY(-3px);box-shadow:0 11px 24px #26783d45}
+.secondary{display:inline-block;background:white;color:#174d2b;padding:15px 30px;border:1px solid #c8ddc2;border-radius:12px;font-size:16px;font-weight:700;text-decoration:none;transition:all .25s ease}
+.secondary:hover{background:#edf6e8;transform:translateY(-3px)}
+section{padding:65px 6%;width:100%;max-width:1440px;margin-left:auto;margin-right:auto;scroll-margin-top:100px}
+.heading{text-align:center;margin-bottom:35px}
+.heading h2{color:#174d2b;font-size:30px;font-weight:800;line-height:1.4}
+.heading p{color:#657468;font-size:15px;margin-top:8px}
+.categories,.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:20px}
+.category,.feature{background:#fff;border:1px solid #e0e9dc;border-radius:18px;padding:24px 18px;text-align:center;box-shadow:0 5px 18px #173d2710;transition:transform .25s,box-shadow .25s}
+.category{cursor:pointer}
+.category:hover,.feature:hover{transform:translateY(-5px);box-shadow:0 10px 25px #173d2720}
+.category .emoji{display:inline-flex;align-items:center;justify-content:center;width:68px;height:68px;font-size:38px;background:#edf6e8;border-radius:20px;margin-bottom:10px}
+.category h3{margin-top:5px;font-size:16px;color:#174d2b;font-weight:700}
+.category p{font-size:13px;color:#7b857c;margin-top:3px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.step{background:#fff;border:1px solid #e0e9dc;border-radius:18px;padding:28px;box-shadow:0 5px 18px #173d2710;transition:transform .25s,box-shadow .25s}
+.step:hover{transform:translateY(-5px);box-shadow:0 10px 25px #173d2720}
+.step h3{color:#174d2b;margin-bottom:12px;font-size:18px}
+.step p{color:#586b5d;font-size:14px;line-height:1.8}
+.farmer{background:#e6f2df;text-align:center;max-width:none}
+.farmer p{max-width:650px;margin:12px auto}
+.info{background:white;border-radius:16px;padding:24px;margin:25px auto 0;text-align:left;max-width:700px;border:1px solid #e0e9dc;box-shadow:0 5px 18px #173d2710}
+.info h3{color:#174d2b;margin-bottom:12px}
+.info p{margin:8px 0;color:#586b5d}
+.features .feature{text-align:center;padding:28px 20px;font-size:28px}
+.feature h3{font-size:17px;color:#174d2b;margin:10px 0 5px}
+.feature p{font-size:14px;color:#657468}
+footer{background:#153c24;color:white;padding:40px 6%;text-align:center}
+footer h2{font-size:27px;margin-bottom:5px}
+footer a{color:#d6efc8}
+.footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin:18px 0}
+.footer-links a{text-decoration:none;font-size:14px}
+.footer-links a:hover{text-decoration:underline}
+.small{font-size:12px;color:#d4e3d2;margin-top:12px}
+@media(min-width:1100px){.hero{padding:130px 8%}}
+@media(max-width:900px){header{justify-content:center}nav{width:100%}}
+@media(max-width:600px){
+header{justify-content:center;padding:14px 4%;gap:12px}
+.logo{font-size:25px}
+nav{width:100%;display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap}
+nav a{font-size:12px;padding:7px 9px;text-align:center}
+.lang{padding:10px 15px}
+.hero{padding:65px 5%}
+.hero h1{font-size:29px;line-height:1.35;letter-spacing:-.4px}
+.hero p{font-size:15px;line-height:1.8}
+.hero-actions{flex-direction:column;gap:12px}
+.hero-actions a{width:100%;max-width:300px}
+.hero-actions button{width:100%}
+section{padding:38px 5%}
+.heading{margin-bottom:25px}
+.heading h2{font-size:24px}
+.heading p{font-size:14px}
+.categories,.features{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.category,.feature{padding:18px 12px;border-radius:15px}
+.category .emoji{width:58px;height:58px;font-size:32px}
+.steps{grid-template-columns:1fr;gap:15px}
+.step{padding:22px}
+.info{padding:16px}
+footer{padding:30px 5%}
 }
-
-.card {
-  max-width: 650px;
-  margin: 25px auto;
-  background: white;
-  padding: 20px;
-  border-radius: 14px;
-}
-
-input, button {
-  width: 100%;
-  padding: 13px;
-  margin: 9px 0;
-}
-
-button {
-  background: #246b38;
-  color: white;
-  border: 0;
-  border-radius: 7px;
-  cursor: pointer;
-}
-
-button:disabled {
-  background: #888;
-}
-
-.item {
-  border: 1px solid #ddd;
-  padding: 12px;
-  margin: 12px 0;
-  border-radius: 8px;
-  background: #fff;
-  overflow-wrap: anywhere;
-}
-
-.section-title {
-  color: #246b38;
-  border-bottom: 2px solid #e1ecdf;
-  padding-bottom: 8px;
-  margin-top: 28px;
-}
-
-.stock-number {
-  font-weight: bold;
-  color: #246b38;
-}
-
-.status {
-  font-size: 14px;
-  color: #555;
-}
-
 </style>
 </head>
-
 <body>
+<header>
+<div class="logo">🌱 Jinna <span>Farms</span></div>
+<nav>
+<a href="#home" data-en="Home">முகப்பு</a>
+<a href="#categories" data-en="Categories">வகைகள்</a>
+<a href="#categories" data-en="Products">பொருட்கள்</a>
+<a href="track-booking.html" data-en="Track Booking">முன்பதிவு நிலை</a>
+<a href="#farmers" data-en="Farmers">விவசாயிகள்</a>
+<a href="#contact" data-en="Contact">தொடர்பு</a>
+</nav>
+<button class="lang" onclick="toggleLang()">தமிழ் / English</button>
+</header>
 
-<div class="card">
-
-  <h2>🌱 Jinna Farms Admin</h2>
-
-  <div id="loginSection">
-    <p>Admin Login / நிர்வாகி உள்நுழைவு</p>
-
-    <input id="email" type="email" placeholder="Email / மின்னஞ்சல்">
-
-    <input id="password" type="password" placeholder="Password / கடவுச்சொல்">
-
-    <button id="loginBtn" onclick="login()">
-      Login / உள்நுழை
-    </button>
-  </div>
-
-  <p id="message"></p>
-
-  <div id="dashboard" hidden>
-
-    <h3 id="welcome"></h3>
-
-    <h3 class="section-title">
-      Product Stock Summary / பொருள் இருப்பு விவரம்
-    </h3>
-
-    <p class="status">
-      Uploaded quantity - Booked quantity = Remaining quantity
-      <br>
-      பதிவேற்றம் - முன்பதிவு = மீதமுள்ள இருப்பு
-    </p>
-
-    <button onclick="loadStockSummary()">
-      Refresh Stock / இருப்பை புதுப்பிக்கவும்
-    </button>
-
-    <div id="stockSummary"></div>
-
-    <h3 class="section-title">
-      Customer Bookings / வாடிக்கையாளர் முன்பதிவுகள்
-    </h3>
-
-    <button onclick="loadBookings()">
-      Refresh Bookings / முன்பதிவுகளை புதுப்பிக்கவும்
-    </button>
-
-    <div id="bookings"></div>
-
-    <h3 class="section-title">
-      Farmer Registrations / விவசாயி பதிவுகள்
-    </h3>
-
-    <div id="farmers"></div>
-
-    <h3 class="section-title">
-      Pending Products / அங்கீகாரத்திற்காக காத்திருக்கும் பொருட்கள்
-    </h3>
-
-    <div id="products"></div>
-
-    <button onclick="logout()">Logout / வெளியேறு</button>
-
-  </div>
-
+<div class="hero" id="home">
+<h1 id="heroTitle">வயலில் இருந்து உங்கள் வீட்டிற்கு!</h1>
+<p id="heroText">விவசாயிகளிடமிருந்து நேரடியாக புதிய விளைபொருட்களை வாங்குங்கள். விவசாயிகளுக்கும் வாடிக்கையாளர்களுக்கும் ஒரு நேரடி சந்தை.</p>
+<div class="hero-actions">
+<a href="#categories" class="primary" id="shopBtn">பொருட்களைப் பாருங்கள்</a>
+<a href="farmer-register.html" class="secondary" id="heroFarmerBtn">🌾 விவசாயியாக இணையுங்கள்</a>
+</div>
 </div>
 
+<section id="categories">
+<div class="heading">
+<h2 id="catTitle">🌾 பொருட்கள் வகைகள்</h2>
+<p id="catSub">விவசாயப் பொருட்களை ஒரே இடத்தில் பாருங்கள்</p>
+</div>
+<div class="categories">
+<div class="category" onclick="location.href='customer-harvest.html?category=Vegetables'"><div class="emoji">🥬</div><h3 data-en="Vegetables">காய்கறிகள்</h3><p>Vegetables</p></div>
+<div class="category" onclick="location.href='customer-harvest.html?category=Fruits'"><div class="emoji">🥭</div><h3 data-en="Fruits">பழங்கள்</h3><p>Fruits</p></div>
+<div class="category" onclick="location.href='customer-harvest.html?category=Grains'"><div class="emoji">🌾</div><h3 data-en="Rice & Grains">அரிசி & தானியங்கள்</h3><p>Rice & Grains</p></div>
+<div class="category" onclick="location.href='customer-harvest.html?category=Pulses'"><div class="emoji">🫘</div><h3 data-en="Pulses">பயறு வகைகள்</h3><p>Pulses</p></div>
+<div class="category" onclick="location.href='customer-harvest.html?category=Coconut'"><div class="emoji">🥥</div><h3 data-en="Coconut">தேங்காய்</h3><p>Coconut</p></div>
+<div class="category" onclick="location.href='customer-harvest.html?category=Honey'"><div class="emoji">🍯</div><h3 data-en="Honey & Jaggery">தேன் & வெல்லம்</h3><p>Honey & Jaggery</p></div>
+<div class="category" onclick="location.href='customer-harvest.html?category=Eggs'"><div class="emoji">🥚</div><h3 data-en="Eggs & Dairy">முட்டை & பால்</h3><p>Eggs & Dairy</p></div>
+<div class="category" onclick="location.href='customer-harvest.html?category=Spices'"><div class="emoji">🌶️</div><h3 data-en="Spices">மசாலா பொருட்கள்</h3><p>Spices</p></div>
+<div class="category" onclick="location.href='customer-harvest.html?category=Goats'"><div class="emoji">🐐</div><h3 data-en="Goats">ஆடுகள்</h3><p>Goats</p></div>
+<div class="category" onclick="location.href='customer-harvest.html?category=Cows'"><div class="emoji">🐄</div><h3 data-en="Cows & Cattle">மாடுகள்</h3><p>Cows & Cattle</p></div>
+<div class="category" onclick="location.href='customer-harvest.html?category=Chickens'"><div class="emoji">🐔</div><h3 data-en="Chickens & Poultry">கோழிகள்</h3><p>Chickens & Poultry</p></div>
+</div>
+</section>
+
+<section>
+<div class="heading">
+<h2 id="howTitle">எப்படி செயல்படுகிறது?</h2>
+<p id="howSub">எளிமையான நேரடி சந்தை</p>
+</div>
+<div class="steps">
+<div class="step"><h3 data-en="👨‍🌾 1. Farmer Registration">👨‍🌾 1. விவசாயி பதிவு</h3><p data-en="Farmers can list their products, prices, quantities and photos.">விவசாயி தனது விளைபொருள், விலை, அளவு மற்றும் புகைப்படத்தைப் பதிவிடுவார்.</p></div>
+<div class="step"><h3 data-en="🛍️ 2. Customer Selection">🛍️ 2. வாடிக்கையாளர் தேர்வு</h3><p data-en="Customers can inspect products at the farm or place an online order.">வாடிக்கையாளர் பொருளைப் பார்த்து பண்ணையில் நேரடியாக வாங்கலாம் அல்லது ஆன்லைனில் ஆர்டர் செய்யலாம்.</p></div>
+<div class="step"><h3 data-en="🚚 3. Product Delivery">🚚 3. பொருள் டெலிவரி</h3><p data-en="If courier is selected, the farmer arranges dispatch. Charges are shown before ordering.">Courier தேர்வு செய்தால் விவசாயி பேக் செய்து Courier ஏற்பாடு செய்வார். கட்டணம் முன்பே தெரிவிக்கப்படும்.</p></div>
+</div>
+</section>
+
+<section class="farmer" id="farmers">
+<div class="heading">
+<h2 id="farmerTitle">🌱 விவசாயிகளே! எங்களுடன் இணையுங்கள்</h2>
+<p id="farmerText">உங்கள் விளைபொருட்களை அதிக வாடிக்கையாளர்களிடம் கொண்டு செல்ல Jinna Farms-ல் இணையுங்கள்.</p>
+</div>
+<a href="farmer-register.html" class="primary" id="joinBtn">விவசாயியாக இணையுங்கள்</a>
+<div class="info">
+<h3 id="buyTitle">📦 வாங்கும் வசதிகள்</h3>
+<p data-en="✅ Visit the farm and inspect the products before buying.">✅ பண்ணைக்குச் சென்று பொருளைப் பார்த்து வாங்கலாம்.</p>
+<p data-en="✅ Place an online order and receive products through courier.">✅ ஆன்லைனில் ஆர்டர் செய்து Courier மூலம் பெறலாம்.</p>
+<p data-en="✅ Courier and packing charges will be shown before ordering.">✅ Courier மற்றும் பேக்கிங் கட்டணங்கள் ஆர்டருக்கு முன்பே தெரிவிக்கப்படும்.</p>
+</div>
+</section>
+
+<section>
+<div class="heading"><h2 id="trustTitle">🤝 நம்பிக்கையான சந்தை</h2></div>
+<div class="features">
+<div class="feature">🔍<h3 data-en="Listing Review">பதிவுகள் பரிசீலனை</h3><p data-en="Product details are reviewed before approval.">பொருள் விவரங்கள் பரிசீலிக்கப்படும்.</p></div>
+<div class="feature">⭐<h3 data-en="Customer Ratings">வாடிக்கையாளர் மதிப்பீடுகள்</h3><p data-en="Ratings are available for completed orders.">முடிக்கப்பட்ட ஆர்டர்களுக்கு மதிப்பீடு.</p></div>
+<div class="feature">📞<h3 data-en="Customer Support">வாடிக்கையாளர் உதவி</h3><p data-en="Support for customer questions and complaints.">புகார்கள் மற்றும் உதவிக்கான வசதி.</p></div>
+</div>
+</section>
+
+<footer id="contact">
+<h2>🌱 Jinna Farms</h2>
+<p>From Farm to Customer</p>
+<p id="footerTag">விவசாயியும் வாடிக்கையாளரும் இணையும் சந்தை.</p>
+<div class="footer-links">
+<a href="#home" data-en="Home">முகப்பு</a>
+<a href="#categories" data-en="Categories">வகைகள்</a>
+<a href="#categories" data-en="Products">பொருட்கள்</a>
+<a href="track-booking.html" data-en="Track Booking">முன்பதிவு நிலை</a>
+<a href="farmer-register.html" data-en="Farmer Registration">விவசாயி பதிவு</a>
+</div>
+<p style="margin-top:12px" id="contactInfo">தொடர்பு விவரங்கள் விரைவில் அறிவிக்கப்படும். | Contact details will be announced before launch.</p>
+<p class="small" id="demoNote">இணையதளத்தின் சில வசதிகள் இன்னும் மேம்படுத்தப்பட்டு வருகின்றன. பணம் செலுத்தும் வசதியும் இறுதிக்கட்ட சரிபார்ப்புகளும் வெளியீட்டிற்கு முன் முடிக்கப்படும்.</p>
+<p class="small">© 2026 Jinna Farms. All rights reserved.</p>
+</footer>
+
 <script>
-const SUPABASE_URL =
-"https://kjjhvpcpkswrrsfgtifp.supabase.co";
-
-const SUPABASE_KEY =
-"sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-async function login() {
-
-  const message = document.getElementById("message");
-  const loginBtn = document.getElementById("loginBtn");
-
-  message.textContent = "Checking login... / சரிபார்க்கப்படுகிறது...";
-  loginBtn.disabled = true;
-
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  const { data, error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    message.textContent = "Login failed: " + error.message;
-    loginBtn.disabled = false;
-    return;
-  }
-
-  const { data: roleData, error: roleError } = await db
-    .from("admin_roles")
-    .select("role")
-    .eq("user_id", data.user.id)
-    .single();
-
-  if (roleError || !roleData) {
-    await db.auth.signOut();
-    message.textContent = "Admin permission not found.";
-    loginBtn.disabled = false;
-    return;
-  }
-
-  document.getElementById("loginSection").hidden = true;
-  document.getElementById("dashboard").hidden = false;
-
-  document.getElementById("welcome").textContent =
-    "Welcome: " + roleData.role;
-
-  message.textContent = "Login successful! / உள்நுழைவு வெற்றி!";
-
-  await loadFarmers();
-  await loadProducts();
-  await loadBookings();
-  await loadStockSummary();
+let tamil=true;
+function toggleLang(){
+tamil=!tamil;
+document.documentElement.lang=tamil?"ta":"en";
+const ids={
+heroTitle:["வயலில் இருந்து உங்கள் வீட்டிற்கு!","From Farm to Your Home!"],
+heroText:["விவசாயிகளிடமிருந்து நேரடியாக புதிய விளைபொருட்களை வாங்குங்கள். விவசாயிகளுக்கும் வாடிக்கையாளர்களுக்கும் ஒரு நேரடி சந்தை.","Buy fresh farm products directly from farmers. A marketplace connecting farmers and customers."],
+shopBtn:["பொருட்களைப் பாருங்கள்","Explore Products"],
+heroFarmerBtn:["🌾 விவசாயியாக இணையுங்கள்","🌾 Join as Farmer"],
+catTitle:["🌾 பொருட்கள் வகைகள்","🌾 Product Categories"],
+catSub:["விவசாயப் பொருட்களை ஒரே இடத்தில் பாருங்கள்","Explore farm products in one place"],
+howTitle:["எப்படி செயல்படுகிறது?","How It Works"],
+howSub:["எளிமையான நேரடி சந்தை","A simple direct marketplace"],
+farmerTitle:["🌱 விவசாயிகளே! எங்களுடன் இணையுங்கள்","🌱 Farmers! Join Us"],
+farmerText:["உங்கள் விளைபொருட்களை அதிக வாடிக்கையாளர்களிடம் கொண்டு செல்ல Jinna Farms-ல் இணையுங்கள்.","Join Jinna Farms to reach more customers with your farm products."],
+joinBtn:["விவசாயியாக இணையுங்கள்","Join as a Farmer"],
+buyTitle:["📦 வாங்கும் வசதிகள்","📦 Buying Options"],
+trustTitle:["🤝 நம்பிக்கையான சந்தை","🤝 A Trusted Marketplace"],
+footerTag:["விவசாயியும் வாடிக்கையாளரும் இணையும் சந்தை.","A marketplace connecting farmers and customers."],
+demoNote:["இணையதளத்தின் சில வசதிகள் இன்னும் மேம்படுத்தப்பட்டு வருகின்றன. பணம் செலுத்தும் வசதியும் இறுதிக்கட்ட சரிபார்ப்புகளும் வெளியீட்டிற்கு முன் முடிக்கப்படும்.","Some website features are still being improved. Payment integration and final launch checks will be completed before release."]
+};
+Object.keys(ids).forEach(id=>{
+const element=document.getElementById(id);
+if(element)element.innerText=ids[id][tamil?0:1];
+});
+document.querySelectorAll("[data-en]").forEach(element=>{
+if(!element.dataset.ta)element.dataset.ta=element.innerText;
+element.innerText=tamil?element.dataset.ta:element.dataset.en;
+});
 }
-
-async function logout() {
-  await db.auth.signOut();
-  location.reload();
-}
-
-async function loadFarmers() {
-
-  const list = document.getElementById("farmers");
-  list.textContent = "Loading...";
-
-  const { data, error } = await db
-    .from("Farmer")
-    .select("id, farmer_name, mobile, address, status")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    list.textContent = "Could not load farmers: " + error.message;
-    return;
-  }
-
-  list.replaceChildren();
-
-  if (!data || data.length === 0) {
-    list.textContent = "No farmer registrations yet.";
-    return;
-  }
-
-  data.forEach(farmer => {
-
-    const item = document.createElement("div");
-    item.className = "item";
-
-    const details = document.createElement("p");
-
-    details.textContent =
-      "Name: " + farmer.farmer_name +
-      "\nPhone: " + farmer.mobile +
-      "\nAddress: " + farmer.address +
-      "\nStatus: " + farmer.status;
-
-    details.style.whiteSpace = "pre-line";
-    item.appendChild(details);
-
-    if (farmer.status === "pending") {
-
-      const approveBtn = document.createElement("button");
-      approveBtn.textContent = "Approve / அங்கீகரி";
-      approveBtn.onclick = () =>
-        updateFarmerStatus(farmer.id, "approved");
-
-      const rejectBtn = document.createElement("button");
-      rejectBtn.textContent = "Reject / நிராகரி";
-      rejectBtn.onclick = () =>
-        updateFarmerStatus(farmer.id, "rejected");
-
-      item.append(approveBtn, rejectBtn);
-    }
-
-    list.appendChild(item);
-  });
-}
-
-async function updateFarmerStatus(id, status) {
-
-  if (!confirm("Update farmer status? / விவசாயி நிலையை மாற்றவா?")) {
-    return;
-  }
-
-  const { error } = await db
-    .from("Farmer")
-    .update({ status })
-    .eq("id", id);
-
-  if (error) {
-    alert("Update failed: " + error.message);
-    return;
-  }
-
-  alert("Farmer status updated / விவசாயி நிலை மாற்றப்பட்டது");
-  await loadFarmers();
-}
-
-async function loadProducts() {
-
-  const list = document.getElementById("products");
-  list.textContent = "Loading products...";
-
-  const { data, error } = await db
-    .from("products")
-    .select("*")
-    .eq("status", "pending")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    list.textContent = "Error: " + error.message;
-    return;
-  }
-
-  list.replaceChildren();
-
-  if (!data || data.length === 0) {
-    list.textContent = "No pending products / நிலுவையில் பொருட்கள் இல்லை.";
-    return;
-  }
-
-  data.forEach(product => {
-
-    const item = document.createElement("div");
-    item.className = "item";
-
-    const details = document.createElement("p");
-
-    details.textContent =
-      product.product_name +
-      " | ₹" + product.price_per_kg + "/kg" +
-      " | Quantity: " + product.quantity_kg + " kg" +
-      " | Harvest: " + product.harvest_date;
-
-    item.appendChild(details);
-
-    if (product.photo_url) {
-      const img = document.createElement("img");
-      img.src = product.photo_url;
-      img.width = 150;
-      img.alt = product.product_name;
-      item.appendChild(img);
-    }
-
-    ["approved", "rejected"].forEach(status => {
-
-      const btn = document.createElement("button");
-
-      btn.textContent =
-        status === "approved" ? "Approve" : "Reject";
-
-      btn.onclick = () =>
-        updateProductStatus(product.id, status);
-
-      item.appendChild(btn);
-    });
-
-    list.appendChild(item);
-  });
-}
-
-async function updateProductStatus(id, status) {
-
-  if (!confirm("Confirm " + status + " this product?")) return;
-
-  const { error } = await db
-    .from("products")
-    .update({ status })
-    .eq("id", id);
-
-  if (error) {
-    alert("Update failed: " + error.message);
-    return;
-  }
-
-  alert("Product " + status + "!");
-
-  await loadProducts();
-  await loadStockSummary();
-}
-
-async function loadBookings() {
-
-  const section = document.getElementById("bookings");
-  section.textContent = "Loading bookings...";
-
-  const { data, error } = await db
-    .from("booking")
-    .select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, payment_status")
-    .order("id", { ascending: false });
-
-  if (error) {
-    section.textContent =
-      "Could not load bookings: " + error.message;
-    return;
-  }
-
-  section.replaceChildren();
-
-  if (!data || data.length === 0) {
-    section.textContent = "No bookings yet / முன்பதிவுகள் இல்லை.";
-    return;
-  }
-
-  data.forEach(booking => {
-
-    const item = document.createElement("div");
-    item.className = "item";
-
-    const details = document.createElement("p");
-    details.style.whiteSpace = "pre-line";
-
-    details.textContent =
-      "Booking ID: " + booking.id +
-      "\nCustomer: " + booking.customer_name +
-      "\nMobile: " + booking.customer_mobile +
-      "\nProduct ID: " + booking.product_id +
-      "\nQuantity: " + booking.quantity_kg + " kg" +
-      "\nTotal: ₹" + booking.total_amount +
-      "\nAdvance: ₹" + booking.advance_amount +
-      "\nBalance: ₹" + booking.balance_amount +
-      "\nDelivery: " + booking.delivery_date +
-      "\nBooking Status: " + booking.booking_status +
-      "\nPayment Status: " + booking.payment_status;
-
-    item.appendChild(details);
-
-    if (booking.booking_status === "pending") {
-
-      const confirmBtn = document.createElement("button");
-      confirmBtn.textContent = "Confirm Booking / உறுதிசெய்";
-      confirmBtn.onclick = () =>
-        updateBookingStatus(booking.id, "confirmed");
-
-      const rejectBtn = document.createElement("button");
-      rejectBtn.textContent = "Reject Booking / நிராகரி";
-      rejectBtn.onclick = () =>
-        updateBookingStatus(booking.id, "rejected");
-
-      item.append(confirmBtn, rejectBtn);
-    }
-
-    section.appendChild(item);
-  });
-}
-
-async function updateBookingStatus(id, status) {
-
-  const action = status === "confirmed" ? "Confirm" : "Reject";
-
-  if (!confirm(action + " this booking? / இந்த முன்பதிவை மாற்றவா?")) {
-    return;
-  }
-
-  const { error } = await db
-    .from("booking")
-    .update({ booking_status: status })
-    .eq("id", id);
-
-  if (error) {
-    alert("Booking update failed: " + error.message);
-    return;
-  }
-
-  alert(
-    status === "confirmed"
-      ? "Booking confirmed / முன்பதிவு உறுதிசெய்யப்பட்டது"
-      : "Booking rejected / முன்பதிவு நிராகரிக்கப்பட்டது"
-  );
-
-  await loadBookings();
-  await loadStockSummary();
-}
-
-async function loadStockSummary() {
-
-  const section = document.getElementById("stockSummary");
-
-  section.textContent =
-    "Loading stock summary... / இருப்பு விவரம் ஏற்றப்படுகிறது...";
-
-  const { data: products, error: productError } = await db
-    .from("products")
-    .select("id, product_name, category, quantity_kg, status")
-    .eq("status", "approved")
-    .order("product_name", { ascending: true });
-
-  if (productError) {
-    section.textContent =
-      "Could not load products: " + productError.message;
-    return;
-  }
-
-  const { data: reservedData, error: reservedError } =
-    await db.rpc("get_reserved_product_quantities");
-
-  if (reservedError) {
-    section.textContent =
-      "Could not calculate booked stock: " + reservedError.message;
-    return;
-  }
-
-  const reservedMap = {};
-
-  (reservedData || []).forEach(row => {
-    reservedMap[String(row.product_id)] =
-      Number(row.reserved_quantity) || 0;
-  });
-
-  section.replaceChildren();
-
-  if (!products || products.length === 0) {
-    section.textContent =
-      "No approved products / அங்கீகரிக்கப்பட்ட பொருட்கள் இல்லை.";
-    return;
-  }
-
-  products.forEach(product => {
-
-    const uploaded = Number(product.quantity_kg) || 0;
-
-    const booked =
-      reservedMap[String(product.id)] || 0;
-
-    const remaining = Math.max(0, uploaded - booked);
-
-    const item = document.createElement("div");
-    item.className = "item";
-
-    const title = document.createElement("h4");
-    title.textContent =
-      product.product_name + " / " + product.category;
-
-    const details = document.createElement("p");
-    details.style.whiteSpace = "pre-line";
-
-    details.textContent =
-      "Uploaded / பதிவேற்றிய அளவு: " + uploaded + " kg" +
-      "\nBooked / முன்பதிவு: " + booked + " kg" +
-      "\nRemaining / மீதம்: " + remaining + " kg";
-
-    const remainingText = document.createElement("p");
-    remainingText.className = "stock-number";
-    remainingText.textContent =
-      remaining > 0
-        ? "Available / கிடைக்கும் அளவு: " + remaining + " kg"
-        : "Fully Booked / முழுவதும் முன்பதிவு செய்யப்பட்டது";
-
-    item.append(title, details, remainingText);
-    section.appendChild(item);
-  });
-}
-
 </script>
-
 </body>
 </html>
