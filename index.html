@@ -194,13 +194,13 @@ font-size:15px;
 margin-top:8px;
 }
 
-.categories,.products,.features{
+.categories,.features{
 display:grid;
 grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
 gap:20px;
 }
 
-.category,.product,.feature{
+.category,.feature{
 background:#fff;
 border:1px solid #e0e9dc;
 border-radius:18px;
@@ -210,7 +210,11 @@ box-shadow:0 5px 18px #173d2710;
 transition:transform .25s,box-shadow .25s;
 }
 
-.category:hover,.product:hover,.feature:hover{
+.category{
+cursor:pointer;
+}
+
+.category:hover,.feature:hover{
 transform:translateY(-5px);
 box-shadow:0 10px 25px #173d2720;
 }
@@ -238,43 +242,6 @@ font-weight:700;
 font-size:13px;
 color:#7b857c;
 margin-top:3px;
-}
-
-.product{
-overflow:hidden;
-text-align:left;
-}
-
-.product img{
-width:100%;
-height:180px;
-object-fit:cover;
-border-radius:12px;
-margin-bottom:12px;
-}
-
-.product h3{
-margin:8px 0 5px;
-color:#174d2b;
-font-size:17px;
-}
-
-.price{
-color:#26783d;
-font-weight:800;
-font-size:19px;
-}
-
-.product-detail{
-font-size:13px;
-color:#657468;
-margin-top:5px;
-}
-
-.note{
-font-size:12px;
-color:#7b857c;
-margin-top:8px;
 }
 
 .steps{
@@ -463,12 +430,12 @@ section{padding:38px 5%}
 
 .heading p{font-size:14px}
 
-.categories,.products,.features{
+.categories,.features{
 grid-template-columns:repeat(2,minmax(0,1fr));
 gap:12px;
 }
 
-.category,.product,.feature{
+.category,.feature{
 padding:18px 12px;
 border-radius:15px;
 }
@@ -478,8 +445,6 @@ width:58px;
 height:58px;
 font-size:32px;
 }
-
-.product img{height:135px}
 
 .steps{
 grid-template-columns:1fr;
@@ -503,7 +468,7 @@ footer{padding:30px 5%}
 <nav>
 <a href="#home" data-en="Home">முகப்பு</a>
 <a href="#categories" data-en="Categories">வகைகள்</a>
-<a href="#products" data-en="Products">பொருட்கள்</a>
+<a href="#categories" data-en="Products">பொருட்கள்</a>
 <a href="#farmers" data-en="Farmers">விவசாயிகள்</a>
 <a href="#contact" data-en="Contact">தொடர்பு</a>
 </nav>
@@ -520,7 +485,7 @@ footer{padding:30px 5%}
 </p>
 
 <div class="hero-actions">
-<a href="#products" class="primary" id="shopBtn">பொருட்களைப் பாருங்கள்</a>
+<a href="#categories" class="primary" id="shopBtn">பொருட்களைப் பாருங்கள்</a>
 <a href="farmer-register.html" class="secondary" id="heroFarmerBtn">🌾 விவசாயியாக இணையுங்கள்</a>
 </div>
 </div>
@@ -534,19 +499,29 @@ footer{padding:30px 5%}
 <div class="categories">
 
 <div class="category" onclick="location.href='customer-harvest.html?category=Vegetables'"><div class="emoji">🥬</div><h3 data-en="Vegetables">காய்கறிகள்</h3><p>Vegetables</p></div>
+
 <div class="category" onclick="location.href='customer-harvest.html?category=Fruits'"><div class="emoji">🥭</div><h3 data-en="Fruits">பழங்கள்</h3><p>Fruits</p></div>
+
 <div class="category" onclick="location.href='customer-harvest.html?category=Grains'"><div class="emoji">🌾</div><h3 data-en="Rice & Grains">அரிசி & தானியங்கள்</h3><p>Rice & Grains</p></div>
+
 <div class="category" onclick="location.href='customer-harvest.html?category=Pulses'"><div class="emoji">🫘</div><h3 data-en="Pulses">பயறு வகைகள்</h3><p>Pulses</p></div>
+
 <div class="category" onclick="location.href='customer-harvest.html?category=Coconut'"><div class="emoji">🥥</div><h3 data-en="Coconut">தேங்காய்</h3><p>Coconut</p></div>
+
 <div class="category" onclick="location.href='customer-harvest.html?category=Honey'"><div class="emoji">🍯</div><h3 data-en="Honey & Jaggery">தேன் & வெல்லம்</h3><p>Honey & Jaggery</p></div>
+
 <div class="category" onclick="location.href='customer-harvest.html?category=Eggs'"><div class="emoji">🥚</div><h3 data-en="Eggs & Dairy">முட்டை & பால்</h3><p>Eggs & Dairy</p></div>
+
 <div class="category" onclick="location.href='customer-harvest.html?category=Spices'"><div class="emoji">🌶️</div><h3 data-en="Spices">மசாலா பொருட்கள்</h3><p>Spices</p></div>
+
 <div class="category" onclick="location.href='customer-harvest.html?category=Goats'"><div class="emoji">🐐</div><h3 data-en="Goats">ஆடுகள்</h3><p>Goats</p></div>
+
 <div class="category" onclick="location.href='customer-harvest.html?category=Cows'"><div class="emoji">🐄</div><h3 data-en="Cows & Cattle">மாடுகள்</h3><p>Cows & Cattle</p></div>
+
 <div class="category" onclick="location.href='customer-harvest.html?category=Chickens'"><div class="emoji">🐔</div><h3 data-en="Chickens & Poultry">கோழிகள்</h3><p>Chickens & Poultry</p></div>
+
 </div>
 </section>
-
 
 <section>
 <div class="heading">
@@ -626,10 +601,9 @@ footer{padding:30px 5%}
 <div class="footer-links">
 <a href="#home" data-en="Home">முகப்பு</a>
 <a href="#categories" data-en="Categories">வகைகள்</a>
-<a href="#products" data-en="Products">பொருட்கள்</a>
+<a href="#categories" data-en="Products">பொருட்கள்</a>
 <a href="farmer-register.html" data-en="Farmer Registration">விவசாயி பதிவு</a>
 </div>
-
 
 <p style="margin-top:12px" id="contactInfo">
 தொடர்பு விவரங்கள் விரைவில் அறிவிக்கப்படும். | Contact details will be announced before launch.
@@ -639,82 +613,11 @@ footer{padding:30px 5%}
 இணையதளத்தின் சில வசதிகள் இன்னும் மேம்படுத்தப்பட்டு வருகின்றன. பணம் செலுத்தும் வசதியும் இறுதிக்கட்ட சரிபார்ப்புகளும் வெளியீட்டிற்கு முன் முடிக்கப்படும்.
 </p>
 
-
 <p class="small">© 2026 Jinna Farms. All rights reserved.</p>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-const SUPABASE_URL =
-"https://kjjhvpcpkswrrsfgtifp.supabase.co";
-
-const SUPABASE_KEY =
-"sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
-
-const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-
 let tamil = true;
-
-async function loadHomeProducts(){
-const container = document.getElementById("homeProducts");
-
-const {data,error} = await db
-.from("products")
-.select("product_name, category, price_per_kg, quantity_kg, harvest_date, photo_url")
-.eq("status","approved")
-.order("harvest_date",{ascending:true});
-
-if(error){
-container.textContent = tamil
-? "பொருட்களை ஏற்ற முடியவில்லை."
-: "Products could not be loaded.";
-return;
-}
-
-if(!data || data.length===0){
-container.textContent = tamil
-? "இப்போது பொருட்கள் இல்லை."
-: "No products available right now.";
-return;
-}
-
-container.innerHTML="";
-
-data.forEach(p=>{
-const card=document.createElement("div");
-card.className="product";
-
-if(p.photo_url){
-const img=document.createElement("img");
-img.src=p.photo_url;
-img.alt=p.product_name || "Farm product";
-img.loading="lazy";
-card.appendChild(img);
-}
-
-const name=document.createElement("h3");
-name.textContent=p.product_name || "";
-
-const price=document.createElement("p");
-price.className="price";
-price.textContent="₹"+p.price_per_kg+" / kg";
-
-const quantity=document.createElement("p");
-quantity.className="product-detail";
-quantity.textContent=(tamil?"கையிருப்பு: ":"Available: ")+p.quantity_kg+" kg";
-
-const date=document.createElement("p");
-date.className="product-detail";
-date.textContent=(tamil?"அறுவடை தேதி: ":"Harvest date: ")+p.harvest_date;
-
-card.append(name,price,quantity,date);
-container.appendChild(card);
-});
-}
 
 function toggleLang(){
 tamil=!tamil;
@@ -723,38 +626,53 @@ document.documentElement.lang=tamil?"ta":"en";
 
 const ids={
 heroTitle:["வயலில் இருந்து உங்கள் வீட்டிற்கு!","From Farm to Your Home!"],
+
 heroText:[
 "விவசாயிகளிடமிருந்து நேரடியாக புதிய விளைபொருட்களை வாங்குங்கள். விவசாயிகளுக்கும் வாடிக்கையாளர்களுக்கும் ஒரு நேரடி சந்தை.",
 "Buy fresh farm products directly from farmers. A marketplace connecting farmers and customers."
 ],
+
 shopBtn:["பொருட்களைப் பாருங்கள்","Explore Products"],
+
 heroFarmerBtn:["🌾 விவசாயியாக இணையுங்கள்","🌾 Join as Farmer"],
+
 catTitle:["🌾 பொருட்கள் வகைகள்","🌾 Product Categories"],
+
 catSub:["விவசாயப் பொருட்களை ஒரே இடத்தில் பாருங்கள்","Explore farm products in one place"],
-productTitle:["🛒 விவசாயப் பொருட்கள்","🛒 Farm Products"],
-productSub:["விவசாயிகள் பதிவிடும் பொருட்களை இங்கே பார்க்கலாம்","Browse products listed by farmers"],
+
 howTitle:["எப்படி செயல்படுகிறது?","How It Works"],
+
 howSub:["எளிமையான நேரடி சந்தை","A simple direct marketplace"],
+
 farmerTitle:["🌱 விவசாயிகளே! எங்களுடன் இணையுங்கள்","🌱 Farmers! Join Us"],
+
 farmerText:[
 "உங்கள் விளைபொருட்களை அதிக வாடிக்கையாளர்களிடம் கொண்டு செல்ல Jinna Farms-ல் இணையுங்கள்.",
 "Join Jinna Farms to reach more customers with your farm products."
 ],
+
 joinBtn:["விவசாயியாக இணையுங்கள்","Join as a Farmer"],
+
 buyTitle:["📦 வாங்கும் வசதிகள்","📦 Buying Options"],
+
 trustTitle:["🤝 நம்பிக்கையான சந்தை","🤝 A Trusted Marketplace"],
-footerTag:["விவசாயியும் வாடிக்கையாளரும் இணையும் சந்தை.","A marketplace connecting farmers and customers."],
+
+footerTag:[
+"விவசாயியும் வாடிக்கையாளரும் இணையும் சந்தை.",
+"A marketplace connecting farmers and customers."
+],
 
 demoNote:[
 "இணையதளத்தின் சில வசதிகள் இன்னும் மேம்படுத்தப்பட்டு வருகின்றன. பணம் செலுத்தும் வசதியும் இறுதிக்கட்ட சரிபார்ப்புகளும் வெளியீட்டிற்கு முன் முடிக்கப்படும்.",
 "Some website features are still being improved. Payment integration and final launch checks will be completed before release."
 ]
-
 };
 
 Object.keys(ids).forEach(id=>{
 const element=document.getElementById(id);
-if(element) element.innerText=ids[id][tamil?0:1];
+if(element){
+element.innerText=ids[id][tamil?0:1];
+}
 });
 
 document.querySelectorAll("[data-en]").forEach(element=>{
@@ -764,10 +682,7 @@ element.dataset.ta=element.innerText;
 element.innerText=tamil?element.dataset.ta:element.dataset.en;
 });
 
-loadHomeProducts();
 }
-
-loadHomeProducts();
 </script>
 
 </body>
