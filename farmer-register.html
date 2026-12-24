@@ -279,7 +279,7 @@ document.getElementById("farmerForm").addEventListener("submit", async function(
 
   } catch (error) {
     console.error(error);
-    alert("Registration failed. Please try again.");
+        alert("Registration failed / பதிவு தோல்வி: " + error.message);
   } finally {
     button.disabled = false;
     button.innerText = "பதிவு செய்யவும் / Register";
