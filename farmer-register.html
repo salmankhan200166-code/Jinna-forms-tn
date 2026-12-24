@@ -293,6 +293,7 @@ document.getElementById("farmerForm").addEventListener("submit", async function(
     const farmer = {
     farmer_name: document.getElementById("name").value.trim(),
     mobile: document.getElementById("phone").value.trim(),
+    email: document.getElementById("email").value.trim().toLowerCase(),
     address:
       document.getElementById("address").value.trim() +
       ", " + document.getElementById("village").value.trim() +
