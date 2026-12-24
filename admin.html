@@ -103,6 +103,7 @@ async function login() {
 
   message.textContent = "Login successful!";
   await loadFarmers();
+  await loadBookings();
 }
 
 
@@ -239,7 +240,60 @@ async function loadProducts() {
     section.appendChild(item);
   });
 }
+async function loadBookings() {
+  const dashboard = document.getElementById("dashboard");
+  let section = document.getElementById("bookingsSection");
 
+  if (!section) {
+    section = document.createElement("div");
+    section.id = "bookingsSection";
+    dashboard.insertBefore(section, dashboard.querySelector("button"));
+  }
+
+  section.replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Customer Bookings / வாடிக்கையாளர் முன்பதிவுகள்";
+  section.appendChild(heading);
+
+  const { data, error } = await db
+    .from("booking")
+    .select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, payment_status")
+    .order("id", { ascending: false });
+
+  if (error) {
+    section.textContent = "Could not load bookings / முன்பதிவுகளை ஏற்ற முடியவில்லை: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    section.textContent = "No bookings yet / இதுவரை முன்பதிவுகள் இல்லை.";
+    return;
+  }
+
+  data.forEach(booking => {
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const details = document.createElement("p");
+    details.style.whiteSpace = "pre-line";
+    details.textContent =
+      "Booking ID / முன்பதிவு எண்: " + booking.id +
+      "\nCustomer / வாடிக்கையாளர்: " + booking.customer_name +
+      "\nMobile / கைபேசி: " + booking.customer_mobile +
+      "\nProduct ID / பொருள் எண்: " + booking.product_id +
+      "\nQuantity / அளவு: " + booking.quantity_kg + " kg" +
+      "\nTotal / மொத்தம்: ₹" + booking.total_amount +
+      "\nAdvance / முன்பணம்: ₹" + booking.advance_amount +
+      "\nBalance / மீதம்: ₹" + booking.balance_amount +
+      "\nDelivery / விநியோக தேதி: " + booking.delivery_date +
+      "\nBooking Status / முன்பதிவு நிலை: " + booking.booking_status +
+      "\nPayment Status / பணம் செலுத்திய நிலை: " + booking.payment_status;
+
+    item.appendChild(details);
+    section.appendChild(item);
+  });
+}
 async function updateProductStatus(id, status) {
   if (!confirm("Confirm " + status + " this product?")) return;
 
