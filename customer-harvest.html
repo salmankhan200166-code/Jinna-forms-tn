@@ -53,7 +53,19 @@ h2 {
 <div id="products">
   <p class="message">Loading products...</p>
 </div>
+<div class="product">
+  <h3>Track My Booking / முன்பதிவு நிலை அறிய</h3>
 
+  <label>Booking ID / முன்பதிவு எண்</label>
+  <input id="trackBookingId" type="number" placeholder="Enter Booking ID">
+
+  <label>Mobile Number / கைபேசி எண்</label>
+  <input id="trackMobile" type="tel" maxlength="10" placeholder="Enter 10 digit mobile number">
+
+  <button onclick="trackBooking()">Check Status / நிலையைப் பார்க்க</button>
+
+  <p id="trackingResult"></p>
+</div>
 <script>
 const SUPABASE_URL =
 "https://kjjhvpcpkswrrsfgtifp.supabase.co";
@@ -303,6 +315,40 @@ async function bookProduct(product) {
     overlay.remove();
     alert("Booking submitted successfully! / முன்பதிவு வெற்றிகரமாக அனுப்பப்பட்டது!");
   };
+}
+async function trackBooking() {
+  const id = Number(document.getElementById("trackBookingId").value);
+  const mobile = document.getElementById("trackMobile").value.trim();
+  const result = document.getElementById("trackingResult");
+
+  result.textContent = "";
+
+  if (!id || !/^[6-9]\d{9}$/.test(mobile)) {
+    result.textContent = "Enter valid Booking ID and mobile number / சரியான முன்பதிவு எண் மற்றும் கைபேசி எண்ணை உள்ளிடவும்.";
+    return;
+  }
+
+  const { data, error } = await db.rpc("track_booking", {
+    p_booking_id: id,
+    p_mobile: mobile
+  });
+
+  if (error) {
+    result.textContent = "Unable to check booking / முன்பதிவைச் சரிபார்க்க முடியவில்லை.";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    result.textContent = "Booking not found / முன்பதிவு கிடைக்கவில்லை.";
+    return;
+  }
+
+  const booking = data[0];
+
+  result.textContent =
+    "Booking Status / முன்பதிவு நிலை: " + booking.booking_status +
+    " | Payment Status / பணம் செலுத்திய நிலை: " + booking.payment_status +
+    " | Delivery Date / விநியோக தேதி: " + booking.delivery_date;
 }
 loadProducts();
 </script>
