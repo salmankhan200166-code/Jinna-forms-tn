@@ -77,14 +77,22 @@ const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
-
 async function loadProducts() {
   const container = document.getElementById("products");
 
-  const { data, error } = await db
+  const params = new URLSearchParams(window.location.search);
+  const selectedCategory = params.get("category");
+
+  let query = db
     .from("products")
     .select("id, farmer_id, product_name, category, price_per_kg, quantity_kg, harvest_date, photo_url")
-    .eq("status", "approved")
+    .eq("status", "approved");
+
+  if (selectedCategory) {
+    query = query.ilike("category", selectedCategory);
+  }
+
+  const { data, error } = await query
     .order("harvest_date", { ascending: true });
 
   if (error) {
