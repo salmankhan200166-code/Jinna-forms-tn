@@ -4,79 +4,181 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jinna Farms Admin</title>
+<title>Jinna Farms Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f3f8ef;padding:16px;color:#203326;line-height:1.6}
-.card{max-width:850px;margin:25px auto;background:white;padding:22px;border-radius:14px;box-shadow:0 4px 18px #00000010}
-input,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box}
-input{border:1px solid #ccd8ca;border-radius:7px}
-button{background:#246b38;color:white;border:0;border-radius:7px;cursor:pointer;font-weight:bold}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f6ef;color:#203326;line-height:1.6}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px 15px;font-weight:bold;background:#246b38;color:white}
 button:hover{background:#174d2b}
-.item{border:1px solid #ddd;padding:13px;margin:12px 0;border-radius:8px;background:#fff}
-h2,h3{color:#174d2b}
-.section{border-top:1px solid #e0e9dc;margin-top:22px;padding-top:15px}
-.stock-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:15px 0}
-.stock-box{background:#edf6e8;padding:14px;border-radius:10px;text-align:center}
-.stock-number{font-size:24px;font-weight:bold;color:#174d2b}
-.small{font-size:13px;color:#687568}
+button:disabled{opacity:.6;cursor:not-allowed}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radius:8px}
+.header{background:#123d27;color:white;padding:20px}
+.header-inner{max-width:1050px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:bold}
+.header small{color:#d4e7d5}
+.container{max-width:1050px;margin:25px auto;padding:0 15px}
+.login-card{max-width:430px;margin:65px auto;background:white;padding:25px;border-radius:16px;box-shadow:0 5px 25px #00000010}
+.login-card h2{color:#174d2b}
+.dashboard-title{margin:0 0 5px;color:#174d2b}
+.subtitle{color:#718071;margin-top:0}
+.welcome{background:white;padding:20px;border-radius:14px;margin-bottom:20px;box-shadow:0 3px 15px #00000008}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.menu-card{background:white;border:1px solid #e2eadd;border-radius:15px;padding:20px;text-align:left;color:#203326;min-height:130px;box-shadow:0 3px 15px #00000008}
+.menu-card:hover{background:#f7fbf4;border-color:#8bb895}
+.menu-icon{font-size:27px;display:block;margin-bottom:8px}
+.menu-card strong{display:block;font-size:17px;color:#174d2b}
+.menu-card small{color:#718071}
+.panel{background:white;border-radius:15px;padding:20px;box-shadow:0 3px 15px #00000008}
+.panel h2{color:#174d2b;margin-top:0}
+.panel-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.back-btn{background:#e8f1e5;color:#174d2b}
+.back-btn:hover{background:#d8e9d3}
+.refresh-btn{background:#246b38}
+.item{border:1px solid #e1e9dd;padding:15px;margin:12px 0;border-radius:11px;background:#fff;overflow-wrap:anywhere}
+.item p{margin:5px 0;white-space:pre-line}
+.item h4{margin:0 0 8px;color:#174d2b}
+.item button{width:100%;margin-top:8px}
+.item img{max-width:180px;width:100%;height:auto;border-radius:9px;margin:10px 0}
+.stock-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+.stock-box{background:#edf6e8;padding:15px 8px;border-radius:11px;text-align:center}
+.stock-number{font-size:23px;font-weight:bold;color:#174d2b}
+.small{font-size:12px;color:#687568}
 .status{font-weight:bold}
-@media(max-width:600px){.card{padding:16px;margin:10px auto}.stock-grid{grid-template-columns:repeat(2,1fr)}}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.action-row button{width:100%}
+.danger{background:#a73535}
+.danger:hover{background:#812727}
+.message{color:#a73535;font-size:14px}
+[hidden]{display:none!important}
+.footer{text-align:center;color:#718071;padding:25px;font-size:13px}
+@media(max-width:600px){
+.header{padding:16px}
+.brand{font-size:19px}
+.container{margin:18px auto}
+.menu-grid{gap:10px}
+.menu-card{padding:15px;min-height:125px}
+.panel{padding:15px}
+.stock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stock-box:last-child{grid-column:1/-1}
+.stock-number{font-size:21px}
+}
 </style>
 </head>
 <body>
 
-<div class="card">
-<h2>🌱 Jinna Farms Admin</h2>
-<p>Admin Login / நிர்வாக உள்நுழைவு</p>
+<header class="header">
+<div class="header-inner">
+<div>
+<div class="brand">🌱 JINNA FARMS</div>
+<small>Admin Dashboard / நிர்வாகப் பலகை</small>
+</div>
+<div id="headerRole"></div>
+</div>
+</header>
 
-<div id="loginArea">
+<div class="container">
+
+<div id="loginArea" class="login-card">
+<h2>Admin Login / நிர்வாக உள்நுழைவு</h2>
+<p>Jinna Farms Management</p>
 <input id="email" type="email" placeholder="Email / மின்னஞ்சல்">
 <input id="password" type="password" placeholder="Password / கடவுச்சொல்">
-<button id="loginBtn" onclick="login()">Login / உள்நுழை</button>
+<button id="loginBtn" onclick="login()" style="width:100%">Login / உள்நுழை</button>
+<p id="message" class="message"></p>
 </div>
-
-<p id="message"></p>
 
 <div id="dashboard" hidden>
-<h3 id="welcome"></h3>
-
-<div class="section">
-<h3>📦 Product Stock Summary / பொருட்களின் இருப்பு விவரம்</h3>
-<div id="stockSummary">Loading stock... / இருப்பு ஏற்றப்படுகிறது...</div>
-<button onclick="loadStockSummary()">Refresh Stock / இருப்பைப் புதுப்பி</button>
+<div id="homePanel">
+<div class="welcome">
+<h2 class="dashboard-title">Welcome / வரவேற்கிறோம்</h2>
+<p class="subtitle" id="welcome"></p>
+<p>எந்தப் பகுதியை நிர்வகிக்க விரும்புகிறீர்களோ அதைத் தேர்வு செய்யுங்கள்.</p>
 </div>
 
-<div class="section">
-<h3>🛒 Customer Bookings / வாடிக்கையாளர் முன்பதிவுகள்</h3>
+<div class="menu-grid">
+<button class="menu-card" onclick="showPanel('stockPanel')">
+<span class="menu-icon">📦</span>
+<strong>Stock Summary</strong>
+<small>பொருட்களின் இருப்பு விவரம்</small>
+</button>
+
+<button class="menu-card" onclick="showPanel('bookingsPanel')">
+<span class="menu-icon">🛒</span>
+<strong>Customer Bookings</strong>
+<small>வாடிக்கையாளர் முன்பதிவுகள்</small>
+</button>
+
+<button class="menu-card" onclick="showPanel('farmersPanel')">
+<span class="menu-icon">👨‍🌾</span>
+<strong>Farmer Registrations</strong>
+<small>விவசாயி பதிவுகள்</small>
+</button>
+
+<button class="menu-card" onclick="showPanel('productsPanel')">
+<span class="menu-icon">🌾</span>
+<strong>Product Approvals</strong>
+<small>பொருள் அனுமதிகள்</small>
+</button>
+</div>
+
+<div style="margin-top:20px">
+<button onclick="logout()" style="width:100%;background:#a73535">Logout / வெளியேறு</button>
+</div>
+</div>
+
+<div id="stockPanel" class="panel" hidden>
+<div class="panel-top">
+<h2>📦 Stock Summary / இருப்பு விவரம்</h2>
+<button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button>
+</div>
+<div id="stockSummary">Loading... / ஏற்றப்படுகிறது...</div>
+<button class="refresh-btn" onclick="loadStockSummary()">Refresh Stock / இருப்பைப் புதுப்பி</button>
+</div>
+
+<div id="bookingsPanel" class="panel" hidden>
+<div class="panel-top">
+<h2>🛒 Customer Bookings / முன்பதிவுகள்</h2>
+<button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button>
+</div>
 <div id="bookings">Loading... / ஏற்றப்படுகிறது...</div>
-<button onclick="loadBookings()">Refresh Bookings / முன்பதிவுகளைப் புதுப்பி</button>
+<button class="refresh-btn" onclick="loadBookings()">Refresh Bookings / முன்பதிவுகளைப் புதுப்பி</button>
 </div>
 
-<div class="section">
-<h3>👨‍🌾 Farmer Registrations / விவசாயி பதிவுகள்</h3>
+<div id="farmersPanel" class="panel" hidden>
+<div class="panel-top">
+<h2>👨‍🌾 Farmers / விவசாயிகள்</h2>
+<button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button>
+</div>
 <div id="farmers">Loading... / ஏற்றப்படுகிறது...</div>
-<button onclick="loadFarmers()">Refresh Farmers / விவசாயிகளைப் புதுப்பி</button>
+<button class="refresh-btn" onclick="loadFarmers()">Refresh Farmers / விவசாயிகளைப் புதுப்பி</button>
 </div>
 
-<div class="section">
-<h3>🌾 Pending Products / நிலுவையில் உள்ள பொருட்கள்</h3>
+<div id="productsPanel" class="panel" hidden>
+<div class="panel-top">
+<h2>🌾 Products / பொருட்கள்</h2>
+<button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button>
+</div>
 <div id="products">Loading... / ஏற்றப்படுகிறது...</div>
-<button onclick="loadProducts()">Refresh Products / பொருட்களைப் புதுப்பி</button>
+<button class="refresh-btn" onclick="loadProducts()">Refresh Products / பொருட்களைப் புதுப்பி</button>
 </div>
 
-<div class="section">
-<button onclick="logout()">Logout / வெளியேறு</button>
 </div>
 </div>
-</div>
+
+<div class="footer">Jinna Farms © From Farm to Customer</div>
 
 <script>
 const SUPABASE_URL = "https://kjjhvpcpkswrrsfgtifp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
-
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function showPanel(panelId){
+["homePanel","stockPanel","bookingsPanel","farmersPanel","productsPanel"].forEach(id=>{
+document.getElementById(id).hidden=(id!==panelId);
+});
+window.scrollTo({top:0,behavior:"smooth"});
+}
 
 async function login(){
 const message=document.getElementById("message");
@@ -110,8 +212,10 @@ return;
 
 document.getElementById("loginArea").hidden=true;
 document.getElementById("dashboard").hidden=false;
-document.getElementById("welcome").textContent="Welcome / வரவேற்கிறோம்: "+roleData.role;
-message.textContent="Login successful / உள்நுழைவு வெற்றி!";
+document.getElementById("welcome").textContent="Role / பொறுப்பு: "+roleData.role;
+document.getElementById("headerRole").textContent=roleData.role;
+showPanel("homePanel");
+message.textContent="";
 
 await Promise.all([
 loadStockSummary(),
@@ -181,7 +285,6 @@ details.textContent=
 "Uploaded / பதிவிட்ட அளவு: "+uploaded+" kg"+
 "\nBooked / முன்பதிவு: "+booked+" kg"+
 "\nAvailable / மீதமுள்ள இருப்பு: "+available+" kg";
-details.style.whiteSpace="pre-line";
 details.className="status";
 item.appendChild(details);
 
@@ -246,7 +349,6 @@ details.textContent=
 "\nPhone / கைபேசி: "+farmer.mobile+
 "\nAddress / முகவரி: "+farmer.address+
 "\nStatus / நிலை: "+farmer.status;
-details.style.whiteSpace="pre-line";
 item.appendChild(details);
 
 if(farmer.status==="pending"){
@@ -256,6 +358,7 @@ approveBtn.onclick=()=>updateFarmerStatus(farmer.id,"approved");
 
 const rejectBtn=document.createElement("button");
 rejectBtn.textContent="Reject / நிராகரி";
+rejectBtn.className="danger";
 rejectBtn.onclick=()=>updateFarmerStatus(farmer.id,"rejected");
 
 item.appendChild(approveBtn);
@@ -319,18 +422,21 @@ if(product.photo_url){
 const img=document.createElement("img");
 img.src=product.photo_url;
 img.alt="Product photo";
-img.style.maxWidth="180px";
-img.style.display="block";
 item.appendChild(img);
 }
+
+const actions=document.createElement("div");
+actions.className="action-row";
 
 ["approved","rejected"].forEach(status=>{
 const btn=document.createElement("button");
 btn.textContent=status==="approved"?"Approve / அங்கீகரி":"Reject / நிராகரி";
+if(status==="rejected")btn.className="danger";
 btn.onclick=()=>updateProductStatus(product.id,status);
-item.appendChild(btn);
+actions.appendChild(btn);
 });
 
+item.appendChild(actions);
 list.appendChild(item);
 });
 }
@@ -393,16 +499,21 @@ details.textContent=
 item.appendChild(details);
 
 if(booking.booking_status==="pending"){
+const actions=document.createElement("div");
+actions.className="action-row";
+
 const confirmBtn=document.createElement("button");
-confirmBtn.textContent="Confirm Booking / முன்பதிவை உறுதிசெய்";
+confirmBtn.textContent="Confirm Booking / உறுதிசெய்";
 confirmBtn.onclick=()=>updateBookingStatus(booking.id,"confirmed");
 
 const rejectBtn=document.createElement("button");
-rejectBtn.textContent="Reject Booking / முன்பதிவை நிராகரி";
+rejectBtn.textContent="Reject Booking / நிராகரி";
+rejectBtn.className="danger";
 rejectBtn.onclick=()=>updateBookingStatus(booking.id,"rejected");
 
-item.appendChild(confirmBtn);
-item.appendChild(rejectBtn);
+actions.appendChild(confirmBtn);
+actions.appendChild(rejectBtn);
+item.appendChild(actions);
 }
 
 section.appendChild(item);
@@ -436,6 +547,7 @@ async function logout(){
 await db.auth.signOut();
 document.getElementById("dashboard").hidden=true;
 document.getElementById("loginArea").hidden=false;
+document.getElementById("headerRole").textContent="";
 document.getElementById("message").textContent="Logged out / வெளியேறிவிட்டீர்கள்.";
 document.getElementById("password").value="";
 document.getElementById("loginBtn").disabled=false;
