@@ -201,6 +201,8 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <strong>Transport Companies</strong>
 <small>போக்குவரத்து நிறுவனங்கள்</small>
 </button>
+<button class="menu-card" onclick="showPanel('offersPanel')"><span class="menu-icon">🏷️</span><strong>Offers & Coupons</strong><small>சலுகைகள் மற்றும் கூப்பன்கள்</small></button>
+<button class="menu-card" onclick="showPanel('siteSettingsPanel')"><span class="menu-icon">⚙️</span><strong>Site Settings</strong><small>Website அமைப்புகள்</small></button>
 </div>
 
 <div style="margin-top:20px">
@@ -319,6 +321,44 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <div id="productChangeRequests">Loading... / ஏற்றப்படுகிறது...</div>
 <button class="refresh-btn" onclick="loadProductChangeRequests()">Refresh Requests / கோரிக்கைகளைப் புதுப்பி</button>
 </div>
+<div id="offersPanel" class="panel" hidden>
+<div class="panel-top"><h2>🏷️ Offers & Coupons / சலுகைகள் மற்றும் கூப்பன்கள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
+<p class="notice">Create festival, first-order, farmer, product and coupon offers with expiry dates. Coupon redemption will be connected in the Payment stage.</p>
+<form id="offerForm" class="profile-form" onsubmit="saveOffer(event)" style="margin:16px 0">
+<h3>Create Offer / புதிய சலுகை</h3>
+<label>Offer Title</label><input id="offerTitle" maxlength="120" required>
+<label>Description</label><textarea id="offerDescription" rows="2" maxlength="500"></textarea>
+<label>Offer Type</label><select id="offerType"><option value="festival">Festival</option><option value="first_order">First Order</option><option value="farmer">Farmer</option><option value="product">Product</option><option value="coupon">Coupon</option></select>
+<label>Coupon Code (optional)</label><input id="offerCode" maxlength="24" placeholder="e.g. PONGAL10">
+<label>Discount Type</label><select id="offerDiscountType"><option value="percent">Percentage</option><option value="fixed">Fixed amount (₹)</option></select>
+<label>Discount Value</label><input id="offerDiscountValue" type="number" min="0.01" step="0.01" required>
+<label>Minimum Order Amount (₹)</label><input id="offerMinOrder" type="number" min="0" step="0.01" value="0">
+<label>Applicable Category (optional)</label><input id="offerCategory">
+<label>Product ID (optional)</label><input id="offerProductId" type="number" min="1">
+<label>Starts At</label><input id="offerStartsAt" type="datetime-local" required>
+<label>Expires At (optional)</label><input id="offerEndsAt" type="datetime-local">
+<button type="submit">Save Offer / சலுகையைச் சேமி</button>
+</form>
+<div id="offersList">Loading offers...</div>
+<button class="refresh-btn" onclick="loadOffers()">Refresh Offers / புதுப்பி</button>
+</div>
+<div id="siteSettingsPanel" class="panel" hidden>
+<div class="panel-top"><h2>⚙️ Site Settings / Website அமைப்புகள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
+<p class="notice">Update contact and social details, announcement banner and maintenance notice. Leave a field blank if it should not be displayed.</p>
+<form id="siteSettingsForm" class="profile-form" onsubmit="saveSiteSettings(event)">
+<label>Contact Phone</label><input id="settingPhone" type="tel" maxlength="20">
+<label>Contact Email</label><input id="settingEmail" type="email" maxlength="160">
+<label>WhatsApp Number (country code + number)</label><input id="settingWhatsapp" maxlength="20" placeholder="91XXXXXXXXXX">
+<label>Facebook URL</label><input id="settingFacebook" type="url">
+<label>Instagram URL</label><input id="settingInstagram" type="url">
+<label>YouTube URL</label><input id="settingYoutube" type="url">
+<label>Announcement Banner Text</label><textarea id="settingAnnouncement" rows="2" maxlength="300"></textarea>
+<label><input id="settingAnnouncementEnabled" type="checkbox" style="width:auto"> Show Announcement Banner</label>
+<label><input id="settingMaintenance" type="checkbox" style="width:auto"> Maintenance Notice (show notice to visitors)</label>
+<button type="submit">Save Site Settings / அமைப்புகளைச் சேமி</button>
+</form>
+<p id="siteSettingsMessage" class="notice" aria-live="polite"></p>
+</div>
 
 </div>
 </div>
@@ -365,7 +405,7 @@ showPanel("recordDetailPanel");
 }
 
 function showPanel(panelId,addHistory=true){
-["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","productChangeRequestsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","recordDetailPanel"].forEach(id=>{
+["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","productChangeRequestsPanel","offersPanel","siteSettingsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","recordDetailPanel"].forEach(id=>{
 document.getElementById(id).hidden=(id!==panelId);
 });
 if(addHistory){
@@ -376,7 +416,9 @@ const panelLoaders={
 "reportsPanel":loadReports,
 "reviewsPanel":loadReviews,
 "supportTicketsPanel":loadSupportTickets,
-"productChangeRequestsPanel":loadProductChangeRequests
+"productChangeRequestsPanel":loadProductChangeRequests,
+"offersPanel":loadOffers,
+"siteSettingsPanel":loadSiteSettings
 };
 if(panelLoaders[panelId])panelLoaders[panelId]();
 window.scrollTo({top:0,behavior:"smooth"});
@@ -917,6 +959,76 @@ if(error){alert("Update failed / மாற்றம் தோல்வி: "+err
 await loadTransportCompanies();
 }
 
+async function loadOffers(){
+ const list=document.getElementById("offersList");if(!list)return;
+ const {data,error}=await db.from("offers").select("*").order("created_at",{ascending:false}).limit(200);
+ if(error){list.textContent="Could not load offers: "+error.message;return;}
+ list.replaceChildren();
+ if(!data?.length){list.textContent="No offers created yet.";return;}
+ data.forEach(offer=>{
+  const card=document.createElement("div");card.className="farmer-card";
+  const title=document.createElement("div");title.className="farmer-card-name";title.textContent=offer.title+" · "+offer.offer_type;
+  const detail=document.createElement("p");detail.className="farmer-card-status";detail.textContent=(offer.coupon_code?"Code: "+offer.coupon_code+" · ":"")+(offer.discount_type==="percent"?offer.discount_value+"%":"₹"+offer.discount_value)+" discount · Starts "+new Date(offer.starts_at).toLocaleString("en-IN")+" · Expires "+(offer.ends_at?new Date(offer.ends_at).toLocaleString("en-IN"):"No expiry")+" · "+(offer.is_active?"Active":"Inactive");
+  const desc=document.createElement("p");desc.textContent=offer.description||"";
+  card.append(title,detail,desc);
+  if(adminRole==="owner"){
+   const toggle=document.createElement("button");toggle.className="refresh-btn";toggle.textContent=offer.is_active?"Deactivate":"Activate";
+   toggle.onclick=async()=>{const {error}=await db.from("offers").update({is_active:!offer.is_active}).eq("id",offer.id);if(error){alert(error.message);return;}await loadOffers();};
+   const del=document.createElement("button");del.className="danger";del.textContent="Delete";del.onclick=async()=>{if(!confirm("Delete this offer?"))return;const {error}=await db.from("offers").delete().eq("id",offer.id);if(error){alert(error.message);return;}await loadOffers();};
+   card.append(toggle,del);
+  }
+  list.appendChild(card);
+ });
+ const form=document.getElementById("offerForm");if(form)form.hidden=adminRole!=="owner";
+}
+async function saveOffer(event){
+ event.preventDefault();if(adminRole!=="owner"){alert("Only the owner can create offers.");return;}
+ const title=document.getElementById("offerTitle").value.trim(),value=Number(document.getElementById("offerDiscountValue").value);
+ const code=document.getElementById("offerCode").value.trim().toUpperCase();
+ const starts=document.getElementById("offerStartsAt").value,ends=document.getElementById("offerEndsAt").value;
+ if(!title||!Number.isFinite(value)||value<=0||!starts){alert("Enter a valid title, discount and start date.");return;}
+ if(code&&!/^[A-Z0-9_-]{3,24}$/.test(code)){alert("Coupon code must be 3–24 letters, numbers, _ or -.");return;}
+ if(ends&&new Date(ends)<new Date(starts)){alert("Expiry must be after the start date.");return;}
+ const productId=document.getElementById("offerProductId").value;
+ const payload={title,description:document.getElementById("offerDescription").value.trim()||null,offer_type:document.getElementById("offerType").value,coupon_code:code||null,discount_type:document.getElementById("offerDiscountType").value,discount_value:value,min_order_amount:Number(document.getElementById("offerMinOrder").value)||0,applicable_category:document.getElementById("offerCategory").value.trim()||null,product_id:productId?Number(productId):null,starts_at:new Date(starts).toISOString(),ends_at:ends?new Date(ends).toISOString():null,is_active:true};
+ const {error}=await db.from("offers").insert(payload);if(error){alert("Offer save failed: "+error.message);return;}
+ document.getElementById("offerForm").reset();await loadOffers();alert("Offer created. Coupon redemption will be enabled in the Payment stage.");
+}
+async function loadSiteSettings(){
+ const form=document.getElementById("siteSettingsForm");if(!form)return;
+ form.hidden=adminRole!=="owner";
+ const {data,error}=await db.from("site_settings").select("setting_key,setting_value");
+ if(error){document.getElementById("siteSettingsMessage").textContent=error.message;return;}
+ const values=Object.fromEntries((data||[]).map(x=>[x.setting_key,x.setting_value]));
+ const get=k=>values[k]??"";
+ document.getElementById("settingPhone").value=get("contact_phone");
+ document.getElementById("settingEmail").value=get("contact_email");
+ document.getElementById("settingWhatsapp").value=get("whatsapp_number");
+ document.getElementById("settingFacebook").value=get("facebook_url");
+ document.getElementById("settingInstagram").value=get("instagram_url");
+ document.getElementById("settingYoutube").value=get("youtube_url");
+ document.getElementById("settingAnnouncement").value=get("announcement_text");
+ document.getElementById("settingAnnouncementEnabled").checked=get("announcement_enabled")===true;
+ document.getElementById("settingMaintenance").checked=get("maintenance_mode")===true;
+}
+async function saveSiteSettings(event){
+ event.preventDefault();if(adminRole!=="owner"){alert("Only the owner can change site settings.");return;}
+ const {data:userData}=await db.auth.getUser();const userId=userData?.user?.id||null;
+ const entries=[
+  ["contact_phone",document.getElementById("settingPhone").value.trim()],
+  ["contact_email",document.getElementById("settingEmail").value.trim()],
+  ["whatsapp_number",document.getElementById("settingWhatsapp").value.trim()],
+  ["facebook_url",document.getElementById("settingFacebook").value.trim()],
+  ["instagram_url",document.getElementById("settingInstagram").value.trim()],
+  ["youtube_url",document.getElementById("settingYoutube").value.trim()],
+  ["announcement_text",document.getElementById("settingAnnouncement").value.trim()],
+  ["announcement_enabled",document.getElementById("settingAnnouncementEnabled").checked],
+  ["maintenance_mode",document.getElementById("settingMaintenance").checked]
+ ];
+ const rows=entries.map(([setting_key,value])=>({setting_key,setting_value:value,is_public:true,updated_by:userId,updated_at:new Date().toISOString()}));
+ const {error}=await db.from("site_settings").upsert(rows,{onConflict:"setting_key"});
+ document.getElementById("siteSettingsMessage").textContent=error?"Save failed: "+error.message:"Site settings saved.";
+}
 async function loadProductChangeRequests(){
  const list=document.getElementById("productChangeRequests");
  if(!list)return;
