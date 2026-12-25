@@ -151,7 +151,7 @@ async function loadAddresses(){
   const badge=document.createElement("span");badge.className="pill";badge.textContent=statusText(x.booking_status);
   head.append(id,badge);card.append(head);
   const details=document.createElement("p");details.className="muted";
-  details.textContent="மொத்தம்: "+money(x.total_amount)+" | முன்பணம்: "+money(x.advance_amount)+" | மீதம்: "+money(x.balance_amount)+" | கட்டணம்: "+(x.payment_status||"நிலுவை")+" | வழங்கும் தேதி: "+(x.delivery_date||"பின்னர் தெரிவிக்கப்படும்")+(x.delivery_mode==="home_delivery"?" | Delivery: "+[x.delivery_recipient_name,x.delivery_mobile,x.delivery_address,x.delivery_village,x.delivery_district,x.delivery_pincode].filter(Boolean).join(", ")+" | Delivery Fee: ₹"+Number(x.delivery_fee||0).toFixed(2):" | Farmer Pickup / பண்ணையில் பெற்றுக்கொள்");
+  details.textContent="மொத்தம்: "+money(x.total_amount)+" | முன்பணம்: "+money(x.advance_amount)+" | மீதம்: "+money(x.balance_amount)+" | கட்டணம்: "+(x.payment_status||"நிலுவை")+" | வழங்கும் தேதி: "+(x.delivery_date||"பின்னர் தெரிவிக்கப்படும்")+(x.delivery_mode==="home_delivery"?" | Delivery: "+[x.delivery_recipient_name,x.delivery_mobile,x.delivery_address,x.delivery_village,x.delivery_district,x.delivery_pincode].filter(Boolean).join(", ")+" | Delivery Fee: "+(Number(x.delivery_fee||0)>0?"₹"+Number(x.delivery_fee).toFixed(2):"Awaiting quote / கட்டண முன்மொழிவு நிலுவை"):" | Farmer Pickup / பண்ணையில் பெற்றுக்கொள்");
   card.append(details);
   if(String(x.booking_status||"").toLowerCase()==="pending"){
    const cancelBtn=document.createElement("button");cancelBtn.className="btn";cancelBtn.style.background="#8b3939";cancelBtn.textContent="Cancel Booking / முன்பதிவை ரத்து செய்";
