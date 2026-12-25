@@ -178,6 +178,11 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <strong>Product Approvals</strong>
 <small>பொருள் அனுமதிகள்</small>
 </button>
+<button class="menu-card" onclick="showPanel('productChangeRequestsPanel')">
+<span class="menu-icon">📝</span>
+<strong>Product Edit Requests</strong>
+<small>விவசாயி திருத்தக் கோரிக்கைகள்</small>
+</button>
 <button class="menu-card" onclick="showPanel('deliveryPartnersPanel')">
 <span class="menu-icon">🚚</span>
 <strong>Delivery Partners</strong>
@@ -306,6 +311,14 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <div id="products">Loading... / ஏற்றப்படுகிறது...</div>
 <button class="refresh-btn" onclick="loadProducts()">Refresh Products / பொருட்களைப் புதுப்பி</button>
 </div>
+<div id="productChangeRequestsPanel" class="panel" hidden>
+<div class="panel-top">
+<h2>📝 Product Edit Requests / பொருள் திருத்தக் கோரிக்கைகள்</h2>
+<button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button>
+</div>
+<div id="productChangeRequests">Loading... / ஏற்றப்படுகிறது...</div>
+<button class="refresh-btn" onclick="loadProductChangeRequests()">Refresh Requests / கோரிக்கைகளைப் புதுப்பி</button>
+</div>
 
 </div>
 </div>
@@ -352,7 +365,7 @@ showPanel("recordDetailPanel");
 }
 
 function showPanel(panelId,addHistory=true){
-["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","recordDetailPanel"].forEach(id=>{
+["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","productChangeRequestsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","recordDetailPanel"].forEach(id=>{
 document.getElementById(id).hidden=(id!==panelId);
 });
 if(addHistory){
@@ -362,7 +375,8 @@ const panelLoaders={
 "vehiclesPanel":loadVehicles,
 "reportsPanel":loadReports,
 "reviewsPanel":loadReviews,
-"supportTicketsPanel":loadSupportTickets
+"supportTicketsPanel":loadSupportTickets,
+"productChangeRequestsPanel":loadProductChangeRequests
 };
 if(panelLoaders[panelId])panelLoaders[panelId]();
 window.scrollTo({top:0,behavior:"smooth"});
@@ -903,6 +917,49 @@ if(error){alert("Update failed / மாற்றம் தோல்வி: "+err
 await loadTransportCompanies();
 }
 
+async function loadProductChangeRequests(){
+ const list=document.getElementById("productChangeRequests");
+ if(!list)return;
+ list.textContent="Loading requests... / கோரிக்கைகள் ஏற்றப்படுகின்றன...";
+ const {data:requests,error}=await db.from("product_change_requests").select("id,product_id,farmer_id,requested_changes,status,created_at").eq("status","pending").order("created_at",{ascending:false}).limit(200);
+ if(error){list.textContent="Could not load requests: "+error.message;return;}
+ list.replaceChildren();
+ if(!requests?.length){list.textContent="No pending product edit requests / நிலுவையில் திருத்தக் கோரிக்கைகள் இல்லை.";return;}
+ const productIds=[...new Set(requests.map(r=>r.product_id))],farmerIds=[...new Set(requests.map(r=>r.farmer_id))];
+ const [productsResult,farmersResult]=await Promise.all([
+  db.from("products").select("id,product_name").in("id",productIds),
+  db.from("Farmer").select("id,farmer_name").in("id",farmerIds)
+ ]);
+ const productMap=new Map((productsResult.data||[]).map(p=>[String(p.id),p]));
+ const farmerMap=new Map((farmersResult.data||[]).map(p=>[String(p.id),p]));
+ requests.forEach(request=>{
+  const card=document.createElement("div");card.className="farmer-card";
+  const title=document.createElement("div");title.className="farmer-card-name";
+  title.textContent=(productMap.get(String(request.product_id))?.product_name||"Product")+" · "+(farmerMap.get(String(request.farmer_id))?.farmer_name||"Farmer");
+  const meta=document.createElement("p");meta.className="farmer-card-status";meta.textContent="Request #"+request.id+" · "+new Date(request.created_at).toLocaleString("en-IN");
+  const details=document.createElement("pre");details.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7f1;padding:12px;border-radius:8px;color:#263b27";details.textContent=JSON.stringify(request.requested_changes,null,2);
+  card.append(title,meta,details);
+  if(adminRole==="owner"){
+   const actions=document.createElement("div");actions.className="profile-actions";
+   const approve=document.createElement("button");approve.className="approve";approve.textContent="Approve Changes / மாற்றங்களை அங்கீகரி";approve.onclick=()=>reviewProductChangeRequest(request.id,"approved");
+   const reject=document.createElement("button");reject.className="reject";reject.textContent="Reject Request / நிராகரி";reject.onclick=()=>reviewProductChangeRequest(request.id,"rejected");
+   actions.append(approve,reject);card.appendChild(actions);
+  }else{
+   const note=document.createElement("p");note.className="farmer-card-status";note.textContent="Owner review required / உரிமையாளர் மட்டுமே கோரிக்கையை முடிவு செய்ய முடியும்.";card.appendChild(note);
+  }
+  list.appendChild(card);
+ });
+}
+async function reviewProductChangeRequest(id,action){
+ if(adminRole!=="owner"){alert("Only the owner can review product edit requests.");return;}
+ const note=action==="rejected"?prompt("Reason for rejection (optional):",""):prompt("Review note (optional):","");
+ if(note===null)return;
+ const {data,error}=await db.rpc("admin_review_product_change_request",{p_request_id:id,p_action:action,p_note:note});
+ if(error){alert("Review failed: "+error.message);return;}
+ if(!data){alert("This request is no longer pending.");}
+ else alert(action==="approved"?"Product changes approved.":"Product edit request rejected.");
+ await loadProductChangeRequests();await loadProducts();await loadStockSummary();
+}
 async function loadProducts(){
 const list=document.getElementById("products");
 list.textContent="Loading... / ஏற்றப்படுகிறது...";
