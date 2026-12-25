@@ -115,6 +115,7 @@ function applySlashLanguage(){
 function setLanguage(){document.documentElement.lang=isTamil?"ta":"en";document.getElementById("langButton").textContent=isTamil?"English":"தமிழ்";Object.entries(translations).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v[isTamil?0:1];});document.querySelectorAll("[data-ta][data-en]").forEach(el=>el.textContent=el.dataset[isTamil?"ta":"en"]);applySlashLanguage();}
 document.getElementById("langButton").addEventListener("click",()=>{isTamil=!isTamil;localStorage.setItem("jinna-farms-language",isTamil?"ta":"en");setLanguage();});
 setLanguage();
+new MutationObserver(()=>applySlashLanguage()).observe(document.body,{childList:true,subtree:true});
 async function loadHomeData(){
  const productBox=document.getElementById("featuredProducts");
  const {data:products,error}=await db.from("products").select("id,product_name,category,customer_price,base_price,price_per_kg,price_unit,quantity_value,quantity_unit,quantity_kg,ready_date,harvest_date,photo_url,availability_status").eq("status","approved").order("created_at",{ascending:false}).limit(8);
