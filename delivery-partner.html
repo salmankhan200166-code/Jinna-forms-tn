@@ -127,6 +127,8 @@ async function portalVerifyOtp(){
  const query=type==="partner"?db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason").eq("partner_id",record.id):db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason").eq("company_id",record.id);
  const jobs=await query.order("created_at",{ascending:false}).limit(100);
  const jobRows=jobs.data||[];
+ const jobDetailsResult=jobRows.length?await db.rpc("get_delivery_job_booking_details",{p_job_ids:jobRows.map(j=>j.id)}):{data:[]};
+ const jobDetails=new Map((jobDetailsResult.data||[]).map(d=>[String(d.job_id),d]));
  const completedJobs=jobRows.filter(j=>j.status==="delivered");
  const recordedFees=completedJobs.reduce((sum,j)=>sum+Number(j.agreed_fee||0),0);
  const pendingFees=completedJobs.filter(j=>j.fee_status!=="paid").reduce((sum,j)=>sum+Number(j.agreed_fee||0),0);
@@ -145,7 +147,7 @@ async function portalVerifyOtp(){
  jobs.data.forEach(job=>{
   const card=document.createElement("div");card.className="status";card.style.cssText="padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:10px";
   const details=document.createElement("p");
-  const renderDetails=()=>{details.textContent="Job #"+job.id+" · Booking #"+job.booking_id+" · "+job.status+" · Fee: ₹"+Number(job.agreed_fee||0).toFixed(2)+" · "+(job.fee_status||"");};
+  const renderDetails=()=>{const booking=jobDetails.get(String(job.id));details.textContent="Job #"+job.id+" · Booking #"+job.booking_id+" · "+job.status+" · Fee: ₹"+Number(job.agreed_fee||0).toFixed(2)+" · "+(job.fee_status||"")+(booking?" · "+(booking.product_name||"Product")+" · "+(booking.customer_name||"")+" · "+[booking.delivery_mobile,booking.delivery_address,booking.delivery_village,booking.delivery_district,booking.delivery_pincode].filter(Boolean).join(", "):"");};
   renderDetails();card.appendChild(details);
   const action=document.createElement("button");action.type="button";action.className="secondary";
   const setAction=()=>{
