@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="ta">
 <head>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#123d27">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>வாடிக்கையாளர் கணக்கு | Jinna Farms</title>
@@ -207,6 +209,13 @@ html[data-jf-theme="dark"] #jf-language-toggle{background:#19271e;color:#f1d99c}
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
+</script>
+<script id="jf-pwa-register">
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(error => console.warn("Jinna Farms offline support unavailable:", error));
+  });
+}
 </script>
 </body>
 </html>
