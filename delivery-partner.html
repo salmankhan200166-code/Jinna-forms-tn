@@ -205,7 +205,7 @@ async function portalVerifyOtp(){
      if(error){alert("OTP verification failed: "+error.message);return;}
      if(!data){alert("OTP is invalid, expired or has reached the attempt limit.");return;}
     }
-    job.status=next;renderDetails();setAction();alert("Job updated.");
+    job.status=next;renderDetails();setAction();alert("Job updated.");if(next==="accepted"||next==="picked_up")location.reload();
    };
   };
   setAction();card.appendChild(action);
