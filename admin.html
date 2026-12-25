@@ -40,6 +40,18 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 .item h4{margin:0 0 8px;color:#174d2b}
 .item button{width:100%;margin-top:8px}
 .item img{max-width:180px;width:100%;height:auto;border-radius:9px;margin:10px 0}
+.farmer-card{display:flex;align-items:center;gap:14px;border:1px solid #e1e9dd;padding:12px;margin:12px 0;border-radius:13px;background:#fff;cursor:pointer;text-align:left;color:#203326;width:100%}
+.farmer-card:hover{background:#f7fbf4;border-color:#8bb895}
+.farmer-avatar{width:64px;height:64px;min-width:64px;border-radius:50%;object-fit:cover;background:#edf6e8}
+.farmer-card-name{font-size:17px;font-weight:bold;color:#174d2b}
+.farmer-card-status{font-size:12px;color:#718071}
+.profile-photo{width:150px;height:150px;object-fit:cover;border-radius:50%;display:block;margin:12px auto 18px;background:#edf6e8}
+.profile-name{text-align:center;color:#174d2b}
+.profile-details{background:#f7fbf4;padding:14px;border-radius:10px;white-space:pre-line;overflow-wrap:anywhere}
+.profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.profile-actions button{width:100%}
+.profile-actions .danger{background:#a73535}
+.profile-actions .delete{background:#5d2020;grid-column:1/-1}
 .stock-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
 .stock-box{background:#edf6e8;padding:15px 8px;border-radius:11px;text-align:center}
 .stock-number{font-size:23px;font-weight:bold;color:#174d2b}
@@ -154,6 +166,14 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <button class="refresh-btn" onclick="loadFarmers()">Refresh Farmers / விவசாயிகளைப் புதுப்பி</button>
 </div>
 
+<div id="farmerProfilePanel" class="panel" hidden>
+<div class="panel-top">
+<h2>👨‍🌾 Farmer Profile / விவசாயி சுயவிவரம்</h2>
+<button class="back-btn" onclick="showPanel('farmersPanel')">← Back / பின்செல்</button>
+</div>
+<div id="farmerProfile">Loading... / ஏற்றப்படுகிறது...</div>
+</div>
+
 <div id="productsPanel" class="panel" hidden>
 <div class="panel-top">
 <h2>🌾 Products / பொருட்கள்</h2>
@@ -173,8 +193,11 @@ const SUPABASE_URL = "https://kjjhvpcpkswrrsfgtifp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+let adminRole = "";
+let selectedFarmer = null;
+
 function showPanel(panelId){
-["homePanel","stockPanel","bookingsPanel","farmersPanel","productsPanel"].forEach(id=>{
+["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel"].forEach(id=>{
 document.getElementById(id).hidden=(id!==panelId);
 });
 window.scrollTo({top:0,behavior:"smooth"});
@@ -212,6 +235,7 @@ return;
 
 document.getElementById("loginArea").hidden=true;
 document.getElementById("dashboard").hidden=false;
+adminRole=roleData.role;
 document.getElementById("welcome").textContent="Role / பொறுப்பு: "+roleData.role;
 document.getElementById("headerRole").textContent=roleData.role;
 showPanel("homePanel");
@@ -324,7 +348,7 @@ list.textContent="Loading... / ஏற்றப்படுகிறது...";
 
 const {data,error}=await db
 .from("Farmer")
-.select("id, farmer_name, mobile, address, status")
+.select("id, farmer_name, mobile, address, status, profile_photo_url, created_at")
 .order("created_at",{ascending:false});
 
 if(error){
@@ -340,33 +364,84 @@ return;
 }
 
 data.forEach(farmer=>{
-const item=document.createElement("div");
-item.className="item";
+const card=document.createElement("button");
+card.type="button";
+card.className="farmer-card";
+card.onclick=()=>openFarmerProfile(farmer);
 
-const details=document.createElement("p");
-details.textContent=
-"Name / பெயர்: "+farmer.farmer_name+
-"\nPhone / கைபேசி: "+farmer.mobile+
-"\nAddress / முகவரி: "+farmer.address+
-"\nStatus / நிலை: "+farmer.status;
-item.appendChild(details);
+const photo=document.createElement("img");
+photo.className="farmer-avatar";
+photo.src=farmer.profile_photo_url||"";
+photo.alt="Farmer profile photo";
+photo.onerror=()=>{photo.style.visibility="hidden";};
 
-if(farmer.status==="pending"){
-const approveBtn=document.createElement("button");
-approveBtn.textContent="Approve / அங்கீகரி";
-approveBtn.onclick=()=>updateFarmerStatus(farmer.id,"approved");
-
-const rejectBtn=document.createElement("button");
-rejectBtn.textContent="Reject / நிராகரி";
-rejectBtn.className="danger";
-rejectBtn.onclick=()=>updateFarmerStatus(farmer.id,"rejected");
-
-item.appendChild(approveBtn);
-item.appendChild(rejectBtn);
+const info=document.createElement("div");
+const name=document.createElement("div");
+name.className="farmer-card-name";
+name.textContent=farmer.farmer_name||"Farmer / விவசாயி";
+const status=document.createElement("div");
+status.className="farmer-card-status";
+status.textContent="Status / நிலை: "+(farmer.status||"-")+" · View profile / சுயவிவரம் பார்க்க";
+info.append(name,status);
+card.append(photo,info);
+list.appendChild(card);
+});
 }
 
-list.appendChild(item);
-});
+function openFarmerProfile(farmer){
+selectedFarmer=farmer;
+const area=document.getElementById("farmerProfile");
+area.replaceChildren();
+
+const photo=document.createElement("img");
+photo.className="profile-photo";
+photo.src=farmer.profile_photo_url||"";
+photo.alt="Farmer profile photo";
+if(!farmer.profile_photo_url)photo.hidden=true;
+photo.onerror=()=>{photo.hidden=true;};
+
+const name=document.createElement("h2");
+name.className="profile-name";
+name.textContent=farmer.farmer_name||"Farmer / விவசாயி";
+
+const details=document.createElement("div");
+details.className="profile-details";
+details.textContent=
+"Mobile / கைபேசி: "+(farmer.mobile||"-")+
+"\nAddress / முகவரி: "+(farmer.address||"-")+
+"\nStatus / நிலை: "+(farmer.status||"-")+
+"\nRegistration ID / பதிவு எண்: "+farmer.id;
+
+area.append(photo,name,details);
+
+const actions=document.createElement("div");
+actions.className="profile-actions";
+
+if(farmer.status!=="approved"){
+const approve=document.createElement("button");
+approve.textContent="Approve / அங்கீகரி";
+approve.onclick=()=>updateFarmerStatus(farmer.id,"approved");
+actions.appendChild(approve);
+}
+
+if(farmer.status!=="rejected"){
+const reject=document.createElement("button");
+reject.textContent="Reject / நிராகரி";
+reject.className="danger";
+reject.onclick=()=>updateFarmerStatus(farmer.id,"rejected");
+actions.appendChild(reject);
+}
+
+if(adminRole==="owner"){
+const del=document.createElement("button");
+del.textContent="Delete permanently / நிரந்தரமாக நீக்கு";
+del.className="delete";
+del.onclick=()=>deleteFarmer(farmer.id);
+actions.appendChild(del);
+}
+
+area.appendChild(actions);
+showPanel("farmerProfilePanel");
 }
 
 async function updateFarmerStatus(id,status){
@@ -381,6 +456,31 @@ return;
 }
 
 alert("Farmer status updated / விவசாயி நிலை மாற்றப்பட்டது.");
+await loadFarmers();
+const {data}=await db.from("Farmer")
+.select("id, farmer_name, mobile, address, status, profile_photo_url, created_at")
+.eq("id",id).maybeSingle();
+if(data)openFarmerProfile(data);
+else showPanel("farmersPanel");
+}
+
+async function deleteFarmer(id){
+if(adminRole!=="owner"){
+alert("Only owner can delete / உரிமையாளர் மட்டுமே நீக்க முடியும்.");
+return;
+}
+const confirmed=confirm("Permanently delete this farmer from the database? This cannot be undone. / இந்த விவசாயியின் பதிவை database-லிருந்து நிரந்தரமாக நீக்கவா? மீட்டெடுக்க முடியாது.");
+if(!confirmed)return;
+
+const {error}=await db.from("Farmer").delete().eq("id",id);
+if(error){
+alert("Delete failed / நீக்க முடியவில்லை: "+error.message);
+return;
+}
+
+alert("Farmer permanently deleted / விவசாயி பதிவு நிரந்தரமாக நீக்கப்பட்டது.");
+selectedFarmer=null;
+showPanel("farmersPanel");
 await loadFarmers();
 }
 
