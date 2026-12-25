@@ -203,6 +203,7 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 </button>
 <button class="menu-card" onclick="showPanel('offersPanel')"><span class="menu-icon">🏷️</span><strong>Offers & Coupons</strong><small>சலுகைகள் மற்றும் கூப்பன்கள்</small></button>
 <button class="menu-card" onclick="showPanel('siteSettingsPanel')"><span class="menu-icon">⚙️</span><strong>Site Settings</strong><small>Website அமைப்புகள்</small></button>
+<button class="menu-card" onclick="showPanel('auditLogsPanel')"><span class="menu-icon">📜</span><strong>Audit Logs</strong><small>நிர்வாக செயல்பாட்டு பதிவுகள்</small></button>
 </div>
 
 <div style="margin-top:20px">
@@ -361,6 +362,12 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 </form>
 <p id="siteSettingsMessage" class="notice" aria-live="polite"></p>
 </div>
+<div id="auditLogsPanel" class="panel" hidden>
+<div class="panel-top"><h2>📜 Audit Logs / நிர்வாக செயல்பாட்டு பதிவுகள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
+<p class="notice">Owner and assistant admin changes are logged. Sensitive values are not stored in the log; only changed field names and status transitions are recorded.</p>
+<div id="auditLogsList">Loading logs...</div>
+<button class="refresh-btn" onclick="loadAuditLogs()">Refresh Logs / பதிவுகளைப் புதுப்பி</button>
+</div>
 
 </div>
 </div>
@@ -407,7 +414,7 @@ showPanel("recordDetailPanel");
 }
 
 function showPanel(panelId,addHistory=true){
-["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","productChangeRequestsPanel","offersPanel","siteSettingsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","recordDetailPanel"].forEach(id=>{
+["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","productChangeRequestsPanel","offersPanel","siteSettingsPanel","auditLogsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","recordDetailPanel"].forEach(id=>{
 document.getElementById(id).hidden=(id!==panelId);
 });
 if(addHistory){
@@ -420,7 +427,8 @@ const panelLoaders={
 "supportTicketsPanel":loadSupportTickets,
 "productChangeRequestsPanel":loadProductChangeRequests,
 "offersPanel":loadOffers,
-"siteSettingsPanel":loadSiteSettings
+"siteSettingsPanel":loadSiteSettings,
+"auditLogsPanel":loadAuditLogs
 };
 if(panelLoaders[panelId])panelLoaders[panelId]();
 window.scrollTo({top:0,behavior:"smooth"});
@@ -961,6 +969,21 @@ if(error){alert("Update failed / மாற்றம் தோல்வி: "+err
 await loadTransportCompanies();
 }
 
+async function loadAuditLogs(){
+ const list=document.getElementById("auditLogsList");if(!list)return;
+ list.textContent="Loading audit logs...";
+ const {data,error}=await db.from("admin_audit_logs").select("id,actor_user_id,action,entity_type,entity_id,details,created_at").order("created_at",{ascending:false}).limit(200);
+ if(error){list.textContent="Could not load audit logs: "+error.message;return;}
+ list.replaceChildren();
+ if(!data?.length){list.textContent="No admin changes recorded yet.";return;}
+ data.forEach(log=>{
+  const card=document.createElement("div");card.className="farmer-card";
+  const title=document.createElement("div");title.className="farmer-card-name";title.textContent=log.action+" · "+log.entity_type+" #"+(log.entity_id||"-");
+  const meta=document.createElement("p");meta.className="farmer-card-status";meta.textContent=new Date(log.created_at).toLocaleString("en-IN")+" · Admin "+String(log.actor_user_id||"").slice(0,8);
+  const details=document.createElement("p");details.textContent="Changed: "+((log.details?.changed_fields||[]).join(", ")||"—")+" · Status: "+(log.details?.old_status||"—")+" → "+(log.details?.new_status||"—");
+  card.append(title,meta,details);list.appendChild(card);
+ });
+}
 async function loadOffers(){
  const list=document.getElementById("offersList");if(!list)return;
  const {data,error}=await db.from("offers").select("*").order("created_at",{ascending:false}).limit(200);
