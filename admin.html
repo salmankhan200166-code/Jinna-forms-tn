@@ -860,11 +860,11 @@ function getAdminReportRows(){
 }
 function renderAdminReports(){
  const rows=getAdminReportRows(),box=document.getElementById("reportSummary");
- const total=rows.reduce((s,x)=>s+Number(x.total_amount||0),0),advance=rows.reduce((s,x)=>s+Number(x.advance_amount||0),0),balance=rows.reduce((s,x)=>s+Number(x.balance_amount||0),0);
+ const total=rows.reduce((s,x)=>s+Number(x.total_amount||0),0),advance=rows.reduce((s,x)=>s+Number(x.advance_amount||0),0),balance=rows.reduce((s,x)=>s+Number(x.balance_amount||0),0),platform=rows.reduce((s,x)=>s+Number(x.platform_amount||0),0),farmerBase=rows.reduce((s,x)=>s+Number(x.product_base_amount||0),0);
  const confirmed=rows.filter(x=>["confirmed","completed","delivered"].includes(String(x.booking_status||"").toLowerCase())).length;
  box.replaceChildren();
  const grid=document.createElement("div");grid.className="menu-grid";
- [["Bookings",rows.length],["Gross Booking Value","₹"+total.toFixed(2)],["Advance Recorded","₹"+advance.toFixed(2)],["Balance Recorded","₹"+balance.toFixed(2)],["Confirmed / Completed",confirmed]].forEach(([label,value])=>{const card=document.createElement("div");card.className="menu-card";const b=document.createElement("strong");b.textContent=value;const small=document.createElement("small");small.textContent=label;card.append(b,small);grid.appendChild(card);});
+ [["Bookings",rows.length],["Gross Booking Value","₹"+total.toFixed(2)],["Advance Recorded","₹"+advance.toFixed(2)],["Balance Recorded","₹"+balance.toFixed(2)],["Platform Margin Recorded","₹"+platform.toFixed(2)],["Farmer Base Value","₹"+farmerBase.toFixed(2)],["Confirmed / Completed",confirmed]].forEach(([label,value])=>{const card=document.createElement("div");card.className="menu-card";const b=document.createElement("strong");b.textContent=value;const small=document.createElement("small");small.textContent=label;card.append(b,small);grid.appendChild(card);});
  box.appendChild(grid);
  const months={};rows.forEach(x=>{const key=x.created_at?new Date(x.created_at).toLocaleDateString("en-CA",{year:"numeric",month:"2-digit"}):"Unknown";months[key]=(months[key]||0)+Number(x.total_amount||0);});
  const table=document.createElement("div");table.style.marginTop="18px";
@@ -873,7 +873,7 @@ function renderAdminReports(){
 }
 async function loadReports(){
  const box=document.getElementById("reportSummary");box.textContent="Loading reports...";
- const {data,error}=await db.from("booking").select("id,product_id,total_amount,advance_amount,balance_amount,booking_status,payment_status,created_at").order("created_at",{ascending:false}).limit(5000);
+ const {data,error}=await db.from("booking").select("id,product_id,total_amount,advance_amount,balance_amount,product_base_amount,platform_amount,booking_status,payment_status,created_at").order("created_at",{ascending:false}).limit(5000);
  if(error){box.textContent="Reports unavailable: "+error.message;return;}
  reportRows=data||[];renderAdminReports();
 }
@@ -881,7 +881,7 @@ document.getElementById("adminReportPeriod").onchange=renderAdminReports;
 function exportBookingReport(){
  const rowsData=getAdminReportRows();
  if(!rowsData.length)return alert("No booking data to export.");
- const rows=[["Booking ID","Product ID","Created At","Total Amount","Advance Amount","Balance Amount","Booking Status","Payment Status"],...rowsData.map(x=>[x.id,x.product_id,x.created_at,x.total_amount,x.advance_amount,x.balance_amount,x.booking_status,x.payment_status])];
+ const rows=[["Booking ID","Product ID","Created At","Total Amount","Advance Amount","Balance Amount","Product Base Amount","Platform Margin","Booking Status","Payment Status"],...rowsData.map(x=>[x.id,x.product_id,x.created_at,x.total_amount,x.advance_amount,x.balance_amount,x.product_base_amount,x.platform_amount,x.booking_status,x.payment_status])];
  const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="jinna-farms-booking-report.csv";a.click();URL.revokeObjectURL(url);
 }
