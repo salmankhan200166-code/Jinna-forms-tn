@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ta">
 <head>
@@ -96,6 +97,11 @@ button:hover {
   background: #174d2b;
 }
 
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .back {
   display: block;
   text-align: center;
@@ -117,6 +123,16 @@ footer {
   color: #718071;
   font-size: 13px;
 }
+
+.photo-preview {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 50%;
+  display: none;
+  margin-top: 12px;
+  border: 3px solid #d6efb9;
+}
 </style>
 </head>
 
@@ -130,9 +146,12 @@ footer {
 
 <div class="container">
 
-<h2>விவசாயி பதிவு</h2>
+<h2>விவசாயி பதிவு / Farmer Registration</h2>
+
 <p class="intro">
 Jinna Farms-ல் இணைந்து உங்கள் விளைபொருட்களை வாடிக்கையாளர்களிடம் கொண்டு செல்லுங்கள்.
+<br>
+Join Jinna Farms and sell your farm products directly to customers.
 </p>
 
 <form id="farmerForm">
@@ -154,6 +173,7 @@ pattern="[6-9][0-9]{9}" maxlength="10" required>
 <input type="email" id="email" name="email"
 placeholder="Enter your email address" required>
 </div>
+
 <div class="group">
 <label for="district">மாவட்டம் / District *</label>
 <select id="district" name="district" required>
@@ -198,7 +218,7 @@ placeholder="Enter your email address" required>
 <option value="Virudhunagar">விருதுநகர் / Virudhunagar</option>
 </select>
 </div>
-  
+
 <div class="group">
 <label for="village">கிராமம் / Village *</label>
 <input type="text" id="village" name="village" required>
@@ -212,7 +232,7 @@ placeholder="Enter your email address" required>
 <div class="group">
 <label for="farmType">விவசாய வகை / Farm Type *</label>
 <select id="farmType" name="farmType" required>
-<option value="">தேர்வு செய்யவும்</option>
+<option value="">தேர்வு செய்யவும் / Select</option>
 <option>Vegetable Farming</option>
 <option>Fruit Farming</option>
 <option>Rice / Paddy</option>
@@ -233,7 +253,7 @@ required></textarea>
 <div class="group">
 <label for="delivery">விற்பனை முறை / Selling Preference *</label>
 <select id="delivery" name="delivery" required>
-<option value="">தேர்வு செய்யவும்</option>
+<option value="">தேர்வு செய்யவும் / Select</option>
 <option>Farm Pickup</option>
 <option>Farmer Arranged Courier</option>
 <option>Both</option>
@@ -246,31 +266,57 @@ required></textarea>
 </div>
 
 <div class="group">
+<label for="profilePhoto">
+விவசாயி புகைப்படம் / Farmer Profile Photo *
+</label>
+
+<input
+type="file"
+id="profilePhoto"
+name="profilePhoto"
+accept="image/jpeg,image/png,image/webp"
+required
+>
+
+<img id="photoPreview" class="photo-preview" alt="Farmer photo preview">
+
+<p class="notice">
+JPG, PNG, WEBP மட்டும். அதிகபட்சம் 5 MB.
+<br>
+Only JPG, PNG, WEBP files. Maximum size 5 MB.
+</p>
+</div>
+
+<div class="group">
 <label>
 <input type="checkbox" id="consent" required
 style="width:auto;">
 நான் வழங்கிய தகவல்கள் சரியானவை என்பதை உறுதி செய்கிறேன்.
+<br>
+I confirm that the information provided is correct.
 </label>
 </div>
 
-<button type="submit">பதிவு செய்யவும் / Register</button>
+<button type="submit">
+பதிவு செய்யவும் / Register
+</button>
 
 <p class="notice">
 உங்கள் பதிவு Jinna Farms குழுவால் சரிபார்க்கப்படும்.
 சரிபார்ப்பு முடிந்த பிறகே பதிவு உறுதி செய்யப்படும்.
-Jinna Farms குழுவின் சரிபார்ப்புக்குப் பிறகே பதிவு உறுதி செய்யப்படும்.
+<br>
+Your registration will be reviewed by the Jinna Farms team.
 </p>
 
 </form>
 
-<a class="back" href="index.html">← Homepage-க்கு திரும்பு</a>
+<a class="back" href="index.html">← Homepage-க்கு திரும்பு / Back to Homepage</a>
 
 </div>
 
 <footer>
 © 2026 Jinna Farms | From Farm to Customer
 </footer>
-
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -283,43 +329,140 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-document.getElementById("farmerForm").addEventListener("submit", async function(e) {
+const farmerForm = document.getElementById("farmerForm");
+const photoInput = document.getElementById("profilePhoto");
+const photoPreview = document.getElementById("photoPreview");
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp"
+];
+
+photoInput.addEventListener("change", function() {
+  const file = this.files[0];
+
+  if (!file) {
+    photoPreview.style.display = "none";
+    return;
+  }
+
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    alert("Invalid photo format / தவறான புகைப்பட வடிவம்.");
+    this.value = "";
+    photoPreview.style.display = "none";
+    return;
+  }
+
+  if (file.size > MAX_FILE_SIZE) {
+    alert("Photo must be below 5 MB / புகைப்படம் 5 MB-க்கு குறைவாக இருக்க வேண்டும்.");
+    this.value = "";
+    photoPreview.style.display = "none";
+    return;
+  }
+
+  photoPreview.src = URL.createObjectURL(file);
+  photoPreview.style.display = "block";
+});
+
+farmerForm.addEventListener("submit", async function(e) {
   e.preventDefault();
 
   const button = this.querySelector('button[type="submit"]');
+  const photoFile = photoInput.files[0];
+
+  if (!photoFile) {
+    alert("Please select a profile photo / விவசாயி புகைப்படத்தை தேர்வு செய்யவும்.");
+    return;
+  }
+
+  if (!ALLOWED_TYPES.includes(photoFile.type)) {
+    alert("Only JPG, PNG or WEBP allowed / JPG, PNG, WEBP மட்டும் அனுமதி.");
+    return;
+  }
+
+  if (photoFile.size > MAX_FILE_SIZE) {
+    alert("Photo must be below 5 MB / புகைப்படம் 5 MB-க்கு குறைவாக இருக்க வேண்டும்.");
+    return;
+  }
+
   button.disabled = true;
-  button.innerText = "Submitting...";
+  button.innerText = "Uploading Photo... / புகைப்படம் பதிவேற்றப்படுகிறது...";
+
+  try {
+    const fileExtension = photoFile.type === "image/jpeg"
+      ? "jpg"
+      : photoFile.type === "image/png"
+        ? "png"
+        : "webp";
+
+    const uniqueFileName =
+      Date.now() + "-" +
+      Math.random().toString(36).substring(2) +
+      "." + fileExtension;
+
+    const filePath = "farmer-photos/" + uniqueFileName;
+
+    const { error: uploadError } = await supabaseClient
+      .storage
+      .from("farmer_profile")
+      .upload(filePath, photoFile, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: photoFile.type
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data: publicUrlData } = supabaseClient
+      .storage
+      .from("farmer_profile")
+      .getPublicUrl(filePath);
 
     const farmer = {
-    farmer_name: document.getElementById("name").value.trim(),
-    mobile: document.getElementById("phone").value.trim(),
-    email: document.getElementById("email").value.trim().toLowerCase(),
-    address:
-      document.getElementById("address").value.trim() +
-      ", " + document.getElementById("village").value.trim() +
-      ", " + document.getElementById("district").value,
-    status: "pending"
-  };
-  try {
-    const { error } = await supabaseClient
+      farmer_name: document.getElementById("name").value.trim(),
+      mobile: document.getElementById("phone").value.trim(),
+      email: document.getElementById("email").value.trim().toLowerCase(),
+      address:
+        document.getElementById("address").value.trim() +
+        ", " + document.getElementById("village").value.trim() +
+        ", " + document.getElementById("district").value,
+      profile_photo_url: publicUrlData.publicUrl,
+      status: "pending"
+    };
+
+    button.innerText = "Submitting... / பதிவு செய்யப்படுகிறது...";
+
+    const { error: insertError } = await supabaseClient
       .from("Farmer")
       .insert([farmer]);
 
-    if (error) throw error;
+    if (insertError) throw insertError;
 
-    alert("Registration submitted successfully! Jinna Farms team will review your details.");
+    alert(
+      "Registration submitted successfully! / பதிவு வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது!\n\n" +
+      "Jinna Farms team will review your details. / Jinna Farms குழு உங்கள் விவரங்களை சரிபார்க்கும்."
+    );
+
     this.reset();
+    photoPreview.style.display = "none";
+    photoPreview.removeAttribute("src");
 
   } catch (error) {
-    console.error(error);
-        alert("Registration failed / பதிவு தோல்வி: " + error.message);
+    console.error("Farmer registration error:", error);
+
+    alert(
+      "Registration failed / பதிவு தோல்வி:\n" +
+      error.message
+    );
+
   } finally {
     button.disabled = false;
     button.innerText = "பதிவு செய்யவும் / Register";
   }
 });
 </script>
-
 
 </body>
 </html>
