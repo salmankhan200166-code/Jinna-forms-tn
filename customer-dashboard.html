@@ -46,6 +46,14 @@
 <div id="wishlistList"><div class="empty">ஏற்றப்படுகிறது...</div></div>
 </section>
 <section class="panel"><h3>எனது முன்பதிவுகள்</h3><p class="muted">இந்தக் கணக்கில் செய்யப்பட்ட முன்பதிவுகள் இங்கே காட்டப்படும்.</p><div id="orders"><div class="empty">ஏற்றப்படுகிறது...</div></div></section>
+<section class="panel">
+<h3>உதவி மையம் / Support Centre</h3>
+<div class="profile-form">
+<label>Subject / தலைப்பு</label><input id="supportSubject" maxlength="120" required>
+<label>Message / செய்தி</label><textarea id="supportMessage" rows="4" maxlength="2000" required></textarea>
+<button class="btn" id="sendSupport" type="button">Send Support Request / உதவி கோரிக்கை அனுப்பு</button>
+<p class="muted" id="supportStatus" aria-live="polite"></p>
+</div><div id="supportHistory"></div></section>
 <section class="panel"><h3>உதவி</h3><p class="muted">முன்பதிவு எண் மற்றும் கைபேசி எண்ணைப் பயன்படுத்தி பழைய Guest Booking-களையும் Track செய்யலாம்.</p><a class="btn" href="track-booking.html" style="display:inline-block;text-decoration:none">Booking Track செய்</a></section>
 </main>
 <script>
@@ -54,6 +62,14 @@ const $=id=>document.getElementById(id);
 const statusText=s=>({pending:"நிர்வாக உறுதிப்படுத்தல் நிலுவையில்",confirmed:"உறுதி செய்யப்பட்டது",rejected:"நிராகரிக்கப்பட்டது",cancelled:"ரத்து செய்யப்பட்டது",completed:"நிறைவு பெற்றது",delivered:"வழங்கப்பட்டது"}[String(s||"").toLowerCase()]||s||"நிலை புதுப்பிக்கப்படவில்லை");
 const money=v=>"₹"+Number(v||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 let currentUser=null;
+async function loadSupportTickets(){
+ const area=$("supportHistory");
+ const {data,error}=await db.from("support_tickets").select("id,subject,message,status,admin_note,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
+ area.replaceChildren();
+ if(error){area.textContent="Support history unavailable: "+error.message;return;}
+ if(!data?.length){area.textContent="No support requests yet / உதவி கோரிக்கைகள் இல்லை.";return;}
+ data.forEach(t=>{const card=document.createElement("div");card.className="address-card";const title=document.createElement("b");title.textContent=t.subject;const msg=document.createElement("p");msg.className="muted";msg.textContent=t.message;const status=document.createElement("p");status.className="muted";status.textContent="Status: "+(t.status||"open")+(t.admin_note?" · Admin: "+t.admin_note:"");card.append(title,msg,status);area.appendChild(card);});
+}
 async function loadWishlist(){
  const list=$("wishlistList");
  const {data:w,error}=await db.from("customer_wishlist").select("id,product_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
@@ -71,7 +87,7 @@ async function loadWishlist(){
   const info=document.createElement("div");info.className="muted";info.textContent="₹"+Number(p.customer_price||p.price_per_kg||0).toFixed(2)+" / "+(p.price_unit||"kg")+" · Ready: "+(p.ready_date||p.harvest_date||"-");
   const link=document.createElement("a");link.href="customer-harvest.html";link.className="btn";link.style.display="inline-block";link.style.marginTop="8px";link.style.textDecoration="none";link.textContent="View Product / பொருளைப் பார்க்க";
   const remove=document.createElement("button");remove.className="btn";remove.style.margin="8px";remove.style.background="#8b3939";remove.textContent="Remove / நீக்கு";
-  remove.onclick=async()=>{const {error}=await db.from("customer_wishlist").delete().eq("id",item.id).eq("user_id",currentUser.id);if(error){alert(error.message);return;}await loadWishlist();};
+  remove.onclick=async()=>{const {error}=await db.from("customer_wishlist").delete().eq("id",item.id).eq("user_id",currentUser.id);if(error){alert(error.message);return;}await loadWishlist();await loadSupportTickets();};
   card.append(title,info,link,remove);list.appendChild(card);
  });
 }
@@ -113,6 +129,15 @@ async function loadAddresses(){
   card.append(details);list.append(card);
  });
 })();
+$("sendSupport").onclick=async()=>{
+ const subject=$("supportSubject").value.trim(),message=$("supportMessage").value.trim();
+ if(!subject||!message){$("supportStatus").textContent="Please enter subject and message.";return;}
+ const {error}=await db.from("support_tickets").insert({user_id:currentUser.id,subject,message,status:"open"});
+ if(error){$("supportStatus").textContent="Could not send: "+error.message;return;}
+ $("supportSubject").value="";$("supportMessage").value="";
+ $("supportStatus").textContent="உங்கள் கோரிக்கை அனுப்பப்பட்டது / Request submitted.";
+ await loadSupportTickets();
+};
 $("saveProfile").onclick=async()=>{
  const name=$("editName").value.trim(),mobile=$("editMobile").value.trim();
  if(!name){$("profileMessage").textContent="பெயர் அவசியம் / Name is required.";return;}
