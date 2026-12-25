@@ -1287,7 +1287,7 @@ section.textContent="Loading... / ஏற்றப்படுகிறது..."
 
 const {data,error}=await db
 .from("booking")
-.select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, payment_status, delivery_mode, delivery_recipient_name, delivery_mobile, delivery_address, delivery_village, delivery_district, delivery_pincode, delivery_fee, delivery_fee_payment")
+.select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, payment_status, delivery_mode, delivery_recipient_name, delivery_mobile, delivery_address, delivery_village, delivery_district, delivery_pincode, delivery_fee, delivery_fee_payment, pickup_photo_url, delivery_photo_url")
 .order("id",{ascending:false});
 
 if(error){
@@ -1325,6 +1325,12 @@ details.textContent=
 "\nPayment Status / பணம் செலுத்திய நிலை: "+booking.payment_status;
 
 item.appendChild(details);
+[["Pickup Proof",booking.pickup_photo_url],["Delivery Proof",booking.delivery_photo_url]].forEach(([label,path])=>{
+ if(!path)return;
+ const proofButton=document.createElement("button");proofButton.className="refresh-btn";proofButton.textContent=label+" Photo";
+ proofButton.onclick=async()=>{const {data,error}=await db.storage.from("delivery_proofs").createSignedUrl(path,3600);if(error||!data?.signedUrl){alert("Proof photo unavailable.");return;}const link=document.createElement("a");link.href=data.signedUrl;link.target="_blank";link.rel="noopener";link.textContent="Open "+label+" Photo";proofButton.replaceWith(link);};
+ item.appendChild(proofButton);
+});
 const viewBooking=document.createElement("button");
 viewBooking.textContent="View Booking Details / முன்பதிவு விவரம் பார்க்க";
 viewBooking.onclick=()=>openRecordDetails("🛒 Booking #"+booking.id,[
