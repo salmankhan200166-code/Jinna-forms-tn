@@ -181,7 +181,7 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <strong>Delivery Partners</strong>
 <small>டெலிவரி பங்குதாரர் பதிவுகள்</small>
 </button>
-<button class="menu-card" onclick="showPanel('supportTicketsPanel')">
+<button class="menu-card" onclick="showPanel('reviewsPanel')"><span class="menu-icon">⭐</span><strong>Customer Reviews</strong><small>மதிப்பீடுகள்</small></button><button class="menu-card" onclick="showPanel('supportTicketsPanel')">
 <span class="menu-icon">🎧</span><strong>Support Tickets</strong><small>வாடிக்கையாளர் உதவி கோரிக்கைகள்</small></button>
 <button class="menu-card" onclick="showPanel('customersPanel')">
 <span class="menu-icon">👥</span>
@@ -253,7 +253,10 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <button class="refresh-btn" onclick="loadDeliveryPartners()">Refresh Delivery Partners / புதுப்பி</button>
 </div>
 
-<div id="supportTicketsPanel" class="panel" hidden>
+<div id="reviewsPanel" class="panel" hidden>
+<div class="panel-top"><h2>⭐ Customer Reviews / வாடிக்கையாளர் மதிப்பீடுகள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
+<div id="reviewsList">Loading...</div><button class="refresh-btn" onclick="loadReviews()">Refresh / புதுப்பி</button>
+</div><div id="supportTicketsPanel" class="panel" hidden>
 <div class="panel-top"><h2>🎧 Support Tickets / உதவி கோரிக்கைகள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
 <div id="supportTickets">Loading...</div><button class="refresh-btn" onclick="loadSupportTickets()">Refresh / புதுப்பி</button>
 </div>
@@ -740,6 +743,22 @@ const {data}=await db.from("delivery_partners").select("id, full_name, mobile, e
 if(data)openDeliveryPartnerProfile(data);else showPanel("deliveryPartnersPanel");
 }
 
+async function loadReviews(){
+ const list=document.getElementById("reviewsList");if(!list)return;
+ list.textContent="Loading... / ஏற்றப்படுகிறது...";
+ const {data,error}=await db.from("reviews").select("id,booking_id,farmer_id,rating,review_text,status,created_at").order("created_at",{ascending:false}).limit(200);
+ if(error){list.textContent="Could not load reviews: "+error.message;return;}
+ list.replaceChildren();if(!data?.length){list.textContent="No reviews yet / மதிப்பீடுகள் இல்லை.";return;}
+ data.forEach(r=>{
+  const card=document.createElement("div");card.className="farmer-card";
+  const title=document.createElement("div");title.className="farmer-card-name";title.textContent="⭐ "+r.rating+"/5 · Booking #"+r.booking_id;
+  const body=document.createElement("p");body.textContent=r.review_text||"(No written comment)";
+  const status=document.createElement("p");status.className="farmer-card-status";status.textContent="Status: "+(r.status||"pending");
+  const actions=document.createElement("div");actions.className="profile-actions";
+  ["visible","rejected"].forEach(value=>{const b=document.createElement("button");b.className=value==="visible"?"approve":"reject";b.textContent=value==="visible"?"Approve / வெளியிடு":"Reject / நிராகரி";b.onclick=async()=>{const {error}=await db.from("reviews").update({status:value}).eq("id",r.id);if(error){alert(error.message);return;}await loadReviews();};actions.appendChild(b);});
+  card.append(title,body,status,actions);list.appendChild(card);
+ });
+}
 async function loadSupportTickets(){
  const list=document.getElementById("supportTickets");if(!list)return;
  list.textContent="Loading... / ஏற்றப்படுகிறது...";
@@ -1032,7 +1051,7 @@ adminRole=roleData.role;
 document.getElementById("welcome").textContent="Role / பொறுப்பு: "+roleData.role;
 document.getElementById("headerRole").textContent=roleData.role;
 showPanel("homePanel",false);
-await Promise.all([loadStockSummary(),loadBookings(),loadFarmers(),loadProducts(),loadDeliveryPartners(),loadTransportCompanies(),loadCustomers(),loadSupportTickets()]);
+await Promise.all([loadStockSummary(),loadBookings(),loadFarmers(),loadProducts(),loadDeliveryPartners(),loadTransportCompanies(),loadCustomers(),loadSupportTickets(),loadReviews()]);
 }
 window.addEventListener("DOMContentLoaded",restoreAdminSession);
 
