@@ -9,7 +9,7 @@
 .profile-form{display:grid;gap:8px;max-width:560px}.profile-form label{font-size:13px;font-weight:700;margin-top:6px}.profile-form input,.profile-form textarea{width:100%;padding:11px;border:1px solid #d8e2d4;border-radius:9px;font:inherit;background:#fff;color:#203326}.address-card{border:1px solid #e1e9dd;background:#fbfdf9;border-radius:12px;padding:12px;margin:9px 0}.address-card b{display:block;margin-bottom:4px}@media(max-width:620px){.profile-form{max-width:none}}</style>
 </head>
 <body>
-<header class="top"><div class="topin"><div><h1>🌿 Jinna Farms</h1><small>வாடிக்கையாளர் கணக்கு</small></div><button class="btn logout" id="logout">வெளியேறு</button></div></header>
+<header class="top"><div class="topin"><div><h1>🌿 Jinna Farms</h1><small>வாடிக்கையாளர் கணக்கு</small></div><button class="btn logout" id="logout">அனைத்து சாதனங்களிலிருந்தும் வெளியேறு / Logout all devices</button></div></header>
 <main class="wrap">
 <section class="welcome"><h2 id="welcome">கணக்கு விவரம் ஏற்றப்படுகிறது...</h2><div class="muted" id="profileInfo"></div></section>
 <nav class="actions">
@@ -182,7 +182,7 @@ $("saveAddress").onclick=async()=>{
  if(!error){["addressLabel","recipientName","addressMobile","addressText","addressVillage","addressDistrict","addressPincode"].forEach(id=>$(id).value="");await loadAddresses();}
 };
 
-$("logout").onclick=async()=>{await db.auth.signOut();location.href="index.html";};
+$("logout").onclick=async()=>{await db.auth.signOut({scope:"global"});location.href="index.html";};
 </script>
 <style id="jf-theme-style">
 html[data-jf-theme="dark"]{color-scheme:dark}
