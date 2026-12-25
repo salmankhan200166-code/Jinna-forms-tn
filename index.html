@@ -32,7 +32,17 @@
 .footer{background:#0d2d1d;color:#e2e9df;padding:48px 24px 22px}.footer-inner{max-width:1280px;margin:auto;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:30px}.footer h3{color:#f0dfb4;font-size:14px;margin-bottom:13px}.footer p,.footer a{font-size:12px;color:#c6d2c5}.footer a{display:block;margin:8px 0}.footer a:hover{color:var(--gold)}.footer-brand{font-family:Georgia,serif;font-size:25px;color:#fff;font-weight:800}.footer-bottom{max-width:1280px;margin:30px auto 0;border-top:1px solid #ffffff20;padding-top:17px;display:flex;justify-content:space-between;gap:15px;color:#aebdad;font-size:11px}
 @media(max-width:900px){.head-inner{grid-template-columns:auto 1fr auto;gap:12px}.brand-name{font-size:20px}.head-actions{gap:6px}.category-grid,.products-grid{grid-template-columns:repeat(2,1fr)}.trust-strip{grid-template-columns:repeat(2,1fr)}.trust-item:nth-child(2){border:0}.footer-inner{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.quick-menu{right:12px;left:12px}.menu-btn{display:block}.topbar{font-size:10px}.head-inner{padding:10px 13px;grid-template-columns:1fr auto auto}.brand-mark{width:37px;height:37px}.brand-name{font-size:18px}.brand-tag{font-size:8px}.search{grid-column:1/-1;grid-row:2;max-width:none}.head-actions{grid-column:3;grid-row:1}.lang{padding:8px;font-size:11px}.icon-link{height:36px;min-width:36px}.menu-btn{display:block;grid-column:2;grid-row:1}.hero{padding:13px 13px 0;margin-top:0}.hero-shell{min-height:430px;border-radius:18px}.hero-copy{padding:38px 25px}.hero h1{font-size:36px}.hero p{font-size:13px}.hero-actions{gap:9px}.btn-primary,.btn-outline{font-size:12px;padding:11px 14px}.slider-dots{right:20px;bottom:17px}.trust-strip{padding:14px 13px;gap:4px}.trust-item{padding:9px 7px;gap:7px}.trust-icon{font-size:18px}.trust-item b{font-size:11px}.trust-item span{font-size:9px}.section{padding:38px 14px}.section-head{align-items:start;flex-direction:column;margin-bottom:18px}.category-grid{gap:10px}.category-card{height:145px;border-radius:13px}.category-label{left:12px;bottom:11px;font-size:14px}.products-grid{gap:10px}.product-photo{height:135px}.product-info{padding:10px}.product-name{font-size:13px}.product-price{font-size:14px}.benefits,.how-grid{grid-template-columns:1fr}.featured-band .section{padding:38px 14px}.farmer-cta{padding:0 14px;margin-bottom:38px}.farmer-panel{padding:25px 20px;align-items:flex-start;flex-direction:column}.farmer-panel h2{font-size:25px}.footer{padding:35px 18px 18px}.footer-inner{grid-template-columns:1fr 1fr;gap:22px}.footer-bottom{flex-direction:column}.menu-btn{font-size:23px}}
-.faq-list{display:grid;gap:10px}.faq-list details{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px 17px}.faq-list summary{cursor:pointer;font-weight:700;color:var(--green)}.faq-list p{margin-top:10px;color:var(--muted);font-size:14px}</style>
+.faq-list{display:grid;gap:10px}.faq-list details{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px 17px}.faq-list summary{cursor:pointer;font-weight:700;color:var(--green)}.faq-list p{margin-top:10px;color:var(--muted);font-size:14px}
+/* Mobile header and search sizing */
+@media(max-width:600px){
+ .header{position:relative;top:auto;}
+ .head-inner{row-gap:7px;}
+ .search{height:40px;min-height:40px;padding:2px 4px 2px 10px;border-radius:10px;max-width:100%;box-sizing:border-box;}
+ .search input{min-width:0;padding:6px 3px;font-size:13px;}
+ .search input::placeholder{font-size:12px;}
+ .search button{padding:7px 11px;font-size:12px;white-space:nowrap;border-radius:8px;}
+}
+</style>
 </head>
 <body>
 <div class="topbar"><b>FARM FRESH • DIRECT FROM FARMERS</b> &nbsp; | &nbsp; தமிழக விவசாயிகளையும் வாடிக்கையாளர்களையும் இணைக்கும் சந்தை</div>
