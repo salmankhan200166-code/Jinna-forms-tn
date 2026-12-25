@@ -179,6 +179,14 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <div id="farmerProfile">Loading... / ஏற்றப்படுகிறது...</div>
 </div>
 
+<div id="deliveryPartnerProfilePanel" class="panel" hidden>
+<div class="panel-top">
+<h2>🚚 Delivery Partner Profile / டெலிவரி பங்குதாரர் சுயவிவரம்</h2>
+<button class="back-btn" onclick="showPanel('deliveryPartnersPanel')">← Back / பின்செல்</button>
+</div>
+<div id="deliveryPartnerProfile">Loading... / ஏற்றப்படுகிறது...</div>
+</div>
+
 <div id="deliveryPartnersPanel" class="panel" hidden>
 <div class="panel-top">
 <h2>🚚 Delivery Partners / டெலிவரி பங்குதாரர்கள்</h2>
@@ -218,6 +226,7 @@ const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let adminRole = "";
 let selectedFarmer = null;
+let selectedDeliveryPartner = null;
 let detailBackPanel = "homePanel";
 
 function openRecordDetails(title, lines, imageUrl, backPanel, actions){
@@ -250,7 +259,7 @@ showPanel("recordDetailPanel");
 }
 
 function showPanel(panelId,addHistory=true){
-["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","deliveryPartnersPanel","recordDetailPanel"].forEach(id=>{
+["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","recordDetailPanel"].forEach(id=>{
 document.getElementById(id).hidden=(id!==panelId);
 });
 if(addHistory){
@@ -554,38 +563,57 @@ card.onclick=()=>openDeliveryPartnerProfile(partner);list.appendChild(card);
 }
 
 function openDeliveryPartnerProfile(partner){
-const body=document.getElementById("recordDetailBody");body.replaceChildren();
-const avatar=document.createElement("div");avatar.className="profile-photo";
-avatar.style.cssText="display:grid;place-items:center;font-size:56px;font-weight:bold;color:#174d2b";
-avatar.textContent=(partner.full_name||"D").trim().charAt(0).toUpperCase();body.appendChild(avatar);
-const details=document.createElement("div");details.className="profile-details";
-details.textContent=[
-"Name / பெயர்: "+(partner.full_name||"-"),
-"Mobile / கைபேசி: "+(partner.mobile||"-"),
-"Email / மின்னஞ்சல்: "+(partner.email||"-"),
-"Address / முகவரி: "+(partner.address||"-"),
-"Service Districts / சேவை மாவட்டங்கள்: "+(Array.isArray(partner.service_districts)?partner.service_districts.join(", "):"-"),
-"Status / நிலை: "+(partner.status||"-"),
-"Online / ஆன்லைன்: "+(partner.online?"Yes":"No"),
-"Rejection Reason / நிராகரிப்பு காரணம்: "+(partner.rejection_reason||"-"),
-"Registration ID / பதிவு எண்: "+partner.id
-].join("\n");body.appendChild(details);
-document.getElementById("recordDetailTitle").textContent="🚚 Delivery Partner Profile";
-detailBackPanel="deliveryPartnersPanel";
-const actions=document.getElementById("recordDetailActions");actions.replaceChildren();
+selectedDeliveryPartner=partner;
+const area=document.getElementById("deliveryPartnerProfile");
+area.replaceChildren();
+
+const photo=document.createElement("img");
+photo.className="profile-photo";
+photo.alt="Delivery Partner profile photo";
+photo.src=partner.profile_photo_url||"";
+if(!partner.profile_photo_url)photo.hidden=true;
+photo.onerror=()=>{photo.hidden=true;};
+
+const name=document.createElement("h2");
+name.className="profile-name";
+name.textContent=partner.full_name||"Delivery Partner";
+
+const details=document.createElement("div");
+details.className="profile-details";
+details.textContent=
+"Mobile / கைபேசி: "+(partner.mobile||"-")+
+"\\nEmail / மின்னஞ்சல்: "+(partner.email||"-")+
+"\\nAddress / முகவரி: "+(partner.address||"-")+
+"\\nService Districts / சேவை மாவட்டங்கள்: "+(Array.isArray(partner.service_districts)?partner.service_districts.join(", "):"-")+
+"\\nStatus / நிலை: "+(partner.status||"-")+
+"\\nOnline / ஆன்லைன்: "+(partner.online?"Yes":"No")+
+"\\nRegistration ID / பதிவு எண்: "+partner.id;
+
+area.append(photo,name,details);
+const actions=document.createElement("div");
+actions.className="profile-actions";
 if(partner.status!=="approved"){
-const approve=document.createElement("button");approve.textContent="Approve / அங்கீகரி";
-approve.onclick=()=>updateDeliveryPartnerStatus(partner.id,"approved");actions.appendChild(approve);
+const approve=document.createElement("button");
+approve.textContent="Approve / அங்கீகரி";
+approve.onclick=()=>updateDeliveryPartnerStatus(partner.id,"approved");
+actions.appendChild(approve);
 }
 if(partner.status!=="rejected"){
-const reject=document.createElement("button");reject.className="danger";reject.textContent="Reject / நிராகரி";
-reject.onclick=()=>updateDeliveryPartnerStatus(partner.id,"rejected");actions.appendChild(reject);
+const reject=document.createElement("button");
+reject.textContent="Reject / நிராகரி";
+reject.className="danger";
+reject.onclick=()=>updateDeliveryPartnerStatus(partner.id,"rejected");
+actions.appendChild(reject);
 }
 if(partner.status==="approved"){
-const suspend=document.createElement("button");suspend.className="danger";suspend.textContent="Suspend / தற்காலிகமாக நிறுத்து";
-suspend.onclick=()=>updateDeliveryPartnerStatus(partner.id,"suspended");actions.appendChild(suspend);
+const suspend=document.createElement("button");
+suspend.textContent="Suspend / தற்காலிகமாக நிறுத்து";
+suspend.className="danger";
+suspend.onclick=()=>updateDeliveryPartnerStatus(partner.id,"suspended");
+actions.appendChild(suspend);
 }
-showPanel("recordDetailPanel");
+area.appendChild(actions);
+showPanel("deliveryPartnerProfilePanel");
 }
 
 async function updateDeliveryPartnerStatus(id,status){
