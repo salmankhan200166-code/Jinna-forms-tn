@@ -126,6 +126,18 @@ async function portalVerifyOtp(){
  }
  const query=type==="partner"?db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason").eq("partner_id",record.id):db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason").eq("company_id",record.id);
  const jobs=await query.order("created_at",{ascending:false}).limit(100);
+ const jobRows=jobs.data||[];
+ const completedJobs=jobRows.filter(j=>j.status==="delivered");
+ const recordedFees=completedJobs.reduce((sum,j)=>sum+Number(j.agreed_fee||0),0);
+ const pendingFees=completedJobs.filter(j=>j.fee_status!=="paid").reduce((sum,j)=>sum+Number(j.agreed_fee||0),0);
+ let ratingText="Ratings: not available";
+ if(type==="partner"){
+  const {data:reviews}=await db.from("reviews").select("rating").eq("partner_id",record.id).eq("status","visible");
+  if(reviews?.length){const avg=reviews.reduce((sum,r)=>sum+Number(r.rating||0),0)/reviews.length;ratingText="Partner rating: "+avg.toFixed(1)+"/5 ("+reviews.length+" reviews)";}
+ }
+ const stats=document.createElement("div");stats.className="status";stats.style.cssText="padding:12px;margin:10px 0;background:#f1f7ef;border-radius:10px;color:#203b29";
+ stats.textContent="Jobs: "+jobRows.length+" · Delivered: "+completedJobs.length+" · Recorded delivery fees: ₹"+recordedFees.toFixed(2)+" · Fee marked unpaid: ₹"+pendingFees.toFixed(2)+" · "+ratingText;
+ $("portalDashboard").insertBefore(stats,$("portalJobs"));
  await loadPortalVehicles();
  const box=$("portalJobs");box.replaceChildren();
  if(jobs.error){box.textContent="Could not load jobs: "+jobs.error.message;return;}
