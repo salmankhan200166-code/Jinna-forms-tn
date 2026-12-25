@@ -76,14 +76,27 @@ async function portalVerifyOtp(){
  if(!jobs.data?.length){box.textContent="No delivery jobs assigned yet / டெலிவரி வேலைகள் இன்னும் ஒதுக்கப்படவில்லை.";return;}
  jobs.data.forEach(job=>{
   const card=document.createElement("div");card.className="status";card.style.cssText="padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:10px";
-  const details=document.createElement("p");details.textContent="Job #"+job.id+" · Booking #"+job.booking_id+" · "+job.status+" · Fee: ₹"+Number(job.agreed_fee||0).toFixed(2)+" · "+(job.fee_status||"");card.appendChild(details);
-  const next=job.status==="offered"||job.status==="assigned"||job.status==="pending"?"accepted":job.status==="accepted"?"picked_up":job.status==="picked_up"?"delivered":null;
-  if(next){const action=document.createElement("button");action.type="button";action.className="secondary";action.textContent=next==="accepted"?"Accept Job / வேலையை ஏற்க":"Mark "+next+" / நிலையை மாற்று";
-   action.onclick=async()=>{if(!confirm("Update job to "+next+"?"))return;const payload={status:next};if(next==="accepted")payload.accepted_at=new Date().toISOString();if(next==="picked_up")payload.pickup_at=new Date().toISOString();if(next==="delivered")payload.delivered_at=new Date().toISOString();const {error}=await db.from("delivery_jobs").update(payload).eq("id",job.id);if(error){alert("Update failed: "+error.message);return;}alert("Job updated.");portalVerifyOtp();};
-   card.appendChild(action);
-  }
-  box.appendChild(card);
- });
+  const details=document.createElement("p");
+  const renderDetails=()=>{details.textContent="Job #"+job.id+" · Booking #"+job.booking_id+" · "+job.status+" · Fee: ₹"+Number(job.agreed_fee||0).toFixed(2)+" · "+(job.fee_status||"");};
+  renderDetails();card.appendChild(details);
+  const action=document.createElement("button");action.type="button";action.className="secondary";
+  const setAction=()=>{
+   const next=job.status==="offered"||job.status==="assigned"||job.status==="pending"?"accepted":job.status==="accepted"?"picked_up":job.status==="picked_up"?"delivered":null;
+   if(!next){action.remove();return;}
+   action.textContent=next==="accepted"?"Accept Job / வேலையை ஏற்க":next==="picked_up"?"Confirm Pickup / பொருளைப் பெற்றேன்":"Confirm Delivery / வழங்கிவிட்டேன்";
+   action.onclick=async()=>{
+    if(!confirm("Update job to "+next+"?"))return;
+    const payload={status:next};
+    if(next==="accepted")payload.accepted_at=new Date().toISOString();
+    if(next==="picked_up")payload.pickup_at=new Date().toISOString();
+    if(next==="delivered")payload.delivered_at=new Date().toISOString();
+    const {error}=await db.from("delivery_jobs").update(payload).eq("id",job.id);
+    if(error){alert("Update failed: "+error.message);return;}
+    job.status=next;renderDetails();setAction();alert("Job updated.");
+   };
+  };
+  setAction();card.appendChild(action);box.appendChild(card);
+ });;
 }
 $("portalSendOtp").onclick=portalSendOtp;$("portalVerifyOtp").onclick=portalVerifyOtp;
 $("portalLogout").onclick=async()=>{await db.auth.signOut();$("portalDashboard").hidden=true;$("portalLogin").hidden=false;$("portalMessage").textContent="Logged out.";};
