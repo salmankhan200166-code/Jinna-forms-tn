@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Cart | Jinna Farms</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7ef;color:#183b27;font-family:Arial,sans-serif}.top{background:#123d27;color:white;padding:18px}.wrap{max-width:900px;margin:24px auto;padding:0 14px}.cart-item{display:flex;gap:14px;align-items:center;background:white;border:1px solid #e0e8dc;border-radius:14px;padding:14px;margin:12px 0}.cart-item img{width:100px;height:90px;object-fit:cover;border-radius:10px}.cart-item h3{margin:0 0 5px}.muted{color:#657565;font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btn{border:0;border-radius:9px;padding:10px 14px;background:#1d5738;color:white;font-weight:bold;text-decoration:none;cursor:pointer}.remove{background:#8b3939}.empty{padding:30px;background:white;border-radius:14px;text-align:center}.top a{color:#f0dfad;margin-right:14px}@media(max-width:520px){.cart-item{align-items:flex-start}.cart-item img{width:78px;height:78px}}
+</style>
+</head>
+<body>
+<header class="top"><h1>🛒 Jinna Farms Cart / பொருட்கள் கூடை</h1><a href="index.html">Home / முகப்பு</a><a href="customer-harvest.html">Continue Shopping / வாங்கத் தொடர</a></header>
+<main class="wrap"><h2>My Cart / எனது கூடை</h2><div id="cartItems">Loading... / ஏற்றப்படுகிறது...</div><button id="clearCart" class="btn remove" type="button">Clear Cart / கூடையை காலி செய்</button></main>
+<script>
+const db=window.supabase.createClient("https://kjjhvpcpkswrrsfgtifp.supabase.co","sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM");
+const KEY="jinna-farms-cart";
+function readCart(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[];}catch(e){return[];}}
+function saveCart(v){localStorage.setItem(KEY,JSON.stringify(v));}
+async function renderCart(){
+ const box=document.getElementById("cartItems"),cart=readCart();box.replaceChildren();
+ if(!cart.length){box.innerHTML='<div class="empty">Your cart is empty / உங்கள் கூடை காலியாக உள்ளது.<p><a class="btn" href="customer-harvest.html">Browse Products / பொருட்களைப் பார்க்க</a></p></div>';return;}
+ const ids=cart.map(x=>Number(x.product_id)).filter(Number.isFinite);
+ const {data,error}=await db.from("products").select("id,product_name,category,customer_price,price_per_kg,price_unit,photo_url,ready_date,harvest_date").in("id",ids).eq("status","approved");
+ if(error){box.textContent="Could not load cart: "+error.message;return;}
+ const map=new Map((data||[]).map(p=>[String(p.id),p]));
+ cart.forEach(item=>{
+  const p=map.get(String(item.product_id));if(!p)return;
+  const card=document.createElement("article");card.className="cart-item";
+  if(p.photo_url){const img=document.createElement("img");img.src=p.photo_url;img.alt=p.product_name;img.loading="lazy";card.appendChild(img);}
+  const body=document.createElement("div");body.style.flex="1";
+  const name=document.createElement("h3");name.textContent=p.product_name;
+  const detail=document.createElement("p");detail.className="muted";detail.textContent=(p.category||"")+" · ₹"+Number(p.customer_price||p.price_per_kg||0).toFixed(2)+" / "+(p.price_unit||"kg")+" · Ready: "+(p.ready_date||p.harvest_date||"-");
+  const actions=document.createElement("div");actions.className="actions";
+  const book=document.createElement("a");book.className="btn";book.href="customer-harvest.html?book="+encodeURIComponent(p.id);book.textContent="Book Now / முன்பதிவு செய்";
+  const remove=document.createElement("button");remove.className="btn remove";remove.textContent="Remove / நீக்கு";remove.onclick=()=>{saveCart(readCart().filter(x=>String(x.product_id)!==String(p.id)));renderCart();};
+  actions.append(book,remove);body.append(name,detail,actions);card.appendChild(body);box.appendChild(card);
+ });
+}
+document.getElementById("clearCart").onclick=()=>{if(confirm("Clear all cart items?")){saveCart([]);renderCart();}};
+renderCart();
+</script>
+<style id="jf-theme-style">
+html[data-jf-theme="dark"]{color-scheme:dark}html[data-jf-theme="dark"] body{background:#101a14;color:#e7eee8}
+html[data-jf-theme="dark"] .top,html[data-jf-theme="dark"] .cart-item,html[data-jf-theme="dark"] .empty{background:#19271e;color:#e7eee8;border-color:#34483a}
+html[data-jf-theme="dark"] .muted{color:#c0cec2}
+#jf-theme-toggle{position:fixed;right:16px;bottom:16px;z-index:99999;border:1px solid #d8bd78;border-radius:999px;background:#123d27;color:#fff;padding:10px 15px;font-weight:bold;cursor:pointer}
+html[data-jf-theme="dark"] #jf-theme-toggle{background:#d8bd78;color:#172b20}
+</style>
+<script id="jf-theme-script">(function(){const k="jinna-farms-theme";document.documentElement.dataset.jfTheme=localStorage.getItem(k)==="dark"?"dark":"light";function init(){const b=document.createElement("button");b.id="jf-theme-toggle";b.type="button";function paint(){b.textContent=document.documentElement.dataset.jfTheme==="dark"?"☀️ Light":"🌙 Dark";}b.onclick=()=>{const n=document.documentElement.dataset.jfTheme==="dark"?"light":"dark";document.documentElement.dataset.jfTheme=n;localStorage.setItem(k,n);paint();};document.body.appendChild(b);paint();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script>
+<style id="jf-language-style">#jf-language-toggle{position:fixed;right:16px;bottom:66px;z-index:99999;border:1px solid #d8bd78;border-radius:999px;background:#fffdf5;color:#123d27;padding:9px 14px;font-weight:bold;cursor:pointer}</style>
+<script id="jf-language-script">(function(){const k="jinna-farms-language";let lang=localStorage.getItem(k)==="en"?"en":"ta";function part(s,en){if(!/[\u0B80-\u0BFF]/.test(s))return s;const p=s.split(/\s*\/\s*/);return p.find(x=>en?!/[\u0B80-\u0BFF]/.test(x):/[\u0B80-\u0BFF]/.test(x))||s;}function apply(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement&&/^(SCRIPT|STYLE)$/i.test(n.parentElement.tagName))continue;n.nodeValue=part(n.nodeValue,lang==="en");}document.documentElement.lang=lang;const b=document.getElementById("jf-language-toggle");if(b)b.textContent=lang==="ta"?"English":"தமிழ்";}function init(){const b=document.createElement("button");b.id="jf-language-toggle";b.onclick=()=>{lang=lang==="ta"?"en":"ta";localStorage.setItem(k,lang);apply();};document.body.appendChild(b);apply();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script>
+</body></html>
