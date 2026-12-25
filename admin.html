@@ -17,6 +17,32 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 .header-inner{max-width:1050px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{font-size:22px;font-weight:bold}
 .header small{color:#d4e7d5}
+.admin-header-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.admin-heading{font-size:24px;font-weight:bold;color:#fff}
+.header-logout{background:#f4fff5;color:#155331;border-radius:12px;padding:12px 20px}
+.header-logout:hover{background:#dff2e3}
+.partner-profile-card{background:linear-gradient(135deg,#e2f6d8 0%,#fff 48%,#f2f8ee 100%);border:1px solid #c6e6bc;border-radius:18px;padding:22px;box-shadow:0 7px 20px #174d2b18}
+.partner-hero{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:8px 8px 22px}
+.partner-hero .profile-photo{width:170px;height:170px;border:6px solid white;outline:3px solid #4b9b50;margin:0}
+.partner-hero-copy{flex:1;min-width:190px}
+.partner-hero-copy .profile-name{text-align:left;margin:0 0 8px;font-size:30px}
+.partner-role{color:#667166;font-weight:bold;font-style:italic}
+.partner-status{display:inline-block;padding:7px 16px;border-radius:25px;background:#198b43;color:white;font-weight:bold;margin:5px 0}
+.partner-info-list{background:#fff;border:1px solid #e1e9dd;border-radius:14px;padding:8px 18px}
+.partner-info-row{display:grid;grid-template-columns:38px minmax(120px, .8fr) minmax(0,1.5fr);gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #e5ece2;overflow-wrap:anywhere}
+.partner-info-row:last-child{border-bottom:0}
+.partner-info-icon{font-size:22px;color:#21864a}
+.partner-info-label{font-weight:bold;color:#657064}
+.partner-info-value{font-weight:bold;color:#202c25}
+.partner-service-box{margin-top:16px;padding:14px 18px;background:#e8f7e3;border:1px solid #b8dfac;border-radius:14px}
+.partner-service-title{font-weight:bold;color:#155331;margin-bottom:10px}
+.partner-district-tag{display:inline-block;background:#c9efc4;color:#155331;border:1px solid #a7dda1;border-radius:22px;padding:6px 14px;margin:3px 5px 3px 0;font-weight:bold}
+.partner-profile-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px auto 0;max-width:850px}
+.partner-profile-actions button{min-height:58px;font-size:17px;border-radius:13px}
+.partner-profile-actions .reject{background:#d92d35}
+.partner-profile-actions .suspend{background:#66798e}
+.partner-profile-actions .approve{background:#198b43}
+@media(max-width:600px){.admin-heading{font-size:18px}.partner-profile-card{padding:13px}.partner-hero{justify-content:center;text-align:center;gap:14px}.partner-hero-copy .profile-name{text-align:center;font-size:24px}.partner-info-row{grid-template-columns:28px 1fr;gap:7px}.partner-info-value{grid-column:2}.partner-profile-actions{grid-template-columns:1fr}.partner-profile-actions button{min-height:48px}}
 .container{max-width:1050px;margin:25px auto;padding:0 15px}
 .login-card{max-width:430px;margin:65px auto;background:white;padding:25px;border-radius:16px;box-shadow:0 5px 25px #00000010}
 .login-card h2{color:#174d2b}
@@ -82,10 +108,14 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <header class="header">
 <div class="header-inner">
 <div>
-<div class="brand">🌱 JINNA FARMS</div>
-<small>Admin Dashboard / நிர்வாகப் பலகை</small>
+<div class="brand">🌿 Jinna Farms</div>
+<small>From Farm to Customer</small>
 </div>
-<div id="headerRole"></div>
+<div class="admin-header-right">
+<div class="admin-heading">♟ Admin Panel / நிர்வாகப் பலகை</div>
+<span id="headerRole"></span>
+<button id="headerLogout" onclick="logout()" class="header-logout" hidden>⇥ Logout / வெளியேறு</button>
+</div>
 </div>
 </header>
 
@@ -217,7 +247,7 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 </div>
 </div>
 
-<div class="footer">Jinna Farms © From Farm to Customer</div>
+<div class="footer">Jinna Farms • From Farm to Customer</div>
 
 <script>
 const SUPABASE_URL = "https://kjjhvpcpkswrrsfgtifp.supabase.co";
@@ -306,6 +336,7 @@ return;
 
 document.getElementById("loginArea").hidden=true;
 document.getElementById("dashboard").hidden=false;
+document.getElementById("headerLogout").hidden=false;
 adminRole=roleData.role;
 document.getElementById("welcome").textContent="Role / பொறுப்பு: "+roleData.role;
 document.getElementById("headerRole").textContent=roleData.role;
@@ -567,55 +598,80 @@ selectedDeliveryPartner=partner;
 const area=document.getElementById("deliveryPartnerProfile");
 area.replaceChildren();
 
+const card=document.createElement("div");
+card.className="partner-profile-card";
+const hero=document.createElement("div");
+hero.className="partner-hero";
 const photo=document.createElement("img");
 photo.className="profile-photo";
 photo.alt="Delivery Partner profile photo";
 photo.src=partner.profile_photo_url||"";
 if(!partner.profile_photo_url)photo.hidden=true;
 photo.onerror=()=>{photo.hidden=true;};
-
+const heroCopy=document.createElement("div");
+heroCopy.className="partner-hero-copy";
 const name=document.createElement("h2");
 name.className="profile-name";
 name.textContent=partner.full_name||"Delivery Partner";
+const status=document.createElement("div");
+status.className="partner-status";
+status.textContent=(partner.status||"pending").replace(/_/g," ").replace(/^\\w/,x=>x.toUpperCase());
+const role=document.createElement("div");
+role.className="partner-role";
+role.textContent="Delivery Partner / டெலிவரி பங்குதாரர்";
+heroCopy.append(name,status,role);
+hero.append(photo,heroCopy);
+card.appendChild(hero);
 
-const details=document.createElement("div");
-details.className="profile-details";
-details.textContent=
-"Mobile / கைபேசி: "+(partner.mobile||"-")+
-"\\nEmail / மின்னஞ்சல்: "+(partner.email||"-")+
-"\\nAddress / முகவரி: "+(partner.address||"-")+
-"\\nService Districts / சேவை மாவட்டங்கள்: "+(Array.isArray(partner.service_districts)?partner.service_districts.join(", "):"-")+
-"\\nStatus / நிலை: "+(partner.status||"-")+
-"\\nOnline / ஆன்லைன்: "+(partner.online?"Yes":"No")+
-"\\nRegistration ID / பதிவு எண்: "+partner.id;
+const info=document.createElement("div");
+info.className="partner-info-list";
+const rows=[
+["☎","Mobile Number / கைபேசி எண்",partner.mobile||"-"],
+["✉","Email Address / மின்னஞ்சல்",partner.email||"-"],
+["⌂","Address / முகவரி",partner.address||"-"],
+["▦","Registration Date / பதிவு தேதி",partner.created_at?new Date(partner.created_at).toLocaleDateString("en-IN"):"-"],
+["●","Online Status / ஆன்லைன் நிலை",partner.online?"Yes / ஆம்":"No / இல்லை"],
+["＃","Registration ID / பதிவு எண்",partner.id||"-"]
+];
+rows.forEach(row=>{
+const line=document.createElement("div");
+line.className="partner-info-row";
+const icon=document.createElement("div");icon.className="partner-info-icon";icon.textContent=row[0];
+const label=document.createElement("div");label.className="partner-info-label";label.textContent=row[1];
+const value=document.createElement("div");value.className="partner-info-value";value.textContent=row[2];
+line.append(icon,label,value);info.appendChild(line);
+});
+card.appendChild(info);
 
-area.append(photo,name,details);
+const service=document.createElement("div");
+service.className="partner-service-box";
+const serviceTitle=document.createElement("div");
+serviceTitle.className="partner-service-title";
+serviceTitle.textContent="📍 Service Areas / சேவை பகுதிகள்";
+service.appendChild(serviceTitle);
+const districts=Array.isArray(partner.service_districts)?partner.service_districts:(partner.service_districts?[partner.service_districts]:[]);
+if(districts.length){
+districts.forEach(district=>{const tag=document.createElement("span");tag.className="partner-district-tag";tag.textContent=district;service.appendChild(tag);});
+}else{
+const empty=document.createElement("span");empty.textContent="-";service.appendChild(empty);
+}
+card.appendChild(service);
+area.appendChild(card);
+
 const actions=document.createElement("div");
-actions.className="profile-actions";
+actions.className="partner-profile-actions";
 if(partner.status!=="approved"){
-const approve=document.createElement("button");
-approve.textContent="Approve / அங்கீகரி";
-approve.onclick=()=>updateDeliveryPartnerStatus(partner.id,"approved");
-actions.appendChild(approve);
+const approve=document.createElement("button");approve.className="approve";approve.textContent="✓ Approve / அங்கீகரி";approve.onclick=()=>updateDeliveryPartnerStatus(partner.id,"approved");actions.appendChild(approve);
 }
 if(partner.status!=="rejected"){
-const reject=document.createElement("button");
-reject.textContent="Reject / நிராகரி";
-reject.className="danger";
-reject.onclick=()=>updateDeliveryPartnerStatus(partner.id,"rejected");
-actions.appendChild(reject);
+const reject=document.createElement("button");reject.className="reject";reject.textContent="✕ Reject / நிராகரி";reject.onclick=()=>updateDeliveryPartnerStatus(partner.id,"rejected");actions.appendChild(reject);
 }
 if(partner.status==="approved"){
-const suspend=document.createElement("button");
-suspend.textContent="Suspend / தற்காலிகமாக நிறுத்து";
-suspend.className="danger";
-suspend.onclick=()=>updateDeliveryPartnerStatus(partner.id,"suspended");
-actions.appendChild(suspend);
+const suspend=document.createElement("button");suspend.className="suspend";suspend.textContent="Ⅱ Suspend / தற்காலிகமாக நிறுத்து";suspend.onclick=()=>updateDeliveryPartnerStatus(partner.id,"suspended");actions.appendChild(suspend);
 }
 area.appendChild(actions);
 showPanel("deliveryPartnerProfilePanel");
 }
-
 async function updateDeliveryPartnerStatus(id,status){
 if(!confirm((status==="approved"?"Approve":status==="rejected"?"Reject":"Suspend")+" this delivery partner? / இந்த டெலிவரி பங்குதாரரின் நிலையை மாற்றவா?"))return;
 const {error}=await db.from("delivery_partners").update({status}).eq("id",id);
@@ -822,6 +878,7 @@ const {data:roleData,error}=await db.from("admin_roles").select("role").eq("user
 if(error||!roleData){await db.auth.signOut();return;}
 document.getElementById("loginArea").hidden=true;
 document.getElementById("dashboard").hidden=false;
+document.getElementById("headerLogout").hidden=false;
 adminRole=roleData.role;
 document.getElementById("welcome").textContent="Role / பொறுப்பு: "+roleData.role;
 document.getElementById("headerRole").textContent=roleData.role;
@@ -833,6 +890,7 @@ window.addEventListener("DOMContentLoaded",restoreAdminSession);
 async function logout(){
 await db.auth.signOut();
 document.getElementById("dashboard").hidden=true;
+document.getElementById("headerLogout").hidden=true;
 document.getElementById("loginArea").hidden=false;
 document.getElementById("headerRole").textContent="";
 document.getElementById("message").textContent="Logged out / வெளியேறிவிட்டீர்கள்.";
