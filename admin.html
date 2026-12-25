@@ -934,6 +934,32 @@ await loadProducts();
 await loadStockSummary();
 }
 
+async function addDeliveryAssignmentUI(item,booking){
+ const wrap=document.createElement("div");wrap.className="action-row";wrap.style.marginTop="10px";
+ const select=document.createElement("select");select.style.minWidth="220px";
+ const first=document.createElement("option");first.value="";first.textContent="Choose approved delivery partner/company";select.appendChild(first);
+ const [partners,companies]=await Promise.all([
+  db.from("delivery_partners").select("id,full_name,mobile").eq("status","approved").order("full_name"),
+  db.from("transport_companies").select("id,company_name,mobile").eq("status","approved").order("company_name")
+ ]);
+ (partners.data||[]).forEach(p=>{const o=document.createElement("option");o.value="partner:"+p.id;o.textContent="Partner · "+p.full_name+" · "+p.mobile;select.appendChild(o);});
+ (companies.data||[]).forEach(p=>{const o=document.createElement("option");o.value="company:"+p.id;o.textContent="Company · "+p.company_name+" · "+p.mobile;select.appendChild(o);});
+ const assign=document.createElement("button");assign.textContent="Assign Delivery / ஒதுக்கு";
+ assign.onclick=async()=>{
+  if(!select.value)return alert("Choose an approved partner or company.");
+  const existing=await db.from("delivery_jobs").select("id,status").eq("booking_id",booking.id).not("status","in","(delivered,cancelled)").limit(1);
+  if(existing.error)return alert(existing.error.message);
+  if(existing.data?.length)return alert("An active delivery job already exists for this booking.");
+  const [kind,id]=select.value.split(":");
+  const payload={booking_id:booking.id,status:"offered",offered_at:new Date().toISOString(),fee_status:"negotiating"};
+  if(kind==="partner")payload.partner_id=Number(id);else payload.company_id=Number(id);
+  const {error}=await db.from("delivery_jobs").insert(payload);
+  if(error){alert("Assignment failed: "+error.message);return;}
+  assign.disabled=true;assign.textContent="Assigned / ஒதுக்கப்பட்டது";
+  alert("Delivery job assigned. Partner can see it after login.");
+ };
+ wrap.append(select,assign);item.appendChild(wrap);
+}
 async function loadBookings(){
 const section=document.getElementById("bookings");
 section.textContent="Loading... / ஏற்றப்படுகிறது...";
@@ -993,6 +1019,7 @@ viewBooking.onclick=()=>openRecordDetails("🛒 Booking #"+booking.id,[
 {label:"Reject Booking / நிராகரி",className:"danger",onClick:()=>updateBookingStatus(booking.id,"rejected")}
 ]:[]);
 item.appendChild(viewBooking);
+if(booking.booking_status==="confirmed"){addDeliveryAssignmentUI(item,booking);}
 
 if(booking.booking_status==="pending"){
 const actions=document.createElement("div");
