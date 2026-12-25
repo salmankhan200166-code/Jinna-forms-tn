@@ -105,10 +105,10 @@ function applySlashLanguage(){
   if(!parent||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/i.test(parent.tagName))continue;
   if(!slashOriginals.has(node))slashOriginals.set(node,node.nodeValue);
   const original=slashOriginals.get(node);
-  if(!/[\\u0B80-\\u0BFF]/.test(original))continue;
-  const parts=original.split(/\\s*\\/\\s*/);
+  if(!/[\u0B80-\u0BFF]/.test(original))continue;
+  const parts=original.split(/\s*\/\s*/);
   if(parts.length<2)continue;
-  const selected=(parts.find(part=>isTamil?/[\\u0B80-\\u0BFF]/.test(part):!/[\\u0B80-\\u0BFF]/.test(part))||original).trim();
+  const selected=(parts.find(part=>isTamil?/[\u0B80-\u0BFF]/.test(part):!(/[\u0B80-\u0BFF]/.test(part)))||original).trim();
   if(node.nodeValue!==selected)node.nodeValue=selected;
  }
 }
