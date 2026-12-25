@@ -1195,14 +1195,20 @@ await loadStockSummary();
 async function addDeliveryAssignmentUI(item,booking){
  const wrap=document.createElement("div");wrap.className="action-row";wrap.style.marginTop="10px";
  const select=document.createElement("select");select.style.minWidth="220px";
- const first=document.createElement("option");first.value="";first.textContent="Choose approved delivery partner/company";select.appendChild(first);
+ const first=document.createElement("option");first.value="";first.textContent="Choose online approved partner/company";select.appendChild(first);
  const [partners,companies]=await Promise.all([
-  db.from("delivery_partners").select("id,full_name,mobile").eq("status","approved").order("full_name"),
-  db.from("transport_companies").select("id,company_name,mobile").eq("status","approved").order("company_name")
+  db.from("delivery_partners").select("id,full_name,mobile,service_districts,online").eq("status","approved").eq("online",true).order("full_name"),
+  db.from("transport_companies").select("id,company_name,mobile,service_districts").eq("status","approved").order("company_name")
  ]);
- (partners.data||[]).forEach(p=>{const o=document.createElement("option");o.value="partner:"+p.id;o.textContent="Partner · "+p.full_name+" · "+p.mobile;select.appendChild(o);});
- (companies.data||[]).forEach(p=>{const o=document.createElement("option");o.value="company:"+p.id;o.textContent="Company · "+p.company_name+" · "+p.mobile;select.appendChild(o);});
+ const district=String(booking.delivery_district||"").trim();
+ const partnerRows=(partners.data||[]).filter(p=>!district||(p.service_districts||[]).includes(district));
+ const companyRows=(companies.data||[]).filter(p=>!district||(p.service_districts||[]).includes(district));
+ partnerRows.forEach(p=>{const o=document.createElement("option");o.value="partner:"+p.id;o.textContent="Partner · "+p.full_name+" · "+p.mobile;select.appendChild(o);});
+ companyRows.forEach(p=>{const o=document.createElement("option");o.value="company:"+p.id;o.textContent="Company · "+p.company_name+" · "+p.mobile;select.appendChild(o);});
+ const note=document.createElement("p");note.className="muted";note.textContent=district?"Matching service district: "+district:"No delivery district saved; showing all online approved partners.";
+ if(!partnerRows.length&&!companyRows.length){note.textContent="No approved delivery partner/company serves "+(district||"this booking")+" yet.";}
  const assign=document.createElement("button");assign.textContent="Assign Delivery / ஒதுக்கு";
+ assign.disabled=!partnerRows.length&&!companyRows.length;
  assign.onclick=async()=>{
   if(!select.value)return alert("Choose an approved partner or company.");
   const existing=await db.from("delivery_jobs").select("id,status").eq("booking_id",booking.id).not("status","in","(delivered,cancelled)").limit(1);
@@ -1216,7 +1222,7 @@ async function addDeliveryAssignmentUI(item,booking){
   assign.disabled=true;assign.textContent="Assigned / ஒதுக்கப்பட்டது";
   alert("Delivery job assigned. Partner can see it after login.");
  };
- wrap.append(select,assign);item.appendChild(wrap);
+ wrap.append(note,select,assign);item.appendChild(wrap);
 }
 async function loadBookings(){
 const section=document.getElementById("bookings");
@@ -1224,7 +1230,7 @@ section.textContent="Loading... / ஏற்றப்படுகிறது..."
 
 const {data,error}=await db
 .from("booking")
-.select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, payment_status")
+.select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, payment_status, delivery_mode, delivery_recipient_name, delivery_mobile, delivery_address, delivery_village, delivery_district, delivery_pincode")
 .order("id",{ascending:false});
 
 if(error){
@@ -1254,6 +1260,8 @@ details.textContent=
 "\nTotal / மொத்தம்: ₹"+booking.total_amount+
 "\nAdvance / முன்பணம்: ₹"+booking.advance_amount+
 "\nBalance / மீதம்: ₹"+booking.balance_amount+
+"\nDelivery Mode / பெறும் முறை: "+(booking.delivery_mode||"-")+
+"\nDelivery Address / டெலிவரி முகவரி: "+[booking.delivery_recipient_name,booking.delivery_mobile,booking.delivery_address,booking.delivery_village,booking.delivery_district,booking.delivery_pincode].filter(Boolean).join(", ")+
 "\nDelivery / விநியோக தேதி: "+booking.delivery_date+
 "\nBooking Status / முன்பதிவு நிலை: "+booking.booking_status+
 "\nPayment Status / பணம் செலுத்திய நிலை: "+booking.payment_status;
@@ -1269,6 +1277,8 @@ viewBooking.onclick=()=>openRecordDetails("🛒 Booking #"+booking.id,[
 "Total / மொத்தம்: ₹"+booking.total_amount,
 "Advance / முன்பணம்: ₹"+booking.advance_amount,
 "Balance / மீதம்: ₹"+booking.balance_amount,
+"Delivery Mode / பெறும் முறை: "+(booking.delivery_mode||"-"),
+"Delivery Address / டெலிவரி முகவரி: "+[booking.delivery_recipient_name,booking.delivery_mobile,booking.delivery_address,booking.delivery_village,booking.delivery_district,booking.delivery_pincode].filter(Boolean).join(", "),
 "Delivery Date / விநியோக தேதி: "+(booking.delivery_date||"-"),
 "Booking Status / முன்பதிவு நிலை: "+(booking.booking_status||"-"),
 "Payment Status / பணம் செலுத்திய நிலை: "+(booking.payment_status||"-")
@@ -1277,7 +1287,7 @@ viewBooking.onclick=()=>openRecordDetails("🛒 Booking #"+booking.id,[
 {label:"Reject Booking / நிராகரி",className:"danger",onClick:()=>updateBookingStatus(booking.id,"rejected")}
 ]:[]);
 item.appendChild(viewBooking);
-if(booking.booking_status==="confirmed"){addDeliveryAssignmentUI(item,booking);}
+if(booking.booking_status==="confirmed"&&booking.delivery_mode==="home_delivery"){addDeliveryAssignmentUI(item,booking);}
 
 if(booking.booking_status==="pending"){
 const actions=document.createElement("div");
