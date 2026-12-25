@@ -140,7 +140,7 @@ async function loadAddresses(){
  $("editName").value=p.data?.full_name||"";
  $("editMobile").value=p.data?.mobile||"";
  await loadAddresses();await loadWishlist();await loadSupportTickets();await loadLoginHistory();
- const r=await db.from("booking").select("id,product_id,customer_mobile,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date,delivery_mode,delivery_recipient_name,delivery_mobile,delivery_address,delivery_village,delivery_district,delivery_pincode,delivery_fee,delivery_fee_payment,delivery_job_status,pickup_photo_url,delivery_photo_url,created_at").eq("customer_user_id",currentUser.id).order("created_at",{ascending:false});
+ const r=await db.from("booking").select("id,product_id,customer_mobile,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date,delivery_mode,delivery_recipient_name,delivery_mobile,delivery_address,delivery_village,delivery_district,delivery_pincode,delivery_fee,delivery_fee_payment,delivery_job_status,pickup_photo_url,delivery_photo_url,refund_status,refund_amount,refund_processed_at,refund_reason,refund_requested_at,created_at").eq("customer_user_id",currentUser.id).order("created_at",{ascending:false});
  const list=$("orders");list.replaceChildren();
  if(r.error){list.innerHTML='<div class="empty">முன்பதிவு விவரங்களை இப்போது ஏற்ற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.</div>';return;}
  if(!r.data?.length){list.innerHTML='<div class="empty">இந்தக் கணக்கில் இன்னும் முன்பதிவு இல்லை.<br>பொருட்களைப் பார்த்து முன்பதிவு செய்யலாம்.</div>';return;}
@@ -151,7 +151,7 @@ async function loadAddresses(){
   const badge=document.createElement("span");badge.className="pill";badge.textContent=statusText(x.booking_status);
   head.append(id,badge);card.append(head);
   const details=document.createElement("p");details.className="muted";
-  details.textContent="மொத்தம்: "+money(x.total_amount)+" | முன்பணம்: "+money(x.advance_amount)+" | மீதம்: "+money(x.balance_amount)+" | கட்டணம்: "+(x.payment_status||"நிலுவை")+" | வழங்கும் தேதி: "+(x.delivery_date||"பின்னர் தெரிவிக்கப்படும்")+(x.delivery_mode==="home_delivery"?" | Delivery: "+[x.delivery_recipient_name,x.delivery_mobile,x.delivery_address,x.delivery_village,x.delivery_district,x.delivery_pincode].filter(Boolean).join(", ")+" | Delivery Fee: "+(Number(x.delivery_fee||0)>0?"₹"+Number(x.delivery_fee).toFixed(2):"Awaiting quote / கட்டண முன்மொழிவு நிலுவை"):" | Farmer Pickup / பண்ணையில் பெற்றுக்கொள்");
+  details.textContent="மொத்தம்: "+money(x.total_amount)+" | முன்பணம்: "+money(x.advance_amount)+" | மீதம்: "+money(x.balance_amount)+" | கட்டணம்: "+(x.payment_status||"நிலுவை")+" | வழங்கும் தேதி: "+(x.delivery_date||"பின்னர் தெரிவிக்கப்படும்")+(x.delivery_mode==="home_delivery"?" | Delivery: "+[x.delivery_recipient_name,x.delivery_mobile,x.delivery_address,x.delivery_village,x.delivery_district,x.delivery_pincode].filter(Boolean).join(", ")+" | Delivery Fee: "+(Number(x.delivery_fee||0)>0?"₹"+Number(x.delivery_fee).toFixed(2):"Awaiting quote / கட்டண முன்மொழிவு நிலுவை"):" | Farmer Pickup / பண்ணையில் பெற்றுக்கொள்")+" | Refund: "+(x.refund_status||"not applicable")+" · ₹"+Number(x.refund_amount||0).toFixed(2)+(x.refund_processed_at?" · "+new Date(x.refund_processed_at).toLocaleDateString("en-IN"):"");
   card.append(details);
   [["Pickup Proof",x.pickup_photo_url],["Delivery Proof",x.delivery_photo_url]].forEach(([label,path])=>{
    if(!path)return;
