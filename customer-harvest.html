@@ -522,7 +522,7 @@ html[data-jf-theme="dark"] #jf-language-toggle{background:#19271e;color:#f1d99c}
  const KEY="jinna-farms-language";
  let language=localStorage.getItem(KEY)==="en"?"en":"ta";
  function tamilPart(s){const parts=s.split(/\s*\/\s*/);return parts.find(x=>/[\u0B80-\u0BFF]/.test(x))||s;}
- function englishPart(s){const parts=s.split(/\s*\/\s*/);return parts.find(x=>!/[\u0B80-\u0BFF]/.test(x))||s;}
+ function englishPart(s){if(!/[\u0B80-\u0BFF]/.test(s))return s;const parts=s.split(/\s*\/\s*/);return parts.find(x=>!/[\u0B80-\u0BFF]/.test(x))||s;}
  function apply(){
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   let node;
