@@ -121,5 +121,45 @@ $("phonePassSignup").onclick=async()=>{try{
  }catch(e){msg(e.message)}};
 (async()=>{const {data}=await db.auth.getSession();if(data.session)msg("ஏற்கனவே Login செய்துள்ளீர்கள். Dashboard-க்கு செல்கிறது...");if(data.session)location.href="customer-dashboard.html";})();
 </script>
+<style id="jf-theme-style">
+html[data-jf-theme="dark"]{color-scheme:dark}
+html[data-jf-theme="dark"] body{background:#101a14!important;color:#e7eee8!important}
+html[data-jf-theme="dark"] header,html[data-jf-theme="dark"] nav,html[data-jf-theme="dark"] main,html[data-jf-theme="dark"] section,html[data-jf-theme="dark"] article,html[data-jf-theme="dark"] .container,html[data-jf-theme="dark"] .card,html[data-jf-theme="dark"] .panel,html[data-jf-theme="dark"] .form-box,html[data-jf-theme="dark"] .dashboard-card,html[data-jf-theme="dark"] .product-card,html[data-jf-theme="dark"] .farmer,html[data-jf-theme="dark"] .modal-content{background-color:#19271e!important;color:#e7eee8!important;border-color:#34483a!important}
+html[data-jf-theme="dark"] h1,html[data-jf-theme="dark"] h2,html[data-jf-theme="dark"] h3,html[data-jf-theme="dark"] h4,html[data-jf-theme="dark"] label,html[data-jf-theme="dark"] p,html[data-jf-theme="dark"] small,html[data-jf-theme="dark"] span{border-color:#34483a}
+html[data-jf-theme="dark"] input,html[data-jf-theme="dark"] select,html[data-jf-theme="dark"] textarea{background:#101a14!important;color:#f2f5f2!important;border-color:#526456!important}
+html[data-jf-theme="dark"] a:not(.btn-primary):not(.product-cta){color:#d8bd78}
+html[data-jf-theme="dark"] table,html[data-jf-theme="dark"] th,html[data-jf-theme="dark"] td{background-color:#19271e!important;color:#e7eee8!important;border-color:#34483a!important}
+#jf-theme-toggle{position:fixed;right:16px;bottom:16px;z-index:99999;border:1px solid #d8bd78;border-radius:999px;background:#123d27;color:#fff;padding:10px 15px;font:600 13px/1.2 Arial,sans-serif;box-shadow:0 5px 20px #0003;cursor:pointer}
+html[data-jf-theme="dark"] #jf-theme-toggle{background:#d8bd78;color:#172b20}
+@media(max-width:480px){#jf-theme-toggle{right:10px;bottom:10px;padding:9px 12px;font-size:12px}}
+</style>
+<script id="jf-theme-script">
+(function(){
+  const key="jinna-farms-theme";
+  const saved=localStorage.getItem(key);
+  const initial=saved==="dark"?"dark":"light";
+  document.documentElement.setAttribute("data-jf-theme",initial);
+  function addToggle(){
+    if(document.getElementById("jf-theme-toggle"))return;
+    const btn=document.createElement("button");
+    btn.id="jf-theme-toggle";
+    btn.type="button";
+    function paint(){
+      const dark=document.documentElement.getAttribute("data-jf-theme")==="dark";
+      btn.textContent=dark?"☀️ Light / வெளிச்சம்":"🌙 Dark / இருள்";
+      btn.setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme");
+    }
+    btn.addEventListener("click",function(){
+      const next=document.documentElement.getAttribute("data-jf-theme")==="dark"?"light":"dark";
+      document.documentElement.setAttribute("data-jf-theme",next);
+      localStorage.setItem(key,next);
+      paint();
+    });
+    document.body.appendChild(btn);
+    paint();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addToggle);else addToggle();
+})();
+</script>
 </body>
 </html>
