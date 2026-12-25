@@ -153,6 +153,26 @@ async function portalVerifyOtp(){
   const details=document.createElement("p");
   const renderDetails=()=>{const booking=jobDetails.get(String(job.id));details.textContent="Job #"+job.id+" · Booking #"+job.booking_id+" · "+job.status+" · Fee: ₹"+Number(job.agreed_fee||0).toFixed(2)+" · "+(job.fee_status||"")+(booking?" · "+(booking.product_name||"Product")+" · "+(booking.customer_name||"")+" · "+[booking.delivery_mobile,booking.delivery_address,booking.delivery_village,booking.delivery_district,booking.delivery_pincode].filter(Boolean).join(", "):"");};
   renderDetails();card.appendChild(details);
+  const proofType=job.status==="accepted"?"pickup":job.status==="picked_up"?"delivery":null;
+  if(proofType){
+   const proofBox=document.createElement("div");proofBox.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0";
+   const proofInput=document.createElement("input");proofInput.type="file";proofInput.accept="image/jpeg,image/png,image/webp";proofInput.setAttribute("capture","environment");
+   const proofButton=document.createElement("button");proofButton.type="button";proofButton.className="secondary";proofButton.textContent=proofType==="pickup"?"Upload Pickup Proof / எடுத்துச் செல்லும் புகைப்படம்":"Upload Delivery Proof / ஒப்படைப்பு புகைப்படம்";
+   proofButton.onclick=async()=>{
+    const file=proofInput.files?.[0];if(!file)return alert("Choose a proof photo first.");
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>15*1024*1024)return alert("Use a JPG, PNG or WebP image up to 15 MB.");
+    const {data:userData}=await db.auth.getUser();const userId=userData?.user?.id;if(!userId)return alert("Please sign in again.");
+    const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+    const path=userId+"/"+job.booking_id+"/"+proofType+"-"+Date.now()+"."+ext;
+    const {data:uploaded,error:uploadError}=await db.storage.from("delivery_proofs").upload(path,file,{contentType:file.type,upsert:false});
+    if(uploadError)return alert("Photo upload failed: "+uploadError.message);
+    const {error:saveError}=await db.rpc("partner_set_delivery_proof",{p_booking_id:job.booking_id,p_type:proofType,p_path:uploaded.path});
+    if(saveError)return alert("Photo saved, but proof link failed: "+saveError.message);
+    proofButton.disabled=true;proofButton.textContent="Proof Uploaded / புகைப்படம் பதிவேற்றப்பட்டது";
+    alert("Proof photo uploaded. Customer OTP is still required to complete this stage.");
+   };
+   proofBox.append(proofInput,proofButton);card.appendChild(proofBox);
+  }
   const quote=feeQuoteMap.get(String(job.booking_id));
   if(quote){const quoteInfo=document.createElement("p");quoteInfo.textContent="Delivery fee quote: ₹"+Number(quote.proposed_amount||0).toFixed(2)+" · "+quote.status;card.appendChild(quoteInfo);}
   if(job.fee_status==="negotiating"&&(!quote||quote.status==="rejected")){
