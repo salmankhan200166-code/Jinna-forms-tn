@@ -602,27 +602,11 @@ const actions=document.createElement("div");
 actions.className="profile-actions";
 
 if(adminRole!=="owner"){
-const note=document.createElement("p");
-note.className="farmer-card-status";
-note.textContent="Owner approval required / உரிமையாளர் மட்டுமே விவசாயி பதிவை அங்கீகரிக்க அல்லது நிராகரிக்க முடியும்.";
-actions.appendChild(note);
-}else if(farmer.status!=="approved"){
-const approve=document.createElement("button");
-approve.textContent="Approve / அங்கீகரி";
-approve.onclick=()=>updateFarmerStatus(farmer.id,"approved");
-actions.appendChild(approve);
+const note=document.createElement("p");note.className="farmer-card-status";note.textContent="Owner approval required / உரிமையாளர் மட்டுமே விவசாயி பதிவை அங்கீகரிக்க அல்லது நிராகரிக்க முடியும்.";actions.appendChild(note);
+}else{
+if(farmer.status!=="approved"){const approve=document.createElement("button");approve.textContent="Approve / அங்கீகரி";approve.onclick=()=>updateFarmerStatus(farmer.id,"approved");actions.appendChild(approve);}
+if(farmer.status!=="rejected"){const reject=document.createElement("button");reject.textContent="Reject / நிராகரி";reject.className="danger";reject.onclick=()=>updateFarmerStatus(farmer.id,"rejected");actions.appendChild(reject);}
 }
-
-if(farmer.status!=="rejected"){
-const reject=document.createElement("button");
-reject.textContent="Reject / நிராகரி";
-reject.className="danger";
-reject.onclick=()=>updateFarmerStatus(farmer.id,"rejected");
-actions.appendChild(reject);
-}
-
-
-
 area.appendChild(actions);
 showPanel("farmerProfilePanel");
 }
@@ -737,19 +721,15 @@ area.appendChild(card);
 
 const actions=document.createElement("div");
 actions.className="partner-profile-actions";
-if(partner.status!=="approved"){
-const approve=document.createElement("button");approve.className="approve";approve.textContent="✓ Approve / அங்கீகரி";approve.onclick=()=>updateDeliveryPartnerStatus(partner.id,"approved");actions.appendChild(approve);
-}
-if(partner.status!=="rejected"){
-const reject=document.createElement("button");reject.className="reject";reject.textContent="✕ Reject / நிராகரி";reject.onclick=()=>updateDeliveryPartnerStatus(partner.id,"rejected");actions.appendChild(reject);
-}
-if(partner.status==="approved"){
-const suspend=document.createElement("button");suspend.className="suspend";suspend.textContent="Ⅱ Suspend / தற்காலிகமாக நிறுத்து";suspend.onclick=()=>updateDeliveryPartnerStatus(partner.id,"suspended");actions.appendChild(suspend);
-}
+if(adminRole==="owner"){
+if(partner.status!=="approved"){const approve=document.createElement("button");approve.className="approve";approve.textContent="✓ Approve / அங்கீகரி";approve.onclick=()=>updateDeliveryPartnerStatus(partner.id,"approved");actions.appendChild(approve);}
+if(partner.status!=="rejected"){const reject=document.createElement("button");reject.className="reject";reject.textContent="✕ Reject / நிராகரி";reject.onclick=()=>updateDeliveryPartnerStatus(partner.id,"rejected");actions.appendChild(reject);}
+if(partner.status==="approved"){const suspend=document.createElement("button");suspend.className="suspend";suspend.textContent="Ⅱ Suspend / தற்காலிகமாக நிறுத்து";suspend.onclick=()=>updateDeliveryPartnerStatus(partner.id,"suspended");actions.appendChild(suspend);}
+}else{const note=document.createElement("p");note.className="farmer-card-status";note.textContent="Owner approval required / உரிமையாளர் மட்டுமே நிலையை மாற்ற முடியும்.";actions.appendChild(note);}
 area.appendChild(actions);
 showPanel("deliveryPartnerProfilePanel");
 }
-async function updateDeliveryPartnerStatus(id,status){
+async function updateDeliveryPartnerStatus(id,status){if(adminRole!=="owner"){alert("Only the owner can change delivery partner approval status.");return;}
 let rejection_reason=null;
 if(status==="rejected"){
 rejection_reason=prompt("Enter rejection reason / நிராகரிப்பதற்கான காரணத்தை உள்ளிடவும்:");
@@ -783,8 +763,10 @@ async function loadVehicles(){
    docs.appendChild(link);
   }
   const actions=document.createElement("div");actions.className="profile-actions";
-  ["approved","rejected"].forEach(status=>{const b=document.createElement("button");b.className=status==="approved"?"approve":"reject";b.textContent=status==="approved"?"Approve / அங்கீகரி":"Reject / நிராகரி";b.onclick=async()=>{let reason=null;if(status==="rejected"){reason=prompt("Rejection reason / நிராகரிப்பு காரணம்:");if(!reason||!reason.trim())return;}const {error}=await db.from("partner_vehicles").update({verification_status:status,rejection_reason:reason}).eq("id",v.id);if(error){alert(error.message);return;}await loadVehicles();};actions.appendChild(b);});
-  card.append(title,detail,docs,actions);list.appendChild(card);
+  if(adminRole==="owner"){
+["approved","rejected"].forEach(status=>{const b=document.createElement("button");b.className=status==="approved"?"approve":"reject";b.textContent=status==="approved"?"Approve / அங்கீகரி":"Reject / நிராகரி";b.onclick=async()=>{let reason=null;if(status==="rejected"){reason=prompt("Rejection reason / நிராகரிப்பு காரணம்:");if(!reason||!reason.trim())return;}const {error}=await db.from("partner_vehicles").update({verification_status:status,rejection_reason:reason}).eq("id",v.id);if(error){alert(error.message);return;}await loadVehicles();};actions.appendChild(b);});
+}else{const note=document.createElement("p");note.textContent="Owner verification required / உரிமையாளர் மட்டுமே சரிபார்க்க முடியும்.";actions.appendChild(note);}
+card.append(title,detail,docs,actions);list.appendChild(card);
  });
 }
 let reportRows=[];
@@ -883,8 +865,10 @@ const details=document.createElement("div");details.className="farmer-card-statu
 const districts=document.createElement("div");districts.className="farmer-card-status";districts.textContent="Districts / மாவட்டங்கள்: "+((company.service_districts||[]).join(", ")||"-");
 info.append(name,details,districts);
 const actions=document.createElement("div");actions.className="profile-actions";
+if(adminRole==="owner"){
 if(company.status!=="approved"){const approve=document.createElement("button");approve.className="approve";approve.textContent="✓ Approve / அங்கீகரி";approve.onclick=()=>updateTransportCompanyStatus(company.id,"approved");actions.appendChild(approve);}
 if(company.status!=="rejected"){const reject=document.createElement("button");reject.className="reject";reject.textContent="✕ Reject / நிராகரி";reject.onclick=()=>updateTransportCompanyStatus(company.id,"rejected");actions.appendChild(reject);}
+}else{const note=document.createElement("p");note.textContent="Owner approval required / உரிமையாளர் மட்டுமே அங்கீகரிக்க முடியும்.";actions.appendChild(note);}
 const view=document.createElement("button");view.className="refresh-btn";view.textContent="View Details / விவரங்கள்";view.onclick=()=>showTransportCompanyDetails(company);actions.appendChild(view);
 card.append(info,actions);list.appendChild(card);
 });
@@ -907,7 +891,7 @@ const back=document.createElement("button");back.className="back-btn";back.textC
 list.append(title,body,back);
 }
 
-async function updateTransportCompanyStatus(id,status){
+async function updateTransportCompanyStatus(id,status){if(adminRole!=="owner"){alert("Only the owner can change transport company approval status.");return;}
 let rejection_reason=null;
 if(status==="rejected"){
 rejection_reason=prompt("Enter rejection reason / நிராகரிப்பதற்கான காரணத்தை உள்ளிடவும்:");
@@ -960,10 +944,10 @@ viewProduct.onclick=()=>openRecordDetails("🌾 "+(product.product_name||"Produc
 "Harvest Date / அறுவடை தேதி: "+(product.harvest_date||"-"),
 "Status / நிலை: "+(product.status||"-"),
 "Product ID / பொருள் எண்: "+product.id
-],product.photo_url||null,"productsPanel",[
+],product.photo_url||null,"productsPanel",adminRole==="owner"?[
 {label:"Approve / அங்கீகரி",onClick:()=>updateProductStatus(product.id,"approved")},
 {label:"Reject / நிராகரி",className:"danger",onClick:()=>updateProductStatus(product.id,"rejected")}
-]);
+]:[]]);
 item.appendChild(viewProduct);
 
 if(product.photo_url){
@@ -976,20 +960,15 @@ item.appendChild(img);
 const actions=document.createElement("div");
 actions.className="action-row";
 
-["approved","rejected"].forEach(status=>{
-const btn=document.createElement("button");
-btn.textContent=status==="approved"?"Approve / அங்கீகரி":"Reject / நிராகரி";
-if(status==="rejected")btn.className="danger";
-btn.onclick=()=>updateProductStatus(product.id,status);
-actions.appendChild(btn);
-});
-
+if(adminRole==="owner"){
+["approved","rejected"].forEach(status=>{const btn=document.createElement("button");btn.textContent=status==="approved"?"Approve / அங்கீகரி":"Reject / நிராகரி";if(status==="rejected")btn.className="danger";btn.onclick=()=>updateProductStatus(product.id,status);actions.appendChild(btn);});
+}else{const note=document.createElement("p");note.textContent="Owner approval required / உரிமையாளர் மட்டுமே பொருளை அங்கீகரிக்க முடியும்.";actions.appendChild(note);}
 item.appendChild(actions);
 list.appendChild(item);
 });
 }
 
-async function updateProductStatus(id,status){
+async function updateProductStatus(id,status){if(adminRole!=="owner"){alert("Only the owner can approve or reject products.");return;}
 if(!confirm("Confirm "+status+" this product? / இந்தப் பொருளை மாற்றவா?"))return;
 
 const {error}=await db.from("products").update({status}).eq("id",id);
