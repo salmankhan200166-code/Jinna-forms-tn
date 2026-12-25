@@ -1,0 +1,14 @@
+{
+  "name": "Jinna Farms",
+  "short_name": "Jinna Farms",
+  "description": "From Farm to Customer",
+  "lang": "ta",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7faf5",
+  "theme_color": "#123d27",
+  "icons": [
+    {"src":"./jinna-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
