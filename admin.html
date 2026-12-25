@@ -181,7 +181,7 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <strong>Delivery Partners</strong>
 <small>டெலிவரி பங்குதாரர் பதிவுகள்</small>
 </button>
-<button class="menu-card" onclick="showPanel('reviewsPanel')"><span class="menu-icon">⭐</span><strong>Customer Reviews</strong><small>மதிப்பீடுகள்</small></button><button class="menu-card" onclick="showPanel('supportTicketsPanel')">
+<button class="menu-card" onclick="showPanel('reportsPanel')"><span class="menu-icon">📊</span><strong>Reports & Analytics</strong><small>விற்பனை மற்றும் அறிக்கைகள்</small></button><button class="menu-card" onclick="showPanel('reviewsPanel')"><span class="menu-icon">⭐</span><strong>Customer Reviews</strong><small>மதிப்பீடுகள்</small></button><button class="menu-card" onclick="showPanel('supportTicketsPanel')">
 <span class="menu-icon">🎧</span><strong>Support Tickets</strong><small>வாடிக்கையாளர் உதவி கோரிக்கைகள்</small></button>
 <button class="menu-card" onclick="showPanel('customersPanel')">
 <span class="menu-icon">👥</span>
@@ -253,7 +253,13 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <button class="refresh-btn" onclick="loadDeliveryPartners()">Refresh Delivery Partners / புதுப்பி</button>
 </div>
 
-<div id="reviewsPanel" class="panel" hidden>
+<div id="reportsPanel" class="panel" hidden>
+<div class="panel-top"><h2>📊 Reports & Analytics / அறிக்கைகள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
+<div id="reportSummary">Loading...</div>
+<button class="refresh-btn" onclick="loadReports()">Refresh Reports / புதுப்பி</button>
+<button class="refresh-btn" onclick="exportBookingReport()">Download CSV / CSV பதிவிறக்கம்</button>
+<div id="monthlyReport"></div>
+</div><div id="reviewsPanel" class="panel" hidden>
 <div class="panel-top"><h2>⭐ Customer Reviews / வாடிக்கையாளர் மதிப்பீடுகள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
 <div id="reviewsList">Loading...</div><button class="refresh-btn" onclick="loadReviews()">Refresh / புதுப்பி</button>
 </div><div id="supportTicketsPanel" class="panel" hidden>
@@ -743,6 +749,32 @@ const {data}=await db.from("delivery_partners").select("id, full_name, mobile, e
 if(data)openDeliveryPartnerProfile(data);else showPanel("deliveryPartnersPanel");
 }
 
+let reportRows=[];
+async function loadReports(){
+ const box=document.getElementById("reportSummary");box.textContent="Loading reports...";
+ const {data,error}=await db.from("booking").select("id,product_id,total_amount,advance_amount,balance_amount,booking_status,payment_status,created_at").order("created_at",{ascending:false}).limit(5000);
+ if(error){box.textContent="Reports unavailable: "+error.message;return;}
+ reportRows=data||[];
+ const total=reportRows.reduce((s,x)=>s+Number(x.total_amount||0),0);
+ const advance=reportRows.reduce((s,x)=>s+Number(x.advance_amount||0),0);
+ const balance=reportRows.reduce((s,x)=>s+Number(x.balance_amount||0),0);
+ const confirmed=reportRows.filter(x=>["confirmed","completed","delivered"].includes(String(x.booking_status||"").toLowerCase())).length;
+ box.innerHTML="";
+ const grid=document.createElement("div");grid.className="menu-grid";
+ [["Bookings",reportRows.length],["Gross Booking Value","₹"+total.toFixed(2)],["Advance Recorded","₹"+advance.toFixed(2)],["Balance Recorded","₹"+balance.toFixed(2)],["Confirmed / Completed",confirmed]].forEach(([label,value])=>{const card=document.createElement("div");card.className="menu-card";const b=document.createElement("strong");b.textContent=value;const small=document.createElement("small");small.textContent=label;card.append(b,small);grid.appendChild(card);});
+ box.appendChild(grid);
+ const months={};reportRows.forEach(x=>{const key=x.created_at?new Date(x.created_at).toLocaleDateString("en-CA",{year:"numeric",month:"2-digit"}):"Unknown";months[key]=(months[key]||0)+Number(x.total_amount||0);});
+ const table=document.createElement("div");table.style.marginTop="18px";
+ Object.entries(months).sort((a,b)=>b[0].localeCompare(a[0])).forEach(([month,value])=>{const p=document.createElement("p");p.textContent=month+" · ₹"+value.toFixed(2);table.appendChild(p);});
+ document.getElementById("monthlyReport").replaceChildren(table);
+}
+function exportBookingReport(){
+ if(!reportRows.length)return alert("No booking data to export.");
+ const rows=[["Booking ID","Product ID","Created At","Total Amount","Advance Amount","Balance Amount","Booking Status","Payment Status"],...reportRows.map(x=>[x.id,x.product_id,x.created_at,x.total_amount,x.advance_amount,x.balance_amount,x.booking_status,x.payment_status])];
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="jinna-farms-booking-report.csv";a.click();URL.revokeObjectURL(url);
+}
 async function loadReviews(){
  const list=document.getElementById("reviewsList");if(!list)return;
  list.textContent="Loading... / ஏற்றப்படுகிறது...";
@@ -1078,7 +1110,7 @@ adminRole=roleData.role;
 document.getElementById("welcome").textContent="Role / பொறுப்பு: "+roleData.role;
 document.getElementById("headerRole").textContent=roleData.role;
 showPanel("homePanel",false);
-await Promise.all([loadStockSummary(),loadBookings(),loadFarmers(),loadProducts(),loadDeliveryPartners(),loadTransportCompanies(),loadCustomers(),loadSupportTickets(),loadReviews()]);
+await Promise.all([loadStockSummary(),loadBookings(),loadFarmers(),loadProducts(),loadDeliveryPartners(),loadTransportCompanies(),loadCustomers(),loadSupportTickets(),loadReviews(),loadReports()]);
 }
 window.addEventListener("DOMContentLoaded",restoreAdminSession);
 
