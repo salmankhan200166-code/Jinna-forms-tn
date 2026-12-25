@@ -102,7 +102,11 @@ async function loadAddresses(){
   const title=document.createElement("b");title.textContent=(a.label||"Address")+(a.is_default?" · Default / முதன்மை":"");
   const details=document.createElement("div");details.className="muted";
   details.textContent=[a.recipient_name,a.mobile,a.address,a.village,a.district,a.pincode].filter(Boolean).join(" · ");
-  card.append(title,details);list.appendChild(card);
+  card.append(title,details);
+  const actions=document.createElement("div");actions.style.marginTop="8px";
+  if(!a.is_default){const make=document.createElement("button");make.className="btn";make.textContent="Set Default / முதன்மையாக்கு";make.onclick=async()=>{const clear=await db.from("customer_addresses").update({is_default:false}).eq("customer_id",currentUser.id);if(clear.error){alert(clear.error.message);return;}const set=await db.from("customer_addresses").update({is_default:true}).eq("id",a.id).eq("customer_id",currentUser.id);if(set.error){alert(set.error.message);return;}await loadAddresses();};actions.appendChild(make);}
+  const remove=document.createElement("button");remove.className="btn";remove.style.background="#8b3939";remove.style.marginLeft="8px";remove.textContent="Delete / நீக்கு";remove.onclick=async()=>{if(!confirm("Delete this address?"))return;const {error}=await db.from("customer_addresses").delete().eq("id",a.id).eq("customer_id",currentUser.id);if(error){alert(error.message);return;}await loadAddresses();};actions.appendChild(remove);
+  card.appendChild(actions);list.appendChild(card);
  });
 }
 (async()=>{
