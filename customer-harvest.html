@@ -103,6 +103,7 @@ Fresh Products & Upcoming Harvest / புதிய விளைபொருட�
 <div class="top-nav">
   <a href="index.html">← Home / முகப்பு</a>
   <a href="track-booking.html">Track Booking / முன்பதிவு நிலை</a>
+  <a href="cart.html">🛒 Cart / கூடை</a>
 </div>
 
 <div id="products">
@@ -241,6 +242,17 @@ async function loadProducts() {
       bookButton.disabled = true;
     }
 
+    const cartButton=document.createElement("button");
+    cartButton.type="button";cartButton.className="book-button";cartButton.style.marginTop="8px";
+    cartButton.textContent="🛒 Add to Cart / கூடையில் சேர்";
+    cartButton.onclick=()=>{
+      const key="jinna-farms-cart";let cart=[];
+      try{cart=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(cart))cart=[];}catch(e){cart=[];}
+      const id=String(product.id);
+      if(!cart.some(x=>String(x.product_id)===id))cart.push({product_id:id});
+      localStorage.setItem(key,JSON.stringify(cart));
+      cartButton.textContent="✓ Added / சேர்க்கப்பட்டது";
+    };
     const wishButton=document.createElement("button");
     wishButton.type="button";
     wishButton.className="book-button";
@@ -268,6 +280,14 @@ async function loadProducts() {
 
     container.appendChild(card);
   });
+  const requestedBookId=params.get("book");
+  if(requestedBookId){
+    const requested=data.find(p=>String(p.id)===String(requestedBookId));
+    if(requested){
+      const reserved=reservedMap[String(requested.id)]||0;
+      bookProduct({...requested,remaining_quantity:Math.max(0,(Number(requested.quantity_kg)||0)-reserved)});
+    }
+  }
 }
 
 async function bookProduct(product) {
