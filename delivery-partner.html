@@ -32,7 +32,19 @@
 <section class="form-section" id="portalDashboard" hidden>
 <h3 id="portalName">Partner Dashboard</h3>
 <p id="portalStatus" class="status"></p>
-<div id="portalJobs"></div>
+<div id="portalJobs"></div><section class="form-section" id="vehicleSection" hidden>
+<h3>🚐 My Vehicles / எனது வாகனங்கள்</h3>
+<div id="vehicleList"></div>
+<form id="vehicleForm">
+<input id="vehicleType" placeholder="Vehicle type / வாகன வகை" required>
+<input id="vehicleNumber" placeholder="Vehicle registration number / வாகன எண்" required maxlength="20">
+<div class="otp-row"><input id="vehicleCapacity" type="number" min="0.1" step="0.1" placeholder="Capacity" required><select id="vehicleCapacityUnit"><option value="kg">kg</option><option value="tonne">tonne</option><option value="piece">items</option></select></div>
+<input id="vehicleDistricts" placeholder="Service districts, comma separated / மாவட்டங்கள்" required>
+<button type="submit" class="secondary">Register Vehicle / வாகனத்தைப் பதிவு செய்</button>
+<p id="vehicleMessage" class="status"></p>
+</form>
+</section>
+
 <button type="button" class="secondary" id="portalLogout">Logout / வெளியேறு</button>
 </section>
 <p id="msg" class="note" aria-live="polite"></p><a href="index.html">முகப்புப் பக்கம்</a>
@@ -45,6 +57,15 @@ function setupDistricts(kind){const list=$(kind+"DistrictList");districts.forEac
 setupDistricts("partner");setupDistricts("company");
 $("partnerPhoto").onchange=e=>{const f=e.target.files[0];const p=$("partnerPhotoPreview");if(!f){p.hidden=true;return;}if(f.size>15*1024*1024){alert("புகைப்படம் 15 MB-க்கு குறைவாக இருக்க வேண்டும்.");e.target.value="";p.hidden=true;return;}if(!["image/jpeg","image/png","image/webp"].includes(f.type)){alert("JPG, PNG அல்லது WEBP புகைப்படம் மட்டும்.");e.target.value="";p.hidden=true;return;}p.src=URL.createObjectURL(f);p.hidden=false;};
 
+let portalEntityType=null,portalEntityId=null,portalUserId=null;
+async function loadPortalVehicles(){
+ const section=$("vehicleSection");section.hidden=false;const list=$("vehicleList");list.replaceChildren();
+ const q=portalEntityType==="partner"?db.from("partner_vehicles").select("id,vehicle_type,vehicle_number,capacity_value,capacity_unit,verification_status,available").eq("partner_id",portalEntityId):db.from("partner_vehicles").select("id,vehicle_type,vehicle_number,capacity_value,capacity_unit,verification_status,available").eq("company_id",portalEntityId);
+ const {data,error}=await q.order("created_at",{ascending:false});if(error){list.textContent=error.message;return;}
+ if(!data?.length){list.textContent="No vehicles registered yet / வாகனங்கள் இல்லை.";return;}
+ data.forEach(v=>{const p=document.createElement("p");p.className="status";p.textContent=v.vehicle_type+" · "+v.vehicle_number+" · "+v.capacity_value+" "+v.capacity_unit+" · Verification: "+v.verification_status;list.appendChild(p);});
+}
+$("vehicleForm").onsubmit=async e=>{e.preventDefault();const districts=$("vehicleDistricts").value.split(",").map(x=>x.trim()).filter(Boolean);if(!districts.length)return;const payload={partner_id:portalEntityType==="partner"?portalEntityId:null,company_id:portalEntityType==="company"?portalEntityId:null,driver_user_id:portalUserId,vehicle_type:$("vehicleType").value.trim(),vehicle_number:$("vehicleNumber").value.trim().toUpperCase(),capacity_value:Number($("vehicleCapacity").value),capacity_unit:$("vehicleCapacityUnit").value,service_districts:districts,verification_status:"pending",available:false};const {error}=await db.from("partner_vehicles").insert(payload);$("vehicleMessage").textContent=error?"Vehicle registration failed: "+error.message:"Vehicle submitted for admin verification / நிர்வாகச் சரிபார்ப்புக்கு அனுப்பப்பட்டது.";if(!error){$("vehicleForm").reset();await loadPortalVehicles();}};
 async function portalSendOtp(){
  const mobile=$("portalMobile").value.trim();
  if(!/^[6-9]\d{9}$/.test(mobile)){ $("portalMessage").textContent="Enter a valid 10 digit mobile number.";return;}
@@ -61,6 +82,7 @@ async function portalVerifyOtp(){
  if(!recordResult.data){type="company";recordResult=await db.from("transport_companies").select("id,company_name,status,service_districts").eq("auth_user_id",uid).maybeSingle();}
  if(recordResult.error||!recordResult.data){$("portalMessage").textContent="No linked partner/company application found. Please contact Jinna Farms admin.";return;}
  const record=recordResult.data;
+ portalEntityType=type;portalEntityId=record.id;portalUserId=uid;
  $("portalLogin").hidden=true;$("portalDashboard").hidden=false;
  $("portalName").textContent=type==="partner"?record.full_name:record.company_name;
  $("portalStatus").textContent="Account status: "+record.status+" · Service districts: "+(record.service_districts||[]).join(", ");
@@ -71,6 +93,7 @@ async function portalVerifyOtp(){
  }
  const query=type==="partner"?db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason").eq("partner_id",record.id):db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason").eq("company_id",record.id);
  const jobs=await query.order("created_at",{ascending:false}).limit(100);
+ await loadPortalVehicles();
  const box=$("portalJobs");box.replaceChildren();
  if(jobs.error){box.textContent="Could not load jobs: "+jobs.error.message;return;}
  if(!jobs.data?.length){box.textContent="No delivery jobs assigned yet / டெலிவரி வேலைகள் இன்னும் ஒதுக்கப்படவில்லை.";return;}
