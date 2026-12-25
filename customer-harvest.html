@@ -124,6 +124,11 @@ const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+const publicDb = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}
+);
 
 async function loadProducts() {
   const container = document.getElementById("products");
@@ -174,6 +179,21 @@ async function loadProducts() {
     return;
   }
 
+  const farmerIds=[...new Set((data||[]).map(p=>p.farmer_id).filter(Boolean))];
+  let farmerMap=new Map(),ratingMap=new Map();
+  if(farmerIds.length){
+    const [farmersResult,reviewsResult]=await Promise.all([
+      publicDb.from("approved_farmers").select("id,farmer_name,address,profile_photo_url").in("id",farmerIds),
+      publicDb.from("reviews").select("farmer_id,rating").eq("status","visible").in("farmer_id",farmerIds)
+    ]);
+    if(!farmersResult.error)farmerMap=new Map((farmersResult.data||[]).map(f=>[String(f.id),f]));
+    if(!reviewsResult.error){
+      const totals=new Map();
+      (reviewsResult.data||[]).forEach(r=>{const key=String(r.farmer_id);const current=totals.get(key)||{sum:0,count:0};current.sum+=Number(r.rating)||0;current.count++;totals.set(key,current);});
+      ratingMap=totals;
+    }
+  }
+
   const reservedMap = {};
 
   (reservedData || []).forEach(item => {
@@ -212,6 +232,14 @@ async function loadProducts() {
 
     const name = document.createElement("h3");
     name.textContent = product.product_name;
+    const farmer=farmerMap.get(String(product.farmer_id));
+    const farmerInfo=document.createElement("p");
+    farmerInfo.textContent="Farmer / விவசாயி: "+(farmer?.farmer_name||"Verified farmer");
+    if(farmer?.address)farmerInfo.textContent+=" · "+farmer.address;
+    const rating=ratingMap.get(String(product.farmer_id));
+    const ratingInfo=document.createElement("p");
+    ratingInfo.textContent=rating?.count?"⭐ "+(rating.sum/rating.count).toFixed(1)+" / 5 ("+rating.count+" reviews)":"No reviews yet / மதிப்பீடுகள் இல்லை";
+
 
     const category = document.createElement("p");
     category.textContent =
@@ -275,11 +303,14 @@ async function loadProducts() {
     };
     card.append(
       name,
+      farmerInfo,
+      ratingInfo,
       category,
       price,
       quantity,
       harvest,
       bookButton,
+      cartButton,
       wishButton
     );
 
