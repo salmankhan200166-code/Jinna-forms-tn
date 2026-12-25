@@ -821,7 +821,7 @@ async function loadReviews(){
   const body=document.createElement("p");body.textContent=r.review_text||"(No written comment)";
   const status=document.createElement("p");status.className="farmer-card-status";status.textContent="Status: "+(r.status||"pending");
   const actions=document.createElement("div");actions.className="profile-actions";
-  ["visible","rejected"].forEach(value=>{const b=document.createElement("button");b.className=value==="visible"?"approve":"reject";b.textContent=value==="visible"?"Approve / வெளியிடு":"Reject / நிராகரி";b.onclick=async()=>{const {error}=await db.from("reviews").update({status:value}).eq("id",r.id);if(error){alert(error.message);return;}await loadReviews();};actions.appendChild(b);});
+  [["visible","Approve / வெளியிடு","approve"],["hidden","Hide / மறை","reject"]].forEach(([value,label,style])=>{const b=document.createElement("button");b.className=style;b.textContent=label;b.onclick=async()=>{const {error}=await db.from("reviews").update({status:value}).eq("id",r.id);if(error){alert(error.message);return;}await loadReviews();};actions.appendChild(b);});
   card.append(title,body,status,actions);list.appendChild(card);
  });
 }
