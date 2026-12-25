@@ -109,7 +109,33 @@ async function loadFarmerStats(){
  $("statCompleted").textContent=Number(s.completed_bookings||0).toLocaleString("en-IN");
  $("statEarnings").textContent="₹"+Number(s.estimated_farmer_amount||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 }
-async function loadMyProducts(){const {data,error}=await db.from("products").select("id,product_name,status,customer_price,price_unit,quantity_value,quantity_unit,ready_date").eq("farmer_id",farmerId).order("created_at",{ascending:false});if(error){$("myProducts").textContent=error.message;return;}$("myProducts").replaceChildren();if(!data.length){$("myProducts").textContent="No products yet.";return;}data.forEach(p=>{const d=document.createElement("p");d.className="notice";d.textContent=p.product_name+" | "+p.status+" | Customer ₹"+Number(p.customer_price||0).toFixed(2)+"/"+p.price_unit+" | Qty "+p.quantity_value+" "+p.quantity_unit+" | Ready "+(p.ready_date||"-");$("myProducts").append(d);});}
+async function loadMyProducts(){const {data,error}=await db.from("products").select("id,product_name,category,description,status,customer_price,base_price,price_per_kg,price_unit,quantity_value,quantity_kg,quantity_unit,ready_date").eq("farmer_id",farmerId).order("created_at",{ascending:false});if(error){$("myProducts").textContent=error.message;return;}$("myProducts").replaceChildren();if(!data.length){$("myProducts").textContent="No products yet.";return;}data.forEach(p=>{
+ const wrap=document.createElement("div");wrap.className="notice";
+ const d=document.createElement("p");d.textContent=p.product_name+" | "+p.status+" | Customer ₹"+Number(p.customer_price||0).toFixed(2)+"/"+p.price_unit+" | Qty "+p.quantity_value+" "+p.quantity_unit+" | Ready "+(p.ready_date||"-");wrap.append(d);
+ if(p.status==="approved"){
+  const request=document.createElement("button");request.type="button";request.className="secondary";request.textContent="Request Product Edit / பொருள் திருத்தக் கோரிக்கை";
+  request.onclick=async()=>{
+   const pending=await db.from("product_change_requests").select("id").eq("product_id",p.id).eq("status","pending").limit(1);
+   if(pending.error){alert(pending.error.message);return;}
+   if(pending.data?.length){alert("An edit request is already waiting for admin review.");return;}
+   const productName=prompt("New product name:",p.product_name);if(productName===null)return;
+   const category=prompt("New category:",p.category||"");if(category===null)return;
+   const description=prompt("New description:",p.description||"");if(description===null)return;
+   const basePrice=prompt("New base price (per "+(p.price_unit||"kg")+"):",String(p.base_price||p.price_per_kg||""));if(basePrice===null)return;
+   const quantity=prompt("New total quantity ("+(p.quantity_unit||"kg")+"):",String(p.quantity_kg||p.quantity_value||""));if(quantity===null)return;
+   const readyDate=prompt("New ready / harvest date (YYYY-MM-DD):",p.ready_date||"");if(readyDate===null)return;
+   const base=Number(basePrice),qty=Number(quantity),today=new Date().toISOString().slice(0,10);
+   if(!productName.trim()||!category.trim()||!Number.isFinite(base)||base<=0||!Number.isFinite(qty)||qty<=0||!/^d{4}-d{2}-d{2}$/.test(readyDate)||readyDate<today){alert("Enter valid product details, positive price/quantity and a date from today onward.");return;}
+   const changes={product_name:productName.trim(),category:category.trim(),description:description.trim(),base_price:base,quantity_kg:qty,ready_date:readyDate};
+   const {error}=await db.from("product_change_requests").insert({product_id:p.id,farmer_id:farmerId,requested_changes:changes,status:"pending"});
+   if(error){alert("Request failed: "+error.message);return;}
+   request.disabled=true;request.textContent="Edit Request Pending / கோரிக்கை நிலுவையில்";
+   alert("Your product edit request was sent for owner approval.");
+  };
+  wrap.append(request);
+ }
+ $("myProducts").append(wrap);
+});}
 $("productForm").onsubmit=async e=>{e.preventDefault();const btn=$("submitBtn");btn.disabled=true;try{if(!farmerId)throw new Error("Please login again.");const photo=$("photo").files[0];if(!photo||photo.size>15*1024*1024||!["image/jpeg","image/png","image/webp"].includes(photo.type))throw new Error("JPG/PNG/WebP photo up to 15 MB only.");const base=Number($("price").value),qty=Number($("quantity").value);if(base<=0||qty<=0)throw new Error("Enter valid price and quantity.");if($("readyDate").value<$("readyDate").min)throw new Error("Past dates are not allowed.");const path=farmerId+"/"+Date.now()+"-"+Math.random().toString(36).slice(2);const up=await db.storage.from("product_photos").upload(path,photo,{upsert:false,contentType:photo.type});if(up.error)throw up.error;const url=db.storage.from("product_photos").getPublicUrl(path).data.publicUrl;const payload={farmer_id:farmerId,product_name:$("productName").value.trim(),category:$("category").value,description:$("description").value.trim(),photo_url:url,price_per_kg:base,base_price:base,customer_price:Number((base*1.1).toFixed(2)),platform_margin:Number((base*.1).toFixed(2)),price_unit:$("priceUnit").value,quantity_kg:qty,quantity_value:qty,quantity_unit:$("quantityUnit").value,harvest_date:$("readyDate").value,ready_date:$("readyDate").value,status:"pending",availability_status:"available"};const ins=await db.from("products").insert(payload);if(ins.error)throw ins.error;$("productForm").reset();pricePreview();alert("Product submitted for admin approval.");await loadMyProducts();}catch(err){alert("Upload failed: "+err.message);}finally{btn.disabled=false;}};
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload();};
 (async()=>{const {data}=await db.auth.getSession();if(data.session){try{await linkFarmer();}catch(e){$("authMsg").textContent=e.message;}}})();
