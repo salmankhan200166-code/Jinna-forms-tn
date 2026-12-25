@@ -127,6 +127,11 @@ async function loadAddresses(){
   const details=document.createElement("p");details.className="muted";
   details.textContent="மொத்தம்: "+money(x.total_amount)+" | முன்பணம்: "+money(x.advance_amount)+" | மீதம்: "+money(x.balance_amount)+" | கட்டணம்: "+(x.payment_status||"நிலுவை")+" | வழங்கும் தேதி: "+(x.delivery_date||"பின்னர் தெரிவிக்கப்படும்");
   card.append(details);
+  if(String(x.booking_status||"").toLowerCase()==="pending"){
+   const cancelBtn=document.createElement("button");cancelBtn.className="btn";cancelBtn.style.background="#8b3939";cancelBtn.textContent="Cancel Booking / முன்பதிவை ரத்து செய்";
+   cancelBtn.onclick=async()=>{if(!confirm("Cancel this pending booking? / நிலுவையில் உள்ள முன்பதிவை ரத்து செய்யவா?"))return;const reason=prompt("Reason (optional) / காரணம் (விருப்பம்):","");if(reason===null)return;const mobile=p.data?.mobile||currentUser.phone||"";const {data,error}=await db.rpc("cancel_pending_booking",{p_booking_id:x.id,p_mobile:mobile,p_reason:reason});if(error){alert("Cancellation failed: "+error.message);return;}if(!data){alert("Booking cannot be cancelled now. It may already be confirmed.");return;}alert("Booking cancelled / முன்பதிவு ரத்து செய்யப்பட்டது.");location.reload();};
+   card.append(cancelBtn);
+  }
   if(["completed","delivered"].includes(String(x.booking_status||"").toLowerCase())){
    const reviewBtn=document.createElement("button");reviewBtn.className="btn";reviewBtn.type="button";reviewBtn.textContent="Rate Farmer / விவசாயிக்கு மதிப்பீடு";
    reviewBtn.onclick=async()=>{
