@@ -132,6 +132,11 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <strong>Product Approvals</strong>
 <small>பொருள் அனுமதிகள்</small>
 </button>
+<button class="menu-card" onclick="showPanel('deliveryPartnersPanel')">
+<span class="menu-icon">🚚</span>
+<strong>Delivery Partners</strong>
+<small>டெலிவரி பங்குதாரர் பதிவுகள்</small>
+</button>
 </div>
 
 <div style="margin-top:20px">
@@ -174,6 +179,15 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <div id="farmerProfile">Loading... / ஏற்றப்படுகிறது...</div>
 </div>
 
+<div id="deliveryPartnersPanel" class="panel" hidden>
+<div class="panel-top">
+<h2>🚚 Delivery Partners / டெலிவரி பங்குதாரர்கள்</h2>
+<button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button>
+</div>
+<div id="deliveryPartners">Loading... / ஏற்றப்படுகிறது...</div>
+<button class="refresh-btn" onclick="loadDeliveryPartners()">Refresh Delivery Partners / புதுப்பி</button>
+</div>
+
 <div id="productsPanel" class="panel" hidden>
 <div class="panel-top">
 <h2>🌾 Products / பொருட்கள்</h2>
@@ -196,12 +210,21 @@ const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let adminRole = "";
 let selectedFarmer = null;
 
-function showPanel(panelId){
-["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel"].forEach(id=>{
+function showPanel(panelId,addHistory=true){
+["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","deliveryPartnersPanel"].forEach(id=>{
 document.getElementById(id).hidden=(id!==panelId);
 });
+if(addHistory){
+try{history.pushState({adminPanel:panelId},"","#"+panelId);}catch(e){}
+}
 window.scrollTo({top:0,behavior:"smooth"});
 }
+window.addEventListener("popstate",event=>{
+if(!document.getElementById("dashboard").hidden){
+const target=event.state&&event.state.adminPanel?event.state.adminPanel:"homePanel";
+showPanel(target,false);
+}
+});
 
 async function login(){
 const message=document.getElementById("message");
@@ -245,7 +268,8 @@ await Promise.all([
 loadStockSummary(),
 loadBookings(),
 loadFarmers(),
-loadProducts()
+loadProducts(),
+loadDeliveryPartners()
 ]);
 }
 
@@ -456,6 +480,30 @@ const {data}=await db.from("Farmer")
 .eq("id",id).maybeSingle();
 if(data)openFarmerProfile(data);
 else showPanel("farmersPanel");
+}
+
+async function loadDeliveryPartners(){
+const list=document.getElementById("deliveryPartners");
+list.textContent="Loading... / ஏற்றப்படுகிறது...";
+const {data,error}=await db.from("delivery_partners")
+.select("id, full_name, mobile, email, address, service_districts, status, online, created_at")
+.order("created_at",{ascending:false});
+if(error){list.textContent="Could not load delivery partners / டெலிவரி பங்குதாரர்களை ஏற்ற முடியவில்லை: "+error.message;return;}
+list.replaceChildren();
+if(!data||data.length===0){list.textContent="No delivery partner registrations yet / டெலிவரி பங்குதாரர் பதிவுகள் இல்லை.";return;}
+data.forEach(partner=>{
+const item=document.createElement("div");item.className="item";
+const details=document.createElement("p");
+details.textContent="Name / பெயர்: "+(partner.full_name||"-")+
+"\\nMobile / கைபேசி: "+(partner.mobile||"-")+
+"\\nEmail / மின்னஞ்சல்: "+(partner.email||"-")+
+"\\nAddress / முகவரி: "+(partner.address||"-")+
+"\\nService Districts / சேவை மாவட்டங்கள்: "+(Array.isArray(partner.service_districts)?partner.service_districts.join(", "):partner.service_districts||"-")+
+"\\nStatus / நிலை: "+(partner.status||"-")+
+"\\nOnline / ஆன்லைன்: "+(partner.online?"Yes":"No");
+item.appendChild(details);
+list.appendChild(item);
+});
 }
 
 async function loadProducts(){
