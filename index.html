@@ -29,6 +29,7 @@
 .how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.how-card{padding:25px;border-radius:16px;background:#fff;border:1px solid var(--line)}.how-number{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#f1e7c9;color:#725d2b;font-weight:900}.how-card h3{color:var(--green);margin:13px 0 6px;font-size:16px}.how-card p{font-size:13px;color:var(--muted)}
 .farmer-cta{max-width:1280px;margin:0 auto 55px;padding:0 24px}.farmer-panel{background:linear-gradient(110deg,#e8eddd,#f5f0df);border-radius:22px;padding:38px 5%;display:flex;align-items:center;justify-content:space-between;gap:24px}.farmer-panel h2{font-family:Georgia,serif;color:var(--green);font-size:30px}.farmer-panel p{color:#596a5b;font-size:14px;margin-top:7px;max-width:610px}.farmer-panel a{background:var(--green);color:white;padding:13px 20px;border-radius:10px;font-weight:800;font-size:13px;white-space:nowrap}
 .review-note{background:#fff;border:1px solid var(--line);border-radius:16px;padding:25px;text-align:center;color:var(--muted);font-size:13px}
+.review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.review-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px}.review-card .stars{color:#a78336;font-size:16px;letter-spacing:2px}.review-card p{color:#4d5e51;font-size:13px;margin-top:9px}.review-card small{display:block;color:#7b877c;margin-top:10px}@media(max-width:700px){.review-grid{grid-template-columns:1fr}}
 .footer{background:#0d2d1d;color:#e2e9df;padding:48px 24px 22px}.footer-inner{max-width:1280px;margin:auto;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:30px}.footer h3{color:#f0dfb4;font-size:14px;margin-bottom:13px}.footer p,.footer a{font-size:12px;color:#c6d2c5}.footer a{display:block;margin:8px 0}.footer a:hover{color:var(--gold)}.footer-brand{font-family:Georgia,serif;font-size:25px;color:#fff;font-weight:800}.footer-bottom{max-width:1280px;margin:30px auto 0;border-top:1px solid #ffffff20;padding-top:17px;display:flex;justify-content:space-between;gap:15px;color:#aebdad;font-size:11px}
 @media(max-width:900px){.head-inner{grid-template-columns:auto 1fr auto;gap:12px}.brand-name{font-size:20px}.head-actions{gap:6px}.category-grid,.products-grid{grid-template-columns:repeat(2,1fr)}.trust-strip{grid-template-columns:repeat(2,1fr)}.trust-item:nth-child(2){border:0}.footer-inner{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.quick-menu{right:12px;left:12px}.menu-btn{display:block}.topbar{font-size:10px}.head-inner{padding:10px 13px;grid-template-columns:1fr auto auto}.brand-mark{width:37px;height:37px}.brand-name{font-size:18px}.brand-tag{font-size:8px}.search{grid-column:1/-1;grid-row:2;max-width:none}.head-actions{grid-column:3;grid-row:1}.lang{padding:8px;font-size:11px}.icon-link{height:36px;min-width:36px}.menu-btn{display:block;grid-column:2;grid-row:1}.hero{padding:13px 13px 0;margin-top:0}.hero-shell{min-height:430px;border-radius:18px}.hero-copy{padding:38px 25px}.hero h1{font-size:36px}.hero p{font-size:13px}.hero-actions{gap:9px}.btn-primary,.btn-outline{font-size:12px;padding:11px 14px}.slider-dots{right:20px;bottom:17px}.trust-strip{padding:14px 13px;gap:4px}.trust-item{padding:9px 7px;gap:7px}.trust-icon{font-size:18px}.trust-item b{font-size:11px}.trust-item span{font-size:9px}.section{padding:38px 14px}.section-head{align-items:start;flex-direction:column;margin-bottom:18px}.category-grid{gap:10px}.category-card{height:145px;border-radius:13px}.category-label{left:12px;bottom:11px;font-size:14px}.products-grid{gap:10px}.product-photo{height:135px}.product-info{padding:10px}.product-name{font-size:13px}.product-price{font-size:14px}.benefits,.how-grid{grid-template-columns:1fr}.featured-band .section{padding:38px 14px}.farmer-cta{padding:0 14px;margin-bottom:38px}.farmer-panel{padding:25px 20px;align-items:flex-start;flex-direction:column}.farmer-panel h2{font-size:25px}.footer{padding:35px 18px 18px}.footer-inner{grid-template-columns:1fr 1fr;gap:22px}.footer-bottom{flex-direction:column}.menu-btn{font-size:23px}}
@@ -142,6 +143,22 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let isTamil=localStorage.getItem("jinna-farms-language")==="ta",slideIndex=0;
 const slides=[...document.querySelectorAll(".hero-slide")],dots=[...document.querySelectorAll(".dot")];
 function showSlide(i){slideIndex=i;slides.forEach((s,n)=>s.classList.toggle("active",n===i));dots.forEach((d,n)=>d.classList.toggle("active",n===i));}
+async function loadHomeReviews(){
+ const area=document.getElementById("reviewList");if(!area)return;
+ const {data,error}=await db.from("reviews").select("rating,review_text,created_at").eq("status","visible").not("review_text","is",null).order("created_at",{ascending:false}).limit(6);
+ area.replaceChildren();
+ if(error||!data?.length){area.textContent=isTamil?"மதிப்பீடுகள் விரைவில் இங்கே காட்டப்படும்.":"Customer reviews will appear here after verified purchases.";return;}
+ const grid=document.createElement("div");grid.className="review-grid";
+ data.forEach(review=>{
+  const card=document.createElement("article");card.className="review-card";
+  const stars=document.createElement("div");stars.className="stars";stars.textContent="★".repeat(Math.max(0,Math.min(5,Number(review.rating)||0)))+"☆".repeat(5-Math.max(0,Math.min(5,Number(review.rating)||0)));
+  const body=document.createElement("p");body.textContent=review.review_text||"";
+  const meta=document.createElement("small");meta.textContent="Verified customer · "+(review.created_at?new Date(review.created_at).toLocaleDateString("en-IN"):"");
+  card.append(stars,body,meta);grid.appendChild(card);
+ });
+ area.appendChild(grid);
+}
+
 dots.forEach(d=>d.addEventListener("click",()=>showSlide(Number(d.dataset.slide))));
 setInterval(()=>showSlide((slideIndex+1)%slides.length),5500);
 document.getElementById("menuBtn").addEventListener("click",()=>{const m=document.getElementById("quickMenu");const open=m.classList.toggle("open");document.getElementById("menuBtn").setAttribute("aria-expanded",String(open));});
@@ -177,7 +194,8 @@ function applySlashLanguage(){
  }
 }
 function setLanguage(){document.documentElement.lang=isTamil?"ta":"en";document.getElementById("langButton").textContent=isTamil?"English":"தமிழ்";Object.entries(translations).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v[isTamil?0:1];});document.querySelectorAll("[data-ta][data-en]").forEach(el=>el.textContent=el.dataset[isTamil?"ta":"en"]);applySlashLanguage();}
-document.getElementById("langButton").addEventListener("click",()=>{isTamil=!isTamil;localStorage.setItem("jinna-farms-language",isTamil?"ta":"en");setLanguage();});
+document.getElementById("langButton").addEventListener("click",()=>{isTamil=!isTamil;localStorage.setItem("jinna-farms-language",isTamil?"ta":"en");setLanguage();
+loadHomeReviews();});
 setLanguage();
 new MutationObserver(()=>applySlashLanguage()).observe(document.body,{childList:true,subtree:true});
 
