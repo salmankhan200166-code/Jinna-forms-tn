@@ -755,7 +755,7 @@ name.className="profile-name";
 name.textContent=partner.full_name||"Delivery Partner";
 const status=document.createElement("div");
 status.className="partner-status";
-status.textContent=(partner.status||"pending").replace(/_/g," ").replace(/^\\w/,x=>x.toUpperCase());
+status.textContent=(partner.status||"pending").replace(/_/g," ").replace(/^\w/,x=>x.toUpperCase());
 const role=document.createElement("div");
 role.className="partner-role";
 role.textContent="Delivery Partner / டெலிவரி பங்குதாரர்";
