@@ -1,1 +1,51 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Customer Dashboard | Jinna Farms</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>body{font-family:Arial;background:#f3f8ef;margin:0;padding:16px}.box{max-width:700px;margin:auto;background:white;padding:20px;border-radius:14px}button,a{display:inline-block;padding:12px;margin:6px;background:#28743b;color:white;border:0;border-radius:8px;text-decoration:none}.card{padding:12px;background:#eef7e9;border-radius:9px;margin:8px 0}</style></head><body><div class="box"><h2>🛒 My Jinna Farms</h2><p id="welcome">Loading account...</p><h3>My Bookings</h3><div id="orders"></div><a href="customer-harvest.html">Browse Products</a><button id="logout">Logout</button></div><script>const db=supabase.createClient("https://kjjhvpcpkswrrsfgtifp.supabase.co","sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM");(async()=>{const s=await db.auth.getSession();if(!s.data.session){location.href="customer-login.html";return;}const u=s.data.session.user;const p=await db.from("customers").select("full_name,mobile").eq("auth_user_id",u.id).maybeSingle();document.getElementById("welcome").textContent="Welcome "+(p.data?.full_name||u.email);const r=await db.from("booking").select("id,product_id,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date").eq("customer_user_id",u.id).order("created_at",{ascending:false});const o=document.getElementById("orders");if(r.error){o.textContent="Booking history will appear after account-linked orders are enabled.";return;}if(!r.data?.length){o.textContent="No account-linked bookings yet. Existing guest bookings can still be tracked using Booking ID and mobile.";return;}r.data.forEach(x=>{const d=document.createElement("div");d.className="card";d.textContent="Booking #"+x.id+" | "+x.booking_status+" | Payment: "+x.payment_status+" | Total ₹"+x.total_amount+" | Advance ₹"+x.advance_amount+" | Balance ₹"+x.balance_amount+" | "+x.delivery_date;o.append(d);});})();document.getElementById("logout").onclick=async()=>{await db.auth.signOut();location.href="index.html";};</script></body></html>
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>வாடிக்கையாளர் Dashboard | Jinna Farms</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f8ef;color:#203326;font-family:Arial,sans-serif}.top{background:#123d27;color:white;padding:20px}.topin{max-width:980px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top h1{font-size:22px;margin:0}.top small{color:#d7e9d5}.wrap{max-width:980px;margin:22px auto;padding:0 14px}.welcome{background:linear-gradient(120deg,#e0f2d8,#fff);padding:22px;border:1px solid #cfe4c8;border-radius:18px}.welcome h2{margin:0 0 6px;color:#174d2b}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.action{display:block;padding:17px;background:white;border:1px solid #e0eadd;border-radius:14px;text-decoration:none;color:#174d2b;font-weight:bold;box-shadow:0 3px 12px #173d2709}.action span{display:block;font-size:24px;margin-bottom:7px}.panel{background:#fff;border:1px solid #e0eadd;border-radius:16px;padding:18px;margin:15px 0}.panel h3{margin:0 0 12px;color:#174d2b}.order{border:1px solid #e1e9dd;background:#fbfdf9;border-radius:12px;padding:14px;margin:10px 0}.orderhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:bold}.pill{display:inline-block;padding:5px 10px;border-radius:20px;background:#e5f2e1;color:#17542d;font-size:12px}.muted{color:#718071;font-size:13px;line-height:1.6}.btn{padding:11px 15px;border:0;border-radius:9px;background:#246b38;color:white;font-weight:bold}.logout{background:#fff;color:#174d2b}.empty{padding:18px;text-align:center;background:#f5faf2;border-radius:10px;color:#657566}@media(max-width:620px){.actions{grid-template-columns:1fr 1fr}.action:last-child{grid-column:1/-1}.top{padding:16px}.welcome{padding:17px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin"><div><h1>🌿 Jinna Farms</h1><small>வாடிக்கையாளர் கணக்கு</small></div><button class="btn logout" id="logout">வெளியேறு</button></div></header>
+<main class="wrap">
+<section class="welcome"><h2 id="welcome">கணக்கு விவரம் ஏற்றப்படுகிறது...</h2><div class="muted" id="profileInfo"></div></section>
+<nav class="actions">
+<a class="action" href="customer-harvest.html"><span>🥬</span>பொருட்களை வாங்க</a>
+<a class="action" href="track-booking.html"><span>🚚</span>முன்பதிவை Track செய்ய</a>
+<a class="action" href="index.html"><span>🏡</span>முகப்புப் பக்கம்</a>
+</nav>
+<section class="panel"><h3>எனது முன்பதிவுகள்</h3><p class="muted">இந்தக் கணக்கில் செய்யப்பட்ட முன்பதிவுகள் இங்கே காட்டப்படும்.</p><div id="orders"><div class="empty">ஏற்றப்படுகிறது...</div></div></section>
+<section class="panel"><h3>உதவி</h3><p class="muted">முன்பதிவு எண் மற்றும் கைபேசி எண்ணைப் பயன்படுத்தி பழைய Guest Booking-களையும் Track செய்யலாம்.</p><a class="btn" href="track-booking.html" style="display:inline-block;text-decoration:none">Booking Track செய்</a></section>
+</main>
+<script>
+const db=supabase.createClient("https://kjjhvpcpkswrrsfgtifp.supabase.co","sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM");
+const $=id=>document.getElementById(id);
+const statusText=s=>({pending:"நிர்வாக உறுதிப்படுத்தல் நிலுவையில்",confirmed:"உறுதி செய்யப்பட்டது",rejected:"நிராகரிக்கப்பட்டது",cancelled:"ரத்து செய்யப்பட்டது",completed:"நிறைவு பெற்றது",delivered:"வழங்கப்பட்டது"}[String(s||"").toLowerCase()]||s||"நிலை புதுப்பிக்கப்படவில்லை");
+const money=v=>"₹"+Number(v||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+(async()=>{
+ const {data,error}=await db.auth.getSession();if(error||!data.session){location.href="customer-login.html";return;}
+ const user=data.session.user;
+ const p=await db.from("customers").select("full_name,mobile,email").eq("auth_user_id",user.id).maybeSingle();
+ $("welcome").textContent="வணக்கம், "+(p.data?.full_name||user.phone||user.email||"வாடிக்கையாளரே")+"!";
+ $("profileInfo").textContent=[p.data?.mobile||user.phone,p.data?.email||user.email].filter(Boolean).join(" • ");
+ const r=await db.from("booking").select("id,product_id,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date,created_at").eq("customer_user_id",user.id).order("created_at",{ascending:false});
+ const list=$("orders");list.replaceChildren();
+ if(r.error){list.innerHTML='<div class="empty">முன்பதிவு விவரங்களை இப்போது ஏற்ற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.</div>';return;}
+ if(!r.data?.length){list.innerHTML='<div class="empty">இந்தக் கணக்கில் இன்னும் முன்பதிவு இல்லை.<br>பொருட்களைப் பார்த்து முன்பதிவு செய்யலாம்.</div>';return;}
+ r.data.forEach(x=>{
+  const card=document.createElement("article");card.className="order";
+  const head=document.createElement("div");head.className="orderhead";
+  const id=document.createElement("span");id.textContent="முன்பதிவு #"+x.id;
+  const badge=document.createElement("span");badge.className="pill";badge.textContent=statusText(x.booking_status);
+  head.append(id,badge);card.append(head);
+  const details=document.createElement("p");details.className="muted";
+  details.textContent="மொத்தம்: "+money(x.total_amount)+" | முன்பணம்: "+money(x.advance_amount)+" | மீதம்: "+money(x.balance_amount)+" | கட்டணம்: "+(x.payment_status||"நிலுவை")+" | வழங்கும் தேதி: "+(x.delivery_date||"பின்னர் தெரிவிக்கப்படும்");
+  card.append(details);list.append(card);
+ });
+})();
+$("logout").onclick=async()=>{await db.auth.signOut();location.href="index.html";};
+</script>
+</body></html>
