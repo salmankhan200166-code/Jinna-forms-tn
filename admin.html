@@ -335,6 +335,8 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <label>Minimum Order Amount (₹)</label><input id="offerMinOrder" type="number" min="0" step="0.01" value="0">
 <label>Applicable Category (optional)</label><input id="offerCategory">
 <label>Product ID (optional)</label><input id="offerProductId" type="number" min="1">
+<label>Farmer ID (optional)</label><input id="offerFarmerId" type="number" min="1">
+<label>Maximum Redemptions (optional)</label><input id="offerMaxRedemptions" type="number" min="1">
 <label>Starts At</label><input id="offerStartsAt" type="datetime-local" required>
 <label>Expires At (optional)</label><input id="offerEndsAt" type="datetime-local">
 <button type="submit">Save Offer / சலுகையைச் சேமி</button>
@@ -990,7 +992,7 @@ async function saveOffer(event){
  if(code&&!/^[A-Z0-9_-]{3,24}$/.test(code)){alert("Coupon code must be 3–24 letters, numbers, _ or -.");return;}
  if(ends&&new Date(ends)<new Date(starts)){alert("Expiry must be after the start date.");return;}
  const productId=document.getElementById("offerProductId").value;
- const payload={title,description:document.getElementById("offerDescription").value.trim()||null,offer_type:document.getElementById("offerType").value,coupon_code:code||null,discount_type:document.getElementById("offerDiscountType").value,discount_value:value,min_order_amount:Number(document.getElementById("offerMinOrder").value)||0,applicable_category:document.getElementById("offerCategory").value.trim()||null,product_id:productId?Number(productId):null,starts_at:new Date(starts).toISOString(),ends_at:ends?new Date(ends).toISOString():null,is_active:true};
+ const payload={title,description:document.getElementById("offerDescription").value.trim()||null,offer_type:document.getElementById("offerType").value,coupon_code:code||null,discount_type:document.getElementById("offerDiscountType").value,discount_value:value,min_order_amount:Number(document.getElementById("offerMinOrder").value)||0,applicable_category:document.getElementById("offerCategory").value.trim()||null,product_id:productId?Number(productId):null,farmer_id:document.getElementById("offerFarmerId").value?Number(document.getElementById("offerFarmerId").value):null,max_redemptions:document.getElementById("offerMaxRedemptions").value?Number(document.getElementById("offerMaxRedemptions").value):null,starts_at:new Date(starts).toISOString(),ends_at:ends?new Date(ends).toISOString():null,is_active:true};
  const {error}=await db.from("offers").insert(payload);if(error){alert("Offer save failed: "+error.message);return;}
  document.getElementById("offerForm").reset();await loadOffers();alert("Offer created. Coupon redemption will be enabled in the Payment stage.");
 }
