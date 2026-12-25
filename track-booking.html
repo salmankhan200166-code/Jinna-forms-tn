@@ -174,12 +174,27 @@ async function trackBooking() {
   const booking = data[0];
 
   result.textContent =
-    "Booking Status / முன்பதிவு நிலை: " +
-    booking.booking_status +
-    " | Payment Status / பணம் செலுத்திய நிலை: " +
-    booking.payment_status +
-    " | Delivery Date / விநியோக தேதி: " +
-    booking.delivery_date;
+    "Booking Status / முன்பதிவு நிலை: " + booking.booking_status +
+    " | Payment Status / பணம் செலுத்திய நிலை: " + booking.payment_status +
+    " | Delivery Date / விநியோக தேதி: " + booking.delivery_date;
+  const {data:jobData,error:jobError}=await db.rpc("track_delivery_job",{p_booking_id:id,p_mobile:mobile});
+  if(!jobError&&jobData&&jobData.length){
+    const job=jobData[0];
+    const delivery=document.createElement("p");
+    delivery.textContent="Delivery Status / டெலிவரி நிலை: "+job.job_status;
+    result.appendChild(delivery);
+    if(job.last_latitude!==null&&job.last_longitude!==null){
+      const map=document.createElement("a");
+      map.href="https://www.google.com/maps?q="+encodeURIComponent(job.last_latitude+","+job.last_longitude);
+      map.target="_blank";map.rel="noopener noreferrer";
+      map.textContent="View Delivery Location / டெலிவரி இருப்பிடத்தைப் பார்க்க";
+      map.style.display="inline-block";map.style.marginTop="10px";
+      result.appendChild(map);
+      const time=document.createElement("p");time.textContent="Last location update: "+(job.last_location_at?new Date(job.last_location_at).toLocaleString("en-IN"):"-");result.appendChild(time);
+    }else{
+      const waiting=document.createElement("p");waiting.textContent="Live location not shared yet / நேரடி இருப்பிடம் இன்னும் பகிரப்படவில்லை.";result.appendChild(waiting);
+    }
+  }
 }
 </script>
 
