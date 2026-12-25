@@ -1274,6 +1274,8 @@ async function addDeliveryAssignmentUI(item,booking){
   if(kind==="partner")payload.partner_id=Number(id);else payload.company_id=Number(id);
   const {error}=await db.from("delivery_jobs").insert(payload);
   if(error){alert("Assignment failed: "+error.message);return;}
+  const bookingUpdate=await db.from("booking").update({delivery_job_status:"offered"}).eq("id",booking.id);
+  if(bookingUpdate.error){alert("Job assigned, but booking status did not sync: "+bookingUpdate.error.message);}
   assign.disabled=true;assign.textContent="Assigned / ஒதுக்கப்பட்டது";
   alert("Delivery job assigned. Partner can see it after login.");
  };
