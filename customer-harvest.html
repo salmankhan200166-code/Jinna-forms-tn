@@ -391,6 +391,16 @@ async function bookProduct(product) {
 
         <label>Delivery Option / பெறும் முறை</label>
         <select id="deliveryMode" style="width:100%;padding:11px;margin:6px 0 14px;"><option value="farmer_pickup">Farmer Pickup / பண்ணையில் பெற்றுக்கொள்</option><option value="home_delivery">Home Delivery / வீட்டிற்கு டெலிவரி</option></select>
+        <div id="deliveryAddressGroup" hidden style="border:1px solid #d7e2d4;border-radius:10px;padding:12px;margin:8px 0 14px;">
+          <label>Saved Address / சேமித்த முகவரி</label>
+          <select id="savedAddressSelect" style="width:100%;padding:10px;margin:6px 0 12px;"><option value="">Enter a new address / புதிய முகவரியை உள்ளிடவும்</option></select>
+          <label>Recipient Name / பெறுபவர் பெயர்</label><input id="deliveryRecipient" type="text" maxlength="100" style="width:100%;padding:10px;margin:6px 0 10px;">
+          <label>Delivery Mobile / டெலிவரி கைபேசி எண்</label><input id="deliveryMobile" type="tel" inputmode="numeric" maxlength="10" style="width:100%;padding:10px;margin:6px 0 10px;">
+          <label>Full Address / முழு முகவரி</label><textarea id="deliveryAddress" rows="2" maxlength="500" style="width:100%;padding:10px;margin:6px 0 10px;"></textarea>
+          <label>Village / கிராமம்</label><input id="deliveryVillage" maxlength="100" style="width:100%;padding:10px;margin:6px 0 10px;">
+          <label>District / மாவட்டம்</label><select id="deliveryDistrict" style="width:100%;padding:10px;margin:6px 0 10px;"><option value="">Select district / மாவட்டத்தைத் தேர்வு செய்யவும்</option></select>
+          <label>Pincode / அஞ்சல் குறியீடு</label><input id="deliveryPincode" type="text" inputmode="numeric" maxlength="6" style="width:100%;padding:10px;margin:6px 0 10px;">
+        </div>
         <label>Delivery Date / விநியோக தேதி</label>
         <input id="deliveryDate" type="date" required
           style="width:100%;padding:11px;margin:6px 0 8px;">
@@ -418,6 +428,21 @@ async function bookProduct(product) {
   document.body.appendChild(overlay);
 
   const $ = id => overlay.querySelector("#" + id);
+  const customerId=authData.session.user.id;
+  const {data:customerProfile}=await db.from("customers").select("full_name,mobile").eq("auth_user_id",customerId).maybeSingle();
+  if(customerProfile?.full_name)$("customerName").value=customerProfile.full_name;
+  if(customerProfile?.mobile)$("customerMobile").value=customerProfile.mobile;
+  const districts=["Ariyalur","Chengalpattu","Chennai","Coimbatore","Cuddalore","Dharmapuri","Dindigul","Erode","Kallakurichi","Kancheepuram","Kanniyakumari","Karur","Krishnagiri","Madurai","Mayiladuthurai","Nagapattinam","Namakkal","Nilgiris","Perambalur","Pudukkottai","Ramanathapuram","Ranipet","Salem","Sivaganga","Tenkasi","Thanjavur","Theni","Thoothukudi","Tiruchirappalli","Tirunelveli","Tirupathur","Tiruppur","Tiruvallur","Tiruvannamalai","Tiruvarur","Vellore","Viluppuram","Virudhunagar"];
+  districts.forEach(d=>{const option=document.createElement("option");option.value=d;option.textContent=d;$("deliveryDistrict").appendChild(option);});
+  const {data:savedAddresses}=await db.from("customer_addresses").select("id,label,recipient_name,mobile,address,village,district,pincode,is_default").eq("customer_id",customerId).order("is_default",{ascending:false});
+  const addressMap=new Map((savedAddresses||[]).map(a=>[String(a.id),a]));
+  (savedAddresses||[]).forEach(a=>{const option=document.createElement("option");option.value=a.id;option.textContent=(a.label||"Address")+" · "+a.address+" · "+a.district;$("savedAddressSelect").appendChild(option);});
+  function fillDeliveryAddress(a){if(!a)return;$("deliveryRecipient").value=a.recipient_name||"";$("deliveryMobile").value=a.mobile||"";$("deliveryAddress").value=a.address||"";$("deliveryVillage").value=a.village||"";$("deliveryDistrict").value=a.district||"";$("deliveryPincode").value=a.pincode||"";}
+  const defaultAddress=(savedAddresses||[]).find(a=>a.is_default)||(savedAddresses||[])[0];
+  if(defaultAddress){$("savedAddressSelect").value=String(defaultAddress.id);fillDeliveryAddress(defaultAddress);}
+  $("savedAddressSelect").onchange=()=>fillDeliveryAddress(addressMap.get($("savedAddressSelect").value));
+  $("deliveryMode").onchange=()=>{$("deliveryAddressGroup").hidden=$("deliveryMode").value!=="home_delivery";};
+
 
   $("bookingProduct").textContent = product.product_name;
 
@@ -495,6 +520,14 @@ async function bookProduct(product) {
       alert("Choose a valid delivery date / சரியான விநியோக தேதியைத் தேர்வு செய்யவும்");
       return;
     }
+    const deliveryMode=$("deliveryMode").value;
+    const deliveryRecipient=$("deliveryRecipient").value.trim(),deliveryMobile=$("deliveryMobile").value.trim();
+    const deliveryAddress=$("deliveryAddress").value.trim(),deliveryVillage=$("deliveryVillage").value.trim();
+    const deliveryDistrict=$("deliveryDistrict").value,deliveryPincode=$("deliveryPincode").value.trim();
+    if(deliveryMode==="home_delivery"&&(!deliveryRecipient||! /^[6-9]\\d{9}$/.test(deliveryMobile)||!deliveryAddress||!deliveryVillage||!deliveryDistrict||!/^[1-9][0-9]{5}$/.test(deliveryPincode))){
+      alert("Complete the delivery address, valid mobile number and pincode / டெலிவரி முகவரி, கைபேசி எண் மற்றும் அஞ்சல் குறியீட்டை சரியாக நிரப்பவும்.");
+      return;
+    }
 
     const button = $("confirmBooking");
     button.disabled = true;
@@ -521,7 +554,13 @@ async function bookProduct(product) {
       booking_status: "pending",
       payment_status: "pending",
       payment_method: "not_selected",
-      delivery_mode: $("deliveryMode").value,
+      delivery_mode: deliveryMode,
+      delivery_recipient_name: deliveryMode==="home_delivery"?deliveryRecipient:null,
+      delivery_mobile: deliveryMode==="home_delivery"?deliveryMobile:null,
+      delivery_address: deliveryMode==="home_delivery"?deliveryAddress:null,
+      delivery_village: deliveryMode==="home_delivery"?deliveryVillage:null,
+      delivery_district: deliveryMode==="home_delivery"?deliveryDistrict:null,
+      delivery_pincode: deliveryMode==="home_delivery"?deliveryPincode:null,
       refund_status: "not_applicable"
     }]);
 
