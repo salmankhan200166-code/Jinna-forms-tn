@@ -573,14 +573,15 @@ html[data-jf-theme="dark"] #jf-language-toggle{background:#19271e;color:#f1d99c}
    const parent=node.parentElement;
    if(!parent||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/i.test(parent.tagName))continue;
    if(!textOriginals.has(node))textOriginals.set(node,node.nodeValue);
-   node.nodeValue=choose(textOriginals.get(node));
+   const translated=choose(textOriginals.get(node));
+   if(node.nodeValue!==translated)node.nodeValue=translated;
   }
   document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el=>{
    if(!attrOriginals.has(el))attrOriginals.set(el,{placeholder:el.getAttribute("placeholder"),title:el.getAttribute("title"),aria:el.getAttribute("aria-label")});
    const original=attrOriginals.get(el);
-   if(original.placeholder!==null)el.setAttribute("placeholder",choose(original.placeholder));
-   if(original.title!==null)el.setAttribute("title",choose(original.title));
-   if(original.aria!==null)el.setAttribute("aria-label",choose(original.aria));
+   if(original.placeholder!==null&&el.getAttribute("placeholder")!==choose(original.placeholder))el.setAttribute("placeholder",choose(original.placeholder));
+   if(original.title!==null&&el.getAttribute("title")!==choose(original.title))el.setAttribute("title",choose(original.title));
+   if(original.aria!==null&&el.getAttribute("aria-label")!==choose(original.aria))el.setAttribute("aria-label",choose(original.aria));
   });
   document.documentElement.lang=language;
   const button=document.getElementById("jf-language-toggle");
@@ -593,6 +594,7 @@ html[data-jf-theme="dark"] #jf-language-toggle{background:#19271e;color:#f1d99c}
    document.body.appendChild(button);
   }
   apply();
+  new MutationObserver(()=>apply()).observe(document.body,{childList:true,subtree:true});
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
