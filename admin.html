@@ -1285,7 +1285,7 @@ section.textContent="Loading... / ஏற்றப்படுகிறது..."
 
 const {data,error}=await db
 .from("booking")
-.select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, payment_status, delivery_mode, delivery_recipient_name, delivery_mobile, delivery_address, delivery_village, delivery_district, delivery_pincode")
+.select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, payment_status, delivery_mode, delivery_recipient_name, delivery_mobile, delivery_address, delivery_village, delivery_district, delivery_pincode, delivery_fee, delivery_fee_payment")
 .order("id",{ascending:false});
 
 if(error){
@@ -1317,6 +1317,7 @@ details.textContent=
 "\nBalance / மீதம்: ₹"+booking.balance_amount+
 "\nDelivery Mode / பெறும் முறை: "+(booking.delivery_mode||"-")+
 "\nDelivery Address / டெலிவரி முகவரி: "+[booking.delivery_recipient_name,booking.delivery_mobile,booking.delivery_address,booking.delivery_village,booking.delivery_district,booking.delivery_pincode].filter(Boolean).join(", ")+
+"\nDelivery Fee / டெலிவரி கட்டணம்: ₹"+Number(booking.delivery_fee||0).toFixed(2)+
 "\nDelivery / விநியோக தேதி: "+booking.delivery_date+
 "\nBooking Status / முன்பதிவு நிலை: "+booking.booking_status+
 "\nPayment Status / பணம் செலுத்திய நிலை: "+booking.payment_status;
