@@ -356,6 +356,13 @@ document.getElementById(id).hidden=(id!==panelId);
 if(addHistory){
 try{history.pushState({adminPanel:panelId},"","#"+panelId);}catch(e){}
 }
+const panelLoaders={
+"vehiclesPanel":loadVehicles,
+"reportsPanel":loadReports,
+"reviewsPanel":loadReviews,
+"supportTicketsPanel":loadSupportTickets
+};
+if(panelLoaders[panelId])panelLoaders[panelId]();
 window.scrollTo({top:0,behavior:"smooth"});
 }
 window.addEventListener("popstate",event=>{
