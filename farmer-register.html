@@ -163,9 +163,9 @@ Only JPG, PNG, WEBP files. Maximum size 15 MB.
 <div class="group">
 <label>
 <input type="checkbox" id="consent" required style="width:auto;">
-நான் வழங்கிய தகவல்கள் சரியானவை என்பதை உறுதி செய்கிறேன்.
+என் தகவல்கள் சரியானவை. நான் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும்; என் விலையிலிருந்து பிடித்தம் செய்யப்படாது என்பதை ஏற்கிறேன்.
 <br>
-I confirm that the information provided is correct.
+I confirm the information is correct and accept Jinna Farms pricing: 10% is added above my base price, not deducted from my base price.
 </label>
 </div>
 
@@ -293,6 +293,10 @@ farmerForm.addEventListener("submit", async function(e) {
         ", " + document.getElementById("village").value.trim() +
         ", " + document.getElementById("district").value,
       profile_photo_url: publicUrlData.publicUrl,
+      district: document.getElementById("district").value,
+      village: document.getElementById("village").value.trim(),
+      farm_type: document.getElementById("farmType").value,
+      products_list: document.getElementById("products").value.trim(),
       status: "pending"
     };
 
