@@ -218,12 +218,12 @@ async function loadProducts() {
     quantity.style.fontWeight = "bold";
     quantity.textContent =
       "Available / மீதமுள்ள அளவு: " +
-      remainingQuantity + " kg";
+      remainingQuantity + " " + (product.quantity_unit || "kg");
 
     const harvest = document.createElement("p");
     harvest.textContent =
-      "Expected Harvest / எதிர்பார்க்கப்படும் அறுவடை: " +
-      (product.harvest_date || "Not specified / குறிப்பிடப்படவில்லை");
+      "Ready / Harvest Date: " +
+      (product.ready_date || product.harvest_date || "Not specified");
 
     const bookButton = document.createElement("button");
     bookButton.className = "book-button";
@@ -307,6 +307,8 @@ async function bookProduct(product) {
         <input id="balanceAmount" type="text" readonly
           style="width:100%;padding:11px;margin:6px 0 14px;background:#eee;">
 
+        <label>Delivery Option / பெறும் முறை</label>
+        <select id="deliveryMode" style="width:100%;padding:11px;margin:6px 0 14px;"><option value="farmer_pickup">Farmer Pickup / பண்ணையில் பெற்றுக்கொள்</option><option value="home_delivery">Home Delivery / வீட்டிற்கு டெலிவரி</option></select>
         <label>Delivery Date / விநியோக தேதி</label>
         <input id="deliveryDate" type="date" required
           style="width:100%;padding:11px;margin:6px 0 8px;">
@@ -343,7 +345,7 @@ async function bookProduct(product) {
   const available = Number(product.remaining_quantity);
 
   $("availableStock").textContent =
-    "Available / மீதமுள்ள அளவு: " + available + " kg";
+    "Available / மீதமுள்ள அளவு: " + available + " " + (product.quantity_unit || "kg");
 
   const dateInput = $("deliveryDate");
   const now = new Date();
@@ -413,7 +415,10 @@ async function bookProduct(product) {
     button.disabled = true;
     button.textContent = "Please wait... / காத்திருக்கவும்...";
 
+    const { data: sessionData } = await db.auth.getSession();
+    const currentUserId = sessionData.session?.user?.id || null;
     const { error } = await db.from("booking").insert([{
+      customer_user_id: currentUserId,
       product_id: product.id,
       farmer_id: product.farmer_id,
       customer_name: name,
@@ -430,7 +435,7 @@ async function bookProduct(product) {
       booking_status: "pending",
       payment_status: "pending",
       payment_method: "not_selected",
-      delivery_mode: "farmer_pickup",
+      delivery_mode: $("deliveryMode").value,
       refund_status: "not_applicable"
     }]);
 
@@ -445,7 +450,7 @@ async function bookProduct(product) {
     overlay.remove();
 
     alert(
-      "Booking submitted successfully! / முன்பதிவு வெற்றிகரமாக அனுப்பப்பட்டது!"
+      "Booking request saved as PENDING. Advance payment is not collected because payment gateway is not connected yet. Booking is NOT confirmed. / முன்பதிவு கோரிக்கை நிலுவையில் சேமிக்கப்பட்டது. Payment gateway இணைக்கப்படாததால் முன்பணம் பெறப்படவில்லை; முன்பதிவு உறுதி செய்யப்படவில்லை."
     );
 
     // Refresh stock after successful booking.
