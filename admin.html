@@ -46,10 +46,10 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 .container{max-width:1050px;margin:25px auto;padding:0 15px}
 .login-card{position:relative;max-width:460px;margin:58px auto;background:linear-gradient(145deg,#e2f6d8 0%,#fff 42%,#f2f8ee 100%);padding:34px 30px 30px;border:1px solid #c6e6bc;border-radius:22px;box-shadow:0 12px 32px #174d2b20;overflow:hidden}
 .login-card:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;background:linear-gradient(90deg,#174d2b,#4b9b50,#a7dda1)}
-.login-nav{display:flex;gap:10px;margin-top:14px}
-.login-nav button{flex:1;background:#e6f3e4;color:#174d2b;border:1px solid #b9d8b5}
-.login-nav button:hover{background:#d2e9cf}
-@media(max-width:420px){.login-nav{flex-direction:column}}
+.login-nav{display:flex!important;visibility:visible!important;opacity:1!important;position:relative;z-index:5;gap:10px;margin-top:16px;width:100%;min-height:46px}
+.login-nav button{display:block!important;visibility:visible!important;opacity:1!important;flex:1 1 0;min-height:46px;width:100%;padding:12px 10px!important;background:#e6f3e4!important;color:#174d2b!important;border:1px solid #8fbd88!important;border-radius:10px!important;font-size:15px!important;font-weight:700!important;cursor:pointer}
+.login-nav button:hover{background:#d2e9cf!important}
+@media(max-width:420px){.login-nav{flex-direction:column}.login-nav button{min-height:48px}}
 .login-card h2{color:#174d2b;text-align:center;font-size:25px;margin:8px 0 4px}
 .login-card>p:not(.message){text-align:center;color:#667166;font-weight:600;margin:0 0 22px}
 .login-card input{background:#fff;border:1px solid #cbdcc8;border-radius:11px;padding:15px 14px;margin:9px 0;font-size:15px}
