@@ -10,65 +10,36 @@ body{font-family:Arial,sans-serif;background:#f3f8ef;color:#203326;margin:0;padd
 h1{text-align:center;color:#28743d}
 .subtitle{text-align:center;color:#647568}
 #farmers{max-width:700px;margin:25px auto}
-.farmer{background:white;padding:18px;margin-bottom:15px;border-radius:12px;box-shadow:0 2px 8px #0001}
-.farmer h3{margin-top:0;color:#28743d}
+.farmer{background:white;padding:18px;margin-bottom:15px;border-radius:12px;box-shadow:0 2px 8px #0001;display:flex;gap:14px;align-items:center}
+.farmer img{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#e8eee5}
+.farmer h3{margin:0 0 8px;color:#28743d}
+.farmer p{margin:4px 0}
 </style>
 </head>
 <body>
-
 <h1>🌱 Jinna Farms</h1>
 <p class="subtitle">Our Approved Farmers</p>
-
 <div id="farmers">Loading farmers...</div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https://euetvawahwcsnpvrwatp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_6ovnNfs-d5tyv6B8BrdV-w_vVsH_ZXp";
-
+const SUPABASE_URL = "https://kjjhvpcpkswrrsfgtifp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 async function loadFarmers(){
   const container = document.getElementById("farmers");
-
-  const {data,error} = await db
-    .from("approved_farmers")
-    .select("id, farmer_name, district, village, farm_type, products");
-
-  if(error){
-    container.textContent = "Unable to load farmers. Please try again.";
-    console.error(error);
-    return;
-  }
-
+  const {data,error} = await db.from("approved_farmers").select("id, farmer_name, address, profile_photo_url").order("farmer_name");
+  if(error){container.textContent="Unable to load farmers. Please try again.";console.error(error);return;}
   container.replaceChildren();
-
-  if(!data || data.length === 0){
-    container.textContent = "No approved farmers yet.";
-    return;
-  }
-
-  data.forEach(farmer => {
-    const card = document.createElement("div");
-    card.className = "farmer";
-
-    const name = document.createElement("h3");
-    name.textContent = farmer.farmer_name;
-
-    const location = document.createElement("p");
-    location.textContent = "Location: " + farmer.village + ", " + farmer.district;
-
-    const type = document.createElement("p");
-    type.textContent = "Farm Type: " + (farmer.farm_type || "-");
-
-    const products = document.createElement("p");
-    products.textContent = "Products: " + (farmer.products || "-");
-
-    card.append(name, location, type, products);
-    container.appendChild(card);
+  if(!data || data.length===0){container.textContent="No approved farmers yet.";return;}
+  data.forEach(farmer=>{
+    const card=document.createElement("div");card.className="farmer";
+    if(farmer.profile_photo_url){const img=document.createElement("img");img.src=farmer.profile_photo_url;img.alt="Farmer profile";card.appendChild(img);}
+    const details=document.createElement("div");
+    const name=document.createElement("h3");name.textContent=farmer.farmer_name||"Farmer";
+    const address=document.createElement("p");address.textContent=farmer.address||"Tamil Nadu";
+    details.append(name,address);card.appendChild(details);container.appendChild(card);
   });
 }
-
 loadFarmers();
 </script>
 </body>
