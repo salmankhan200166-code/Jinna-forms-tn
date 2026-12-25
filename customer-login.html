@@ -83,6 +83,10 @@ async function saveProfile(extraName="",extraMobile=""){
  const mobile=extraMobile||old.data?.mobile||user.phone||"";
  const {error:saveError}=await db.from("customers").upsert({auth_user_id:user.id,full_name:fullName,mobile,email:user.email||null},{onConflict:"auth_user_id"});
  if(saveError)throw saveError;
+ const deviceInfo=((navigator.platform||"Device")+" · "+(navigator.userAgent||"Unknown browser")).slice(0,500);
+ const known=await db.from("customer_login_history").select("id").eq("user_id",user.id).eq("device_info",deviceInfo).limit(1);
+ const loginLog=await db.from("customer_login_history").insert({user_id:user.id,device_info:deviceInfo,is_new_device:!known.data?.length});
+ if(known.error||loginLog.error)console.warn("Login history could not be saved",known.error||loginLog.error);
  const requested=new URLSearchParams(location.search).get("returnTo");
  const safeReturn=requested&&requested.startsWith("/")&&!requested.startsWith("//")?requested:"customer-dashboard.html";
  location.href=safeReturn;
