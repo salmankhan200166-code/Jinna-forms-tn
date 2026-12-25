@@ -888,7 +888,7 @@ function exportBookingReport(){
 async function loadReviews(){
  const list=document.getElementById("reviewsList");if(!list)return;
  list.textContent="Loading... / ஏற்றப்படுகிறது...";
- const {data,error}=await db.from("reviews").select("id,booking_id,farmer_id,rating,review_text,status,created_at").order("created_at",{ascending:false}).limit(200);
+ const {data,error}=await db.from("reviews").select("id,booking_id,farmer_id,rating,review_text,photo_url,status,created_at").order("created_at",{ascending:false}).limit(200);
  if(error){list.textContent="Could not load reviews: "+error.message;return;}
  list.replaceChildren();if(!data?.length){list.textContent="No reviews yet / மதிப்பீடுகள் இல்லை.";return;}
  data.forEach(r=>{
@@ -898,7 +898,7 @@ async function loadReviews(){
   const status=document.createElement("p");status.className="farmer-card-status";status.textContent="Status: "+(r.status||"pending");
   const actions=document.createElement("div");actions.className="profile-actions";
   [["visible","Approve / வெளியிடு","approve"],["hidden","Hide / மறை","reject"]].forEach(([value,label,style])=>{const b=document.createElement("button");b.className=style;b.textContent=label;b.onclick=async()=>{const {error}=await db.from("reviews").update({status:value}).eq("id",r.id);if(error){alert(error.message);return;}await loadReviews();};actions.appendChild(b);});
-  card.append(title,body,status,actions);list.appendChild(card);
+  if(r.photo_url){const img=document.createElement("img");img.src=db.storage.from("review_photos").getPublicUrl(r.photo_url).data.publicUrl;img.alt="Customer review photo";img.loading="lazy";img.style.cssText="max-width:220px;max-height:180px;object-fit:cover;border-radius:10px";card.appendChild(img);}card.append(title,body,status,actions);list.appendChild(card);
  });
 }
 async function loadSupportTickets(){
