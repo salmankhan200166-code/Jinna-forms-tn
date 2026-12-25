@@ -754,16 +754,23 @@ if(data)openDeliveryPartnerProfile(data);else showPanel("deliveryPartnersPanel")
 
 async function loadVehicles(){
  const list=document.getElementById("vehiclesList");list.textContent="Loading...";
- const {data,error}=await db.from("partner_vehicles").select("id,partner_id,company_id,vehicle_type,vehicle_number,capacity_value,capacity_unit,service_districts,verification_status,rejection_reason,available,created_at").order("created_at",{ascending:false}).limit(300);
+ const {data,error}=await db.from("partner_vehicles").select("id,partner_id,company_id,vehicle_type,vehicle_number,capacity_value,capacity_unit,service_districts,dl_document_url,rc_document_url,insurance_document_url,permit_document_url,verification_status,rejection_reason,available,created_at").order("created_at",{ascending:false}).limit(300);
  if(error){list.textContent="Could not load vehicles: "+error.message;return;}
  list.replaceChildren();if(!data?.length){list.textContent="No vehicles submitted / வாகனங்கள் சமர்ப்பிக்கப்படவில்லை.";return;}
  data.forEach(v=>{
   const card=document.createElement("div");card.className="farmer-card";
   const title=document.createElement("div");title.className="farmer-card-name";title.textContent=(v.vehicle_type||"Vehicle")+" · "+(v.vehicle_number||"-");
   const detail=document.createElement("p");detail.className="farmer-card-status";detail.textContent="Capacity: "+v.capacity_value+" "+v.capacity_unit+" · Districts: "+(v.service_districts||[]).join(", ")+" · Status: "+v.verification_status;
+  const docs=document.createElement("div");docs.className="farmer-card-status";
+  for(const [label,path] of [["Driving Licence",v.dl_document_url],["RC Book",v.rc_document_url],["Insurance",v.insurance_document_url],["Permit",v.permit_document_url]]){
+   if(!path)continue;
+   const link=document.createElement("a");link.href="#";link.textContent=label+" · Open document";link.style.display="inline-block";link.style.marginRight="10px";
+   link.onclick=async e=>{e.preventDefault();const {data,error}=await db.storage.from("vehicle_documents").createSignedUrl(path,300);if(error){alert(error.message);return;}window.open(data.signedUrl,"_blank","noopener");};
+   docs.appendChild(link);
+  }
   const actions=document.createElement("div");actions.className="profile-actions";
   ["approved","rejected"].forEach(status=>{const b=document.createElement("button");b.className=status==="approved"?"approve":"reject";b.textContent=status==="approved"?"Approve / அங்கீகரி":"Reject / நிராகரி";b.onclick=async()=>{let reason=null;if(status==="rejected"){reason=prompt("Rejection reason / நிராகரிப்பு காரணம்:");if(!reason||!reason.trim())return;}const {error}=await db.from("partner_vehicles").update({verification_status:status,rejection_reason:reason}).eq("id",v.id);if(error){alert(error.message);return;}await loadVehicles();};actions.appendChild(b);});
-  card.append(title,detail,actions);list.appendChild(card);
+  card.append(title,detail,docs,actions);list.appendChild(card);
  });
 }
 let reportRows=[];
