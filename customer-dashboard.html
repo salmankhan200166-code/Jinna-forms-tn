@@ -156,7 +156,7 @@ async function loadAddresses(){
   [["Pickup Proof",x.pickup_photo_url],["Delivery Proof",x.delivery_photo_url]].forEach(([label,path])=>{
    if(!path)return;
    const proofButton=document.createElement("button");proofButton.className="btn";proofButton.textContent=label+" Photo / புகைப்படம்";
-   proofButton.onclick=async()=>{const {data,error}=await db.storage.from("delivery_proofs").createSignedUrl(path,3600);if(error||!data?.signedUrl){alert("Proof photo unavailable.");return;}window.open(data.signedUrl,"_blank","noopener");};
+   proofButton.onclick=async()=>{const {data,error}=await db.storage.from("delivery_proofs").createSignedUrl(path,3600);if(error||!data?.signedUrl){alert("Proof photo unavailable.");return;}const link=document.createElement("a");link.href=data.signedUrl;link.target="_blank";link.rel="noopener";link.textContent="Open "+label+" Photo";proofButton.replaceWith(link);};
    card.appendChild(proofButton);
   });
   if(x.delivery_mode==="home_delivery"&&["accepted","picked_up"].includes(String(x.delivery_job_status||"").toLowerCase())){
