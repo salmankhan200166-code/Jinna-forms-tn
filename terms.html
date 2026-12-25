@@ -25,7 +25,7 @@
 (function(){
  const key="jinna-farms-language";let lang=localStorage.getItem(key)==="ta"?"ta":"en";
  const themeKey="jinna-farms-theme";
- function setLanguage(){document.documentElement.lang=lang;document.querySelectorAll("[data-en][data-ta]").forEach(el=>{el.textContent=el.dataset[lang];});document.getElementById("languageToggle").textContent=lang==="en"?"தமிழ்":"English";}
+ function setLanguage(){document.documentElement.lang=lang;document.querySelectorAll("[data-en][data-ta]").forEach(el=>{el.textContent=el.dataset[lang];});document.querySelectorAll("[data-placeholder-en][data-placeholder-ta]").forEach(el=>{el.placeholder=el.dataset["placeholder"+(lang==="en"?"En":"Ta")];});document.getElementById("languageToggle").textContent=lang==="en"?"தமிழ்":"English";}
  document.getElementById("languageToggle").onclick=()=>{lang=lang==="en"?"ta":"en";localStorage.setItem(key,lang);setLanguage();};
  function setTheme(){const theme=localStorage.getItem(themeKey)==="dark"?"dark":"light";document.documentElement.setAttribute("data-theme",theme);document.getElementById("themeToggle").textContent=theme==="dark"?"☀️ Light":"🌙 Dark";}
  document.getElementById("themeToggle").onclick=()=>{localStorage.setItem(themeKey,localStorage.getItem(themeKey)==="dark"?"light":"dark");setTheme();};
