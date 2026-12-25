@@ -5,149 +5,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Farmer Registration | Jinna Farms</title>
-
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  background: #f3f8ef;
-  color: #203326;
-  padding: 20px;
-}
-
-header {
-  background: #174d2b;
-  color: white;
-  text-align: center;
-  padding: 22px 12px;
-  border-radius: 12px;
-  margin-bottom: 20px;
-}
-
-header h1 {
-  color: #d6efb9;
-  margin-bottom: 6px;
-}
-
-header p {
-  font-size: 14px;
-}
-
-.container {
-  background: white;
-  max-width: 600px;
-  margin: auto;
-  padding: 25px;
-  border-radius: 14px;
-  box-shadow: 0 5px 20px rgba(0,0,0,0.08);
-}
-
-h2 {
-  color: #174d2b;
-  margin-bottom: 8px;
-}
-
-.intro {
-  color: #667568;
-  margin-bottom: 22px;
-  font-size: 14px;
-}
-
-.group {
-  margin-bottom: 17px;
-}
-
-label {
-  display: block;
-  font-weight: bold;
-  margin-bottom: 7px;
-}
-
-input, select, textarea {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #ccd9c8;
-  border-radius: 8px;
-  font-size: 15px;
-  background: #fff;
-}
-
-textarea {
-  resize: vertical;
-}
-
-button {
-  width: 100%;
-  padding: 14px;
-  background: #26783d;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #174d2b;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.back {
-  display: block;
-  text-align: center;
-  margin-top: 18px;
-  color: #26783d;
-  text-decoration: none;
-}
-
-.notice {
-  font-size: 12px;
-  color: #68776a;
-  margin-top: 15px;
-  line-height: 1.6;
-}
-
-footer {
-  text-align: center;
-  margin-top: 25px;
-  color: #718071;
-  font-size: 13px;
-}
-
-.photo-preview {
-  width: 120px;
-  height: 120px;
-  object-fit: cover;
-  border-radius: 50%;
-  display: none;
-  margin-top: 12px;
-  border: 3px solid #d6efb9;
-}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f8ef;color:#203326;padding:20px}
+header{background:#174d2b;color:white;text-align:center;padding:22px 12px;border-radius:12px;margin-bottom:20px}
+header h1{color:#d6efb9;margin-bottom:6px}
+header p{font-size:14px}
+.container{background:white;max-width:600px;margin:auto;padding:25px;border-radius:14px;box-shadow:0 5px 20px rgba(0,0,0,.08)}
+h2{color:#174d2b;margin-bottom:8px}
+.intro{color:#667568;margin-bottom:22px;font-size:14px}
+.group{margin-bottom:17px}
+label{display:block;font-weight:bold;margin-bottom:7px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccd9c8;border-radius:8px;font-size:15px;background:#fff}
+textarea{resize:vertical}
+button{width:100%;padding:14px;background:#26783d;color:white;border:none;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer}
+button:hover{background:#174d2b}
+button:disabled{opacity:.6;cursor:not-allowed}
+.back{display:block;text-align:center;margin-top:18px;color:#26783d;text-decoration:none}
+.notice{font-size:12px;color:#68776a;margin-top:15px;line-height:1.6}
+footer{text-align:center;margin-top:25px;color:#718071;font-size:13px}
+.photo-preview{width:120px;height:120px;object-fit:cover;border-radius:50%;display:none;margin-top:12px;border:3px solid #d6efb9}
 </style>
 </head>
-
 <body>
 
 <header>
-  <h1>🌾 Jinna Farms</h1>
-  <p>விவசாயிகளுக்கான பதிவு பக்கம்</p>
-  <p>Farmer Registration</p>
+<h1>🌾 Jinna Farms</h1>
+<p>விவசாயிகளுக்கான பதிவு பக்கம்</p>
+<p>Farmer Registration</p>
 </header>
 
 <div class="container">
-
 <h2>விவசாயி பதிவு / Farmer Registration</h2>
-
 <p class="intro">
 Jinna Farms-ல் இணைந்து உங்கள் விளைபொருட்களை வாடிக்கையாளர்களிடம் கொண்டு செல்லுங்கள்.
 <br>
@@ -163,15 +52,12 @@ Join Jinna Farms and sell your farm products directly to customers.
 
 <div class="group">
 <label for="phone">மொபைல் எண் / Mobile Number *</label>
-<input type="tel" id="phone" name="phone"
-placeholder="10 digit mobile number"
-pattern="[6-9][0-9]{9}" maxlength="10" required>
+<input type="tel" id="phone" name="phone" placeholder="10 digit mobile number" pattern="[6-9][0-9]{9}" maxlength="10" required>
 </div>
 
 <div class="group">
 <label for="email">மின்னஞ்சல் / Email Address *</label>
-<input type="email" id="email" name="email"
-placeholder="Enter your email address" required>
+<input type="email" id="email" name="email" placeholder="Enter your email address" required>
 </div>
 
 <div class="group">
@@ -245,9 +131,7 @@ placeholder="Enter your email address" required>
 
 <div class="group">
 <label for="products">விளைபொருட்கள் / Products *</label>
-<textarea id="products" name="products" rows="3"
-placeholder="உதாரணம்: தக்காளி, வெங்காயம், அரிசி"
-required></textarea>
+<textarea id="products" name="products" rows="3" placeholder="உதாரணம்: தக்காளி, வெங்காயம், அரிசி" required></textarea>
 </div>
 
 <div class="group">
@@ -266,40 +150,26 @@ required></textarea>
 </div>
 
 <div class="group">
-<label for="profilePhoto">
-விவசாயி புகைப்படம் / Farmer Profile Photo *
-</label>
-
-<input
-type="file"
-id="profilePhoto"
-name="profilePhoto"
-accept="image/jpeg,image/png,image/webp"
-required
->
-
+<label for="profilePhoto">விவசாயி புகைப்படம் / Farmer Profile Photo *</label>
+<input type="file" id="profilePhoto" name="profilePhoto" accept="image/jpeg,image/png,image/webp" required>
 <img id="photoPreview" class="photo-preview" alt="Farmer photo preview">
-
 <p class="notice">
-JPG, PNG, WEBP மட்டும். அதிகபட்சம் 5 MB.
+JPG, PNG, WEBP மட்டும். அதிகபட்சம் 15 MB.
 <br>
-Only JPG, PNG, WEBP files. Maximum size 5 MB.
+Only JPG, PNG, WEBP files. Maximum size 15 MB.
 </p>
 </div>
 
 <div class="group">
 <label>
-<input type="checkbox" id="consent" required
-style="width:auto;">
+<input type="checkbox" id="consent" required style="width:auto;">
 நான் வழங்கிய தகவல்கள் சரியானவை என்பதை உறுதி செய்கிறேன்.
 <br>
 I confirm that the information provided is correct.
 </label>
 </div>
 
-<button type="submit">
-பதிவு செய்யவும் / Register
-</button>
+<button type="submit">பதிவு செய்யவும் / Register</button>
 
 <p class="notice">
 உங்கள் பதிவு Jinna Farms குழுவால் சரிபார்க்கப்படும்.
@@ -307,19 +177,14 @@ I confirm that the information provided is correct.
 <br>
 Your registration will be reviewed by the Jinna Farms team.
 </p>
-
 </form>
 
 <a class="back" href="index.html">← Homepage-க்கு திரும்பு / Back to Homepage</a>
-
 </div>
 
-<footer>
-© 2026 Jinna Farms | From Farm to Customer
-</footer>
+<footer>© 2026 Jinna Farms | From Farm to Customer</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 const SUPABASE_URL = "https://kjjhvpcpkswrrsfgtifp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
@@ -333,12 +198,27 @@ const farmerForm = document.getElementById("farmerForm");
 const photoInput = document.getElementById("profilePhoto");
 const photoPreview = document.getElementById("photoPreview");
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_FILE_SIZE = 15 * 1024 * 1024;
+
 const ALLOWED_TYPES = [
   "image/jpeg",
   "image/png",
   "image/webp"
 ];
+
+function validatePhoto(file) {
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    alert("Invalid photo format / தவறான புகைப்பட வடிவம். JPG, PNG, WEBP மட்டும் அனுமதி.");
+    return false;
+  }
+
+  if (file.size > MAX_FILE_SIZE) {
+    alert("Photo must not exceed 15 MB / புகைப்படம் 15 MB-ஐ விட அதிகமாக இருக்கக்கூடாது.");
+    return false;
+  }
+
+  return true;
+}
 
 photoInput.addEventListener("change", function() {
   const file = this.files[0];
@@ -348,15 +228,7 @@ photoInput.addEventListener("change", function() {
     return;
   }
 
-  if (!ALLOWED_TYPES.includes(file.type)) {
-    alert("Invalid photo format / தவறான புகைப்பட வடிவம்.");
-    this.value = "";
-    photoPreview.style.display = "none";
-    return;
-  }
-
-  if (file.size > MAX_FILE_SIZE) {
-    alert("Photo must be below 5 MB / புகைப்படம் 5 MB-க்கு குறைவாக இருக்க வேண்டும்.");
+  if (!validatePhoto(file)) {
     this.value = "";
     photoPreview.style.display = "none";
     return;
@@ -377,15 +249,7 @@ farmerForm.addEventListener("submit", async function(e) {
     return;
   }
 
-  if (!ALLOWED_TYPES.includes(photoFile.type)) {
-    alert("Only JPG, PNG or WEBP allowed / JPG, PNG, WEBP மட்டும் அனுமதி.");
-    return;
-  }
-
-  if (photoFile.size > MAX_FILE_SIZE) {
-    alert("Photo must be below 5 MB / புகைப்படம் 5 MB-க்கு குறைவாக இருக்க வேண்டும்.");
-    return;
-  }
+  if (!validatePhoto(photoFile)) return;
 
   button.disabled = true;
   button.innerText = "Uploading Photo... / புகைப்படம் பதிவேற்றப்படுகிறது...";
