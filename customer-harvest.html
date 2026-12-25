@@ -601,7 +601,7 @@ html[data-jf-theme="dark"] #jf-language-toggle{background:#19271e;color:#f1d99c}
   if(typeof raw!=="string")return raw;
   let value=raw;
   const dictionary=language==="ta"?enToTa:taToEn;
-  for(const [source,target] of Object.entries(dictionary)){if(value.includes(source))value=value.split(source).join(target);}
+  for(const [source,target] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length)){if(value.includes(source))value=value.split(source).join(target);}
   if(!/[\\u0B80-\\u0BFF]/.test(value))return value;
   const parts=value.split(/\\s*\\/\\s*/);
   if(parts.length<2)return value;
