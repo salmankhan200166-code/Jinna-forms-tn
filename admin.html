@@ -583,7 +583,7 @@ async function loadDeliveryPartners(){
 const list=document.getElementById("deliveryPartners");
 list.textContent="Loading... / ஏற்றப்படுகிறது...";
 const {data,error}=await db.from("delivery_partners")
-.select("id, full_name, mobile, email, address, service_districts, status, online, rejection_reason, created_at")
+.select("id, full_name, mobile, email, address, service_districts, status, online, rejection_reason, created_at, profile_photo_url")
 .order("created_at",{ascending:false});
 if(error){list.textContent="Could not load delivery partners / டெலிவரி பங்குதாரர்களை ஏற்ற முடியவில்லை: "+error.message;return;}
 list.replaceChildren();
