@@ -177,6 +177,8 @@ async function loadAddresses(){
    card.append(cancelBtn);
   }
   if(["completed","delivered"].includes(String(x.booking_status||"").toLowerCase())){
+   const photoInput=document.createElement("input");photoInput.type="file";photoInput.accept="image/jpeg,image/png,image/webp";photoInput.setAttribute("aria-label","Optional review photo");
+   card.appendChild(photoInput);
    const reviewBtn=document.createElement("button");reviewBtn.className="btn";reviewBtn.type="button";reviewBtn.textContent="Rate Farmer / விவசாயிக்கு மதிப்பீடு";
    reviewBtn.onclick=async()=>{
     const existing=await db.from("reviews").select("id,rating,review_text,status").eq("booking_id",x.id).eq("customer_user_id",currentUser.id).maybeSingle();
@@ -185,9 +187,19 @@ async function loadAddresses(){
     if(!Number.isInteger(rating)||rating<1||rating>5)return;
     const reviewText=prompt("Write a short review / உங்கள் கருத்தை எழுதுங்கள்:","");
     if(reviewText===null)return;
+    let photoUrl=null;
+    const photo=photoInput.files?.[0];
+    if(photo){
+     if(!["image/jpeg","image/png","image/webp"].includes(photo.type)||photo.size>10*1024*1024){alert("Review photo must be JPG, PNG or WebP up to 10 MB.");return;}
+     const ext=photo.type==="image/png"?"png":photo.type==="image/webp"?"webp":"jpg";
+     const path=currentUser.id+"/"+x.id+"/"+Date.now()+"."+ext;
+     const {data:uploaded,error:uploadError}=await db.storage.from("review_photos").upload(path,photo,{contentType:photo.type,upsert:false});
+     if(uploadError){alert("Review photo upload failed: "+uploadError.message);return;}
+     photoUrl=uploaded.path;
+    }
     const prod=await db.from("products").select("farmer_id").eq("id",x.product_id).maybeSingle();
     if(prod.error||!prod.data?.farmer_id){alert("Farmer details unavailable / விவசாயி விவரம் கிடைக்கவில்லை.");return;}
-    const ins=await db.from("reviews").insert({booking_id:x.id,customer_user_id:currentUser.id,farmer_id:prod.data.farmer_id,rating,review_text:reviewText.trim(),status:"pending"});
+    const ins=await db.from("reviews").insert({booking_id:x.id,customer_user_id:currentUser.id,farmer_id:prod.data.farmer_id,rating,review_text:reviewText.trim(),photo_url:photoUrl,status:"pending"});
     if(ins.error){alert("Review failed / மதிப்பீடு அனுப்ப முடியவில்லை: "+ins.error.message);return;}
     reviewBtn.textContent="Review Submitted / மதிப்பீடு அனுப்பப்பட்டது";reviewBtn.disabled=true;
    };
