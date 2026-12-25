@@ -49,6 +49,11 @@
 </section>
 <section class="panel"><h3>எனது முன்பதிவுகள்</h3><p class="muted">இந்தக் கணக்கில் செய்யப்பட்ட முன்பதிவுகள் இங்கே காட்டப்படும்.</p><div id="orders"><div class="empty">ஏற்றப்படுகிறது...</div></div></section>
 <section class="panel">
+<h3>Login History / உள்நுழைவு வரலாறு</h3>
+<p class="muted">Recent sign-ins from this account. A new browser or device is marked for your review.</p>
+<div id="loginHistory"><div class="empty">Loading login history...</div></div>
+</section>
+<section class="panel">
 <h3>உதவி மையம் / Support Centre</h3>
 <div class="profile-form">
 <label>Subject / தலைப்பு</label><input id="supportSubject" maxlength="120" required>
@@ -64,6 +69,19 @@ const $=id=>document.getElementById(id);
 const statusText=s=>({pending:"நிர்வாக உறுதிப்படுத்தல் நிலுவையில்",confirmed:"உறுதி செய்யப்பட்டது",rejected:"நிராகரிக்கப்பட்டது",cancelled:"ரத்து செய்யப்பட்டது",completed:"நிறைவு பெற்றது",delivered:"வழங்கப்பட்டது"}[String(s||"").toLowerCase()]||s||"நிலை புதுப்பிக்கப்படவில்லை");
 const money=v=>"₹"+Number(v||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 let currentUser=null;
+async function loadLoginHistory(){
+ const area=$("loginHistory");if(!area)return;
+ const {data,error}=await db.from("customer_login_history").select("device_info,is_new_device,login_at").eq("user_id",currentUser.id).order("login_at",{ascending:false}).limit(20);
+ area.replaceChildren();
+ if(error){area.textContent="Login history unavailable: "+error.message;return;}
+ if(!data?.length){area.textContent="No login history recorded yet.";return;}
+ data.forEach(entry=>{
+  const card=document.createElement("div");card.className="address-card";
+  const title=document.createElement("b");title.textContent=new Date(entry.login_at).toLocaleString("en-IN")+(entry.is_new_device?" · New device":"");
+  const detail=document.createElement("p");detail.className="muted";detail.textContent=entry.device_info||"Unknown device";
+  card.append(title,detail);area.appendChild(card);
+ });
+}
 async function loadSupportTickets(){
  const area=$("supportHistory");
  const {data,error}=await db.from("support_tickets").select("id,subject,message,status,admin_note,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
@@ -119,7 +137,7 @@ async function loadAddresses(){
  $("profileInfo").textContent=[p.data?.mobile||currentUser.phone,p.data?.email||currentUser.email].filter(Boolean).join(" • ");
  $("editName").value=p.data?.full_name||"";
  $("editMobile").value=p.data?.mobile||"";
- await loadAddresses();await loadWishlist();await loadSupportTickets();
+ await loadAddresses();await loadWishlist();await loadSupportTickets();await loadLoginHistory();
  const r=await db.from("booking").select("id,product_id,customer_mobile,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date,created_at").eq("customer_user_id",currentUser.id).order("created_at",{ascending:false});
  const list=$("orders");list.replaceChildren();
  if(r.error){list.innerHTML='<div class="empty">முன்பதிவு விவரங்களை இப்போது ஏற்ற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.</div>';return;}
