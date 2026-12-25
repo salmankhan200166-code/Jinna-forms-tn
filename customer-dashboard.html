@@ -160,7 +160,7 @@ async function loadAddresses(){
     const {data,error}=await db.rpc("customer_generate_delivery_otp",{p_booking_id:x.id,p_type:type});
     if(error){alert("OTP unavailable: "+error.message);return;}
     const box=document.createElement("div");box.className="notice";box.textContent=(type==="pickup"?"Pickup OTP":"Delivery OTP")+": "+data+" · Valid for 10 minutes. Show this code to your assigned delivery partner.";
-    const copy=document.createElement("button");copy.className="btn";copy.textContent="Copy OTP";copy.onclick=()=>navigator.clipboard?.writeText(String(data)).then(()=>alert("OTP copied.")).catch(()=>alert("Please copy the OTP manually."));
+    const copy=document.createElement("button");copy.className="btn";copy.textContent="Copy OTP";copy.onclick=()=>{if(navigator.clipboard?.writeText){navigator.clipboard.writeText(String(data)).then(()=>alert("OTP copied.")).catch(()=>alert("Please copy the OTP manually."));}else alert("Please copy the OTP manually.");};
     box.appendChild(copy);card.appendChild(box);otpButton.disabled=true;
    };
    card.appendChild(otpButton);
