@@ -93,7 +93,7 @@ footer{padding:30px 5%}
 <body>
 <header>
 <div class="logo brand"><svg viewBox="0 0 48 48" aria-label="Jinna Farms logo"><path d="M6 38h36M10 32l7-8 6 5 8-13 7 7" fill="none" stroke="#b9e58b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 16C24 7 34 5 39 6c-1 9-6 14-15 13M23 18C22 9 13 7 7 9c1 9 7 13 16 12" fill="#b9e58b"/></svg><span>Jinna Farms</span></div>
-<button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()">☰</button>
+<button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" type="button">☰</button>
 <nav id="mainNav">
 <a href="#home" data-en="Home">முகப்பு</a>
 <a href="#categories" data-en="Categories">வகைகள்</a>
@@ -223,12 +223,18 @@ element.innerText=tamil?element.dataset.ta:element.dataset.en;
 }
 // Keep Tamil as the initial language; button always shows the language to switch to.
 document.getElementById("langButton").innerText="English";
-function toggleMenu(){
-  const nav=document.getElementById("mainNav");
-  const button=document.getElementById("menuToggle");
-  const isOpen=nav.classList.toggle("open");
-  button.setAttribute("aria-expanded",String(isOpen));
-}
+const menuButton=document.getElementById("menuToggle");
+const mainNav=document.getElementById("mainNav");
+menuButton.addEventListener("click",function(){
+  const isOpen=mainNav.classList.contains("open");
+  if(isOpen){
+    mainNav.classList.remove("open");
+    menuButton.setAttribute("aria-expanded","false");
+  }else{
+    mainNav.classList.add("open");
+    menuButton.setAttribute("aria-expanded","true");
+  }
+});
 document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>{
   document.getElementById("mainNav").classList.remove("open");
   document.getElementById("menuToggle").setAttribute("aria-expanded","false");
