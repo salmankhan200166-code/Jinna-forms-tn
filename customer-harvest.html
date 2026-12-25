@@ -250,7 +250,13 @@ async function loadProducts() {
   });
 }
 
-async function bookProduct(product) {\n  const { data: authData } = await db.auth.getSession();\n  if (!authData.session) {\n    const returnTo = encodeURIComponent(window.location.pathname + window.location.search);\n    window.location.href = "customer-login.html?returnTo=" + returnTo;\n    return;\n  }
+async function bookProduct(product) {
+  const { data: authData } = await db.auth.getSession();
+  if (!authData.session) {
+    const returnTo = encodeURIComponent(window.location.pathname + window.location.search);
+    window.location.href = "customer-login.html?returnTo=" + returnTo;
+    return;
+  }
   const overlay = document.createElement("div");
 
   overlay.style.cssText = `
