@@ -534,36 +534,67 @@ async function loadDeliveryPartners(){
 const list=document.getElementById("deliveryPartners");
 list.textContent="Loading... / ஏற்றப்படுகிறது...";
 const {data,error}=await db.from("delivery_partners")
-.select("id, full_name, mobile, email, address, service_districts, status, online, created_at")
+.select("id, full_name, mobile, email, address, service_districts, status, online, rejection_reason, created_at")
 .order("created_at",{ascending:false});
 if(error){list.textContent="Could not load delivery partners / டெலிவரி பங்குதாரர்களை ஏற்ற முடியவில்லை: "+error.message;return;}
 list.replaceChildren();
 if(!data||data.length===0){list.textContent="No delivery partner registrations yet / டெலிவரி பங்குதாரர் பதிவுகள் இல்லை.";return;}
 data.forEach(partner=>{
-const item=document.createElement("div");item.className="item";
-const details=document.createElement("p");
-details.textContent="Name / பெயர்: "+(partner.full_name||"-")+
-"\nMobile / கைபேசி: "+(partner.mobile||"-")+
-"\nEmail / மின்னஞ்சல்: "+(partner.email||"-")+
-"\nAddress / முகவரி: "+(partner.address||"-")+
-"\nService Districts / சேவை மாவட்டங்கள்: "+(Array.isArray(partner.service_districts)?partner.service_districts.join(", "):partner.service_districts||"-")+
-"\nStatus / நிலை: "+(partner.status||"-")+
-"\nOnline / ஆன்லைன்: "+(partner.online?"Yes":"No");
-item.appendChild(details);
-const viewPartner=document.createElement("button");
-viewPartner.textContent="View Partner Profile / பங்குதாரர் விவரம் பார்க்க";
-viewPartner.onclick=()=>openRecordDetails("🚚 "+(partner.full_name||"Delivery Partner"),[
+const card=document.createElement("button");card.type="button";card.className="farmer-card";
+const avatar=document.createElement("div");avatar.className="farmer-avatar";
+avatar.style.cssText="display:grid;place-items:center;font-size:25px;font-weight:bold;color:#174d2b";
+avatar.textContent=(partner.full_name||"D").trim().charAt(0).toUpperCase();
+const info=document.createElement("div");
+const name=document.createElement("div");name.className="farmer-card-name";name.textContent=partner.full_name||"Delivery Partner";
+const status=document.createElement("div");status.className="farmer-card-status";
+status.textContent="📱 "+(partner.mobile||"-")+" · Status / நிலை: "+(partner.status||"pending")+" · Profile பார்க்க";
+info.append(name,status);card.append(avatar,info);
+card.onclick=()=>openDeliveryPartnerProfile(partner);list.appendChild(card);
+});
+}
+
+function openDeliveryPartnerProfile(partner){
+const body=document.getElementById("recordDetailBody");body.replaceChildren();
+const avatar=document.createElement("div");avatar.className="profile-photo";
+avatar.style.cssText="display:grid;place-items:center;font-size:56px;font-weight:bold;color:#174d2b";
+avatar.textContent=(partner.full_name||"D").trim().charAt(0).toUpperCase();body.appendChild(avatar);
+const details=document.createElement("div");details.className="profile-details";
+details.textContent=[
+"Name / பெயர்: "+(partner.full_name||"-"),
 "Mobile / கைபேசி: "+(partner.mobile||"-"),
 "Email / மின்னஞ்சல்: "+(partner.email||"-"),
 "Address / முகவரி: "+(partner.address||"-"),
-"Service Districts / சேவை மாவட்டங்கள்: "+(Array.isArray(partner.service_districts)?partner.service_districts.join(", "):partner.service_districts||"-"),
+"Service Districts / சேவை மாவட்டங்கள்: "+(Array.isArray(partner.service_districts)?partner.service_districts.join(", "):"-"),
 "Status / நிலை: "+(partner.status||"-"),
 "Online / ஆன்லைன்: "+(partner.online?"Yes":"No"),
+"Rejection Reason / நிராகரிப்பு காரணம்: "+(partner.rejection_reason||"-"),
 "Registration ID / பதிவு எண்: "+partner.id
-],null,"deliveryPartnersPanel");
-item.appendChild(viewPartner);
-list.appendChild(item);
-});
+].join("\n");body.appendChild(details);
+document.getElementById("recordDetailTitle").textContent="🚚 Delivery Partner Profile";
+detailBackPanel="deliveryPartnersPanel";
+const actions=document.getElementById("recordDetailActions");actions.replaceChildren();
+if(partner.status!=="approved"){
+const approve=document.createElement("button");approve.textContent="Approve / அங்கீகரி";
+approve.onclick=()=>updateDeliveryPartnerStatus(partner.id,"approved");actions.appendChild(approve);
+}
+if(partner.status!=="rejected"){
+const reject=document.createElement("button");reject.className="danger";reject.textContent="Reject / நிராகரி";
+reject.onclick=()=>updateDeliveryPartnerStatus(partner.id,"rejected");actions.appendChild(reject);
+}
+if(partner.status==="approved"){
+const suspend=document.createElement("button");suspend.className="danger";suspend.textContent="Suspend / தற்காலிகமாக நிறுத்து";
+suspend.onclick=()=>updateDeliveryPartnerStatus(partner.id,"suspended");actions.appendChild(suspend);
+}
+showPanel("recordDetailPanel");
+}
+
+async function updateDeliveryPartnerStatus(id,status){
+if(!confirm((status==="approved"?"Approve":status==="rejected"?"Reject":"Suspend")+" this delivery partner? / இந்த டெலிவரி பங்குதாரரின் நிலையை மாற்றவா?"))return;
+const {error}=await db.from("delivery_partners").update({status}).eq("id",id);
+if(error){alert("Status update failed / நிலை மாற்றம் தோல்வி: "+error.message);return;}
+await loadDeliveryPartners();
+const {data}=await db.from("delivery_partners").select("id, full_name, mobile, email, address, service_districts, status, online, rejection_reason, created_at").eq("id",id).maybeSingle();
+if(data)openDeliveryPartnerProfile(data);else showPanel("deliveryPartnersPanel");
 }
 
 async function loadProducts(){
@@ -755,6 +786,21 @@ alert(status==="confirmed"
 await loadBookings();
 await loadStockSummary();
 }
+
+async function restoreAdminSession(){
+const {data:{session}}=await db.auth.getSession();
+if(!session)return;
+const {data:roleData,error}=await db.from("admin_roles").select("role").eq("user_id",session.user.id).single();
+if(error||!roleData){await db.auth.signOut();return;}
+document.getElementById("loginArea").hidden=true;
+document.getElementById("dashboard").hidden=false;
+adminRole=roleData.role;
+document.getElementById("welcome").textContent="Role / பொறுப்பு: "+roleData.role;
+document.getElementById("headerRole").textContent=roleData.role;
+showPanel("homePanel",false);
+await Promise.all([loadStockSummary(),loadBookings(),loadFarmers(),loadProducts(),loadDeliveryPartners()]);
+}
+window.addEventListener("DOMContentLoaded",restoreAdminSession);
 
 async function logout(){
 await db.auth.signOut();
