@@ -171,27 +171,40 @@ html[data-jf-theme="dark"] #jf-language-toggle{background:#19271e;color:#f1d99c}
 (function(){
  const KEY="jinna-farms-language";
  let language=localStorage.getItem(KEY)==="en"?"en":"ta";
- function tamilPart(s){const parts=s.split(/\s*\/\s*/);return parts.find(x=>/[\u0B80-\u0BFF]/.test(x))||s;}
- function englishPart(s){if(!/[\u0B80-\u0BFF]/.test(s))return s;const parts=s.split(/\s*\/\s*/);return parts.find(x=>!/[\u0B80-\u0BFF]/.test(x))||s;}
+ const textOriginals=new WeakMap(),attrOriginals=new WeakMap();
+ function choose(raw){
+  if(!/[\u0B80-\u0BFF]/.test(raw))return raw;
+  const parts=raw.split(/\s*\/\s*/);
+  if(parts.length<2)return raw;
+  return (parts.find(part=>language==="ta"?/[\u0B80-\u0BFF]/.test(part):!/[\u0B80-\u0BFF]/.test(part))||raw).trim();
+ }
  function apply(){
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   let node;
   while(node=walker.nextNode()){
-   const p=node.parentElement;if(!p||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|INPUT|OPTION)$/i.test(p.tagName))continue;
-   const raw=node.nodeValue;
-   if(!raw.includes("/"))continue;
-   const next=language==="ta"?tamilPart(raw):englishPart(raw);
-   if(next!==raw)node.nodeValue=next;
+   const parent=node.parentElement;
+   if(!parent||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/i.test(parent.tagName))continue;
+   if(!textOriginals.has(node))textOriginals.set(node,node.nodeValue);
+   node.nodeValue=choose(textOriginals.get(node));
   }
+  document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el=>{
+   if(!attrOriginals.has(el))attrOriginals.set(el,{placeholder:el.getAttribute("placeholder"),title:el.getAttribute("title"),aria:el.getAttribute("aria-label")});
+   const original=attrOriginals.get(el);
+   if(original.placeholder!==null)el.setAttribute("placeholder",choose(original.placeholder));
+   if(original.title!==null)el.setAttribute("title",choose(original.title));
+   if(original.aria!==null)el.setAttribute("aria-label",choose(original.aria));
+  });
   document.documentElement.lang=language;
-  const btn=document.getElementById("jf-language-toggle");
-  if(btn)btn.textContent=language==="ta"?"English":"தமிழ்";
+  const button=document.getElementById("jf-language-toggle");
+  if(button)button.textContent=language==="ta"?"English":"தமிழ்";
  }
  function init(){
-  if(document.getElementById("jf-language-toggle"))return;
-  const btn=document.createElement("button");btn.type="button";btn.id="jf-language-toggle";
-  btn.addEventListener("click",()=>{language=language==="ta"?"en":"ta";localStorage.setItem(KEY,language);apply();});
-  document.body.appendChild(btn);apply();
+  if(!document.getElementById("jf-language-toggle")){
+   const button=document.createElement("button");button.type="button";button.id="jf-language-toggle";
+   button.addEventListener("click",()=>{language=language==="ta"?"en":"ta";localStorage.setItem(KEY,language);apply();});
+   document.body.appendChild(button);
+  }
+  apply();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
