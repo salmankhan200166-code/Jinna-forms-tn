@@ -1287,7 +1287,7 @@ section.textContent="Loading... / ஏற்றப்படுகிறது..."
 
 const {data,error}=await db
 .from("booking")
-.select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, payment_status, delivery_mode, delivery_recipient_name, delivery_mobile, delivery_address, delivery_village, delivery_district, delivery_pincode, delivery_fee, delivery_fee_payment, pickup_photo_url, delivery_photo_url")
+.select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, payment_status, delivery_mode, delivery_recipient_name, delivery_mobile, delivery_address, delivery_village, delivery_district, delivery_pincode, delivery_fee, delivery_fee_payment, pickup_photo_url, delivery_photo_url, refund_status, refund_amount, refund_processed_at, refund_reason, refund_requested_at")
 .order("id",{ascending:false});
 
 if(error){
@@ -1322,7 +1322,10 @@ details.textContent=
 "\nDelivery Fee / டெலிவரி கட்டணம்: ₹"+Number(booking.delivery_fee||0).toFixed(2)+
 "\nDelivery / விநியோக தேதி: "+booking.delivery_date+
 "\nBooking Status / முன்பதிவு நிலை: "+booking.booking_status+
-"\nPayment Status / பணம் செலுத்திய நிலை: "+booking.payment_status;
+"\nPayment Status / பணம் செலுத்திய நிலை: "+booking.payment_status+
+"\nRefund Status / பணத்திருப்பி நிலை: "+(booking.refund_status||"not applicable")+
+"\nRefund Amount / திருப்பிய தொகை: ₹"+Number(booking.refund_amount||0).toFixed(2)+
+"\nRefund Processed / செயலாக்க தேதி: "+(booking.refund_processed_at||"-");
 
 item.appendChild(details);
 [["Pickup Proof",booking.pickup_photo_url],["Delivery Proof",booking.delivery_photo_url]].forEach(([label,path])=>{
