@@ -72,7 +72,7 @@
 const SUPABASE_URL="https://kjjhvpcpkswrrsfgtifp.supabase.co";
 const SUPABASE_KEY="sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let isTamil=true,slideIndex=0;
+let isTamil=localStorage.getItem("jinna-farms-language")!=="en",slideIndex=0;
 const slides=[...document.querySelectorAll(".hero-slide")],dots=[...document.querySelectorAll(".dot")];
 function showSlide(i){slideIndex=i;slides.forEach((s,n)=>s.classList.toggle("active",n===i));dots.forEach((d,n)=>d.classList.toggle("active",n===i));}
 dots.forEach(d=>d.addEventListener("click",()=>showSlide(Number(d.dataset.slide))));
@@ -95,7 +95,8 @@ joinButton:["விவசாயியாக பதிவு செய்க →"
 quickLinks:["விரைவு இணைப்புகள்","Quick Links"],accountLinks:["கணக்கு & பதிவு","Accounts & Registration"],helpLinks:["உதவி & தகவல்","Help & Information"],allProducts:["அனைத்து பொருட்களும் →","All Products →"]
 };
 function setLanguage(){document.documentElement.lang=isTamil?"ta":"en";document.getElementById("langButton").textContent=isTamil?"English":"தமிழ்";Object.entries(translations).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v[isTamil?0:1];});document.querySelectorAll("[data-ta][data-en]").forEach(el=>el.textContent=el.dataset[isTamil?"ta":"en"]);}
-document.getElementById("langButton").addEventListener("click",()=>{isTamil=!isTamil;setLanguage();});
+document.getElementById("langButton").addEventListener("click",()=>{isTamil=!isTamil;localStorage.setItem("jinna-farms-language",isTamil?"ta":"en");setLanguage();});
+setLanguage();
 async function loadHomeData(){
  const productBox=document.getElementById("featuredProducts");
  const {data:products,error}=await db.from("products").select("id,product_name,category,customer_price,base_price,price_per_kg,price_unit,quantity_value,quantity_unit,quantity_kg,ready_date,harvest_date,photo_url,availability_status").eq("status","approved").order("created_at",{ascending:false}).limit(8);
