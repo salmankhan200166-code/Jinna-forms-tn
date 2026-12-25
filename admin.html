@@ -188,6 +188,15 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <button class="refresh-btn" onclick="loadDeliveryPartners()">Refresh Delivery Partners / புதுப்பி</button>
 </div>
 
+<div id="recordDetailPanel" class="panel" hidden>
+<div class="panel-top">
+<h2 id="recordDetailTitle">Details / விவரங்கள்</h2>
+<button class="back-btn" onclick="showPanel(detailBackPanel)">← Back / பின்செல்</button>
+</div>
+<div id="recordDetailBody"></div>
+<div id="recordDetailActions" class="profile-actions"></div>
+</div>
+
 <div id="productsPanel" class="panel" hidden>
 <div class="panel-top">
 <h2>🌾 Products / பொருட்கள்</h2>
@@ -209,9 +218,39 @@ const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let adminRole = "";
 let selectedFarmer = null;
+let detailBackPanel = "homePanel";
+
+function openRecordDetails(title, lines, imageUrl, backPanel, actions){
+detailBackPanel=backPanel;
+document.getElementById("recordDetailTitle").textContent=title;
+const body=document.getElementById("recordDetailBody");
+body.replaceChildren();
+if(imageUrl){
+const image=document.createElement("img");
+image.src=imageUrl;
+image.alt=title;
+image.style.cssText="display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin:8px auto 16px";
+image.onerror=()=>{image.hidden=true;};
+body.appendChild(image);
+}
+const details=document.createElement("div");
+details.className="profile-details";
+details.textContent=lines.join("\\n");
+body.appendChild(details);
+const actionArea=document.getElementById("recordDetailActions");
+actionArea.replaceChildren();
+(actions||[]).forEach(action=>{
+const button=document.createElement("button");
+button.textContent=action.label;
+if(action.className)button.className=action.className;
+button.onclick=action.onClick;
+actionArea.appendChild(button);
+});
+showPanel("recordDetailPanel");
+}
 
 function showPanel(panelId,addHistory=true){
-["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","deliveryPartnersPanel"].forEach(id=>{
+["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","deliveryPartnersPanel","recordDetailPanel"].forEach(id=>{
 document.getElementById(id).hidden=(id!==panelId);
 });
 if(addHistory){
@@ -327,6 +366,15 @@ item.className="item";
 const name=document.createElement("h4");
 name.textContent=product.product_name||"Product / பொருள்";
 item.appendChild(name);
+const viewStock=document.createElement("button");
+viewStock.textContent="View Stock Details / இருப்பு விவரம் பார்க்க";
+viewStock.onclick=()=>openRecordDetails("📦 "+(product.product_name||"Product"),[
+"Uploaded / பதிவிட்ட அளவு: "+uploaded+" kg",
+"Booked / முன்பதிவு: "+booked+" kg",
+"Available / மீதமுள்ள இருப்பு: "+available+" kg",
+"Product ID / பொருள் எண்: "+product.id
+],null,"stockPanel");
+item.appendChild(viewStock);
 
 const details=document.createElement("p");
 details.textContent=
@@ -502,6 +550,18 @@ details.textContent="Name / பெயர்: "+(partner.full_name||"-")+
 "\nStatus / நிலை: "+(partner.status||"-")+
 "\nOnline / ஆன்லைன்: "+(partner.online?"Yes":"No");
 item.appendChild(details);
+const viewPartner=document.createElement("button");
+viewPartner.textContent="View Partner Profile / பங்குதாரர் விவரம் பார்க்க";
+viewPartner.onclick=()=>openRecordDetails("🚚 "+(partner.full_name||"Delivery Partner"),[
+"Mobile / கைபேசி: "+(partner.mobile||"-"),
+"Email / மின்னஞ்சல்: "+(partner.email||"-"),
+"Address / முகவரி: "+(partner.address||"-"),
+"Service Districts / சேவை மாவட்டங்கள்: "+(Array.isArray(partner.service_districts)?partner.service_districts.join(", "):partner.service_districts||"-"),
+"Status / நிலை: "+(partner.status||"-"),
+"Online / ஆன்லைன்: "+(partner.online?"Yes":"No"),
+"Registration ID / பதிவு எண்: "+partner.id
+],null,"deliveryPartnersPanel");
+item.appendChild(viewPartner);
 list.appendChild(item);
 });
 }
@@ -539,6 +599,19 @@ details.textContent=
 " | Quantity / அளவு: "+product.quantity_kg+" kg"+
 " | Harvest / அறுவடை: "+product.harvest_date;
 item.appendChild(details);
+const viewProduct=document.createElement("button");
+viewProduct.textContent="View Product Details / பொருள் விவரம் பார்க்க";
+viewProduct.onclick=()=>openRecordDetails("🌾 "+(product.product_name||"Product"),[
+"Price / விலை: ₹"+(product.price_per_kg??"-"),
+"Quantity / அளவு: "+(product.quantity_kg??"-")+" kg",
+"Harvest Date / அறுவடை தேதி: "+(product.harvest_date||"-"),
+"Status / நிலை: "+(product.status||"-"),
+"Product ID / பொருள் எண்: "+product.id
+],product.photo_url||null,"productsPanel",[
+{label:"Approve / அங்கீகரி",onClick:()=>updateProductStatus(product.id,"approved")},
+{label:"Reject / நிராகரி",className:"danger",onClick:()=>updateProductStatus(product.id,"rejected")}
+]);
+item.appendChild(viewProduct);
 
 if(product.photo_url){
 const img=document.createElement("img");
@@ -619,6 +692,24 @@ details.textContent=
 "\nPayment Status / பணம் செலுத்திய நிலை: "+booking.payment_status;
 
 item.appendChild(details);
+const viewBooking=document.createElement("button");
+viewBooking.textContent="View Booking Details / முன்பதிவு விவரம் பார்க்க";
+viewBooking.onclick=()=>openRecordDetails("🛒 Booking #"+booking.id,[
+"Customer / வாடிக்கையாளர்: "+(booking.customer_name||"-"),
+"Mobile / கைபேசி: "+(booking.customer_mobile||"-"),
+"Product ID / பொருள் எண்: "+booking.product_id,
+"Quantity / அளவு: "+booking.quantity_kg+" kg",
+"Total / மொத்தம்: ₹"+booking.total_amount,
+"Advance / முன்பணம்: ₹"+booking.advance_amount,
+"Balance / மீதம்: ₹"+booking.balance_amount,
+"Delivery Date / விநியோக தேதி: "+(booking.delivery_date||"-"),
+"Booking Status / முன்பதிவு நிலை: "+(booking.booking_status||"-"),
+"Payment Status / பணம் செலுத்திய நிலை: "+(booking.payment_status||"-")
+],null,"bookingsPanel",booking.booking_status==="pending"?[
+{label:"Confirm Booking / உறுதிசெய்",onClick:()=>updateBookingStatus(booking.id,"confirmed")},
+{label:"Reject Booking / நிராகரி",className:"danger",onClick:()=>updateBookingStatus(booking.id,"rejected")}
+]:[]);
+item.appendChild(viewBooking);
 
 if(booking.booking_status==="pending"){
 const actions=document.createElement("div");
