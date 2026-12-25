@@ -40,6 +40,10 @@
 <input id="vehicleNumber" placeholder="Vehicle registration number / வாகன எண்" required maxlength="20">
 <div class="otp-row"><input id="vehicleCapacity" type="number" min="0.1" step="0.1" placeholder="Capacity" required><select id="vehicleCapacityUnit"><option value="kg">kg</option><option value="tonne">tonne</option><option value="piece">items</option></select></div>
 <input id="vehicleDistricts" placeholder="Service districts, comma separated / மாவட்டங்கள்" required>
+<label>Driving Licence / ஓட்டுநர் உரிமம்</label><input id="vehicleDl" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required>
+<label>RC Book / வாகனப் பதிவு சான்று</label><input id="vehicleRc" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required>
+<label>Insurance / காப்பீடு</label><input id="vehicleInsurance" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required>
+<label>Permit (if applicable) / அனுமதி ஆவணம்</label><input id="vehiclePermit" type="file" accept="application/pdf,image/jpeg,image/png,image/webp">
 <button type="submit" class="secondary">Register Vehicle / வாகனத்தைப் பதிவு செய்</button>
 <p id="vehicleMessage" class="status"></p>
 </form>
@@ -65,7 +69,34 @@ async function loadPortalVehicles(){
  if(!data?.length){list.textContent="No vehicles registered yet / வாகனங்கள் இல்லை.";return;}
  data.forEach(v=>{const p=document.createElement("p");p.className="status";p.textContent=v.vehicle_type+" · "+v.vehicle_number+" · "+v.capacity_value+" "+v.capacity_unit+" · Verification: "+v.verification_status;list.appendChild(p);});
 }
-$("vehicleForm").onsubmit=async e=>{e.preventDefault();const districts=$("vehicleDistricts").value.split(",").map(x=>x.trim()).filter(Boolean);if(!districts.length)return;const payload={partner_id:portalEntityType==="partner"?portalEntityId:null,company_id:portalEntityType==="company"?portalEntityId:null,driver_user_id:portalUserId,vehicle_type:$("vehicleType").value.trim(),vehicle_number:$("vehicleNumber").value.trim().toUpperCase(),capacity_value:Number($("vehicleCapacity").value),capacity_unit:$("vehicleCapacityUnit").value,service_districts:districts,verification_status:"pending",available:false};const {error}=await db.from("partner_vehicles").insert(payload);$("vehicleMessage").textContent=error?"Vehicle registration failed: "+error.message:"Vehicle submitted for admin verification / நிர்வாகச் சரிபார்ப்புக்கு அனுப்பப்பட்டது.";if(!error){$("vehicleForm").reset();await loadPortalVehicles();}};
+async function uploadVehicleDoc(inputId,vehicleNumber,docType,required){
+ const file=$(inputId).files[0];if(!file){if(required)throw new Error(docType+" document is required.");return null;}
+ const allowed=["application/pdf","image/jpeg","image/png","image/webp"];
+ if(file.size>15*1024*1024||!allowed.includes(file.type))throw new Error("Each vehicle document must be PDF/JPG/PNG/WEBP and max 15 MB.");
+ const ext=file.type==="application/pdf"?"pdf":file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+ const path=portalUserId+"/"+vehicleNumber+"/"+docType+"-"+crypto.randomUUID()+"."+ext;
+ const {error}=await db.storage.from("vehicle_documents").upload(path,file,{upsert:false,contentType:file.type});
+ if(error)throw error;return path;
+}
+$("vehicleForm").onsubmit=async e=>{
+ e.preventDefault();
+ const districts=$("vehicleDistricts").value.split(",").map(x=>x.trim()).filter(Boolean);
+ if(!districts.length)return;
+ const vehicleNumber=$("vehicleNumber").value.trim().toUpperCase();
+ const message=$("vehicleMessage");message.textContent="Uploading documents...";
+ try{
+  const [dl,rc,insurance,permit]=await Promise.all([
+   uploadVehicleDoc("vehicleDl",vehicleNumber,"driving-licence",portalEntityType==="partner"),
+   uploadVehicleDoc("vehicleRc",vehicleNumber,"rc",true),
+   uploadVehicleDoc("vehicleInsurance",vehicleNumber,"insurance",true),
+   uploadVehicleDoc("vehiclePermit",vehicleNumber,"permit",false)
+  ]);
+  const payload={partner_id:portalEntityType==="partner"?portalEntityId:null,company_id:portalEntityType==="company"?portalEntityId:null,driver_user_id:portalUserId,vehicle_type:$("vehicleType").value.trim(),vehicle_number:vehicleNumber,capacity_value:Number($("vehicleCapacity").value),capacity_unit:$("vehicleCapacityUnit").value,service_districts:districts,dl_document_url:dl,rc_document_url:rc,insurance_document_url:insurance,permit_document_url:permit,verification_status:"pending",available:false};
+  const {error}=await db.from("partner_vehicles").insert(payload);if(error)throw error;
+  message.textContent="Vehicle and documents submitted for admin verification / வாகனமும் ஆவணங்களும் சரிபார்ப்புக்கு அனுப்பப்பட்டன.";
+  $("vehicleForm").reset();await loadPortalVehicles();
+ }catch(error){message.textContent="Submission failed: "+error.message;}
+};
 async function portalSendOtp(){
  const mobile=$("portalMobile").value.trim();
  if(!/^[6-9]\d{9}$/.test(mobile)){ $("portalMessage").textContent="Enter a valid 10 digit mobile number.";return;}
