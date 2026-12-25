@@ -241,13 +241,29 @@ async function loadProducts() {
       bookButton.disabled = true;
     }
 
+    const wishButton=document.createElement("button");
+    wishButton.type="button";
+    wishButton.className="book-button";
+    wishButton.style.marginTop="8px";
+    wishButton.style.background="#f3f6ed";
+    wishButton.style.color="#174d2b";
+    wishButton.textContent="♡ Wishlist / விருப்பப் பட்டியல்";
+    wishButton.onclick=async()=>{
+      const {data:sessionData}=await db.auth.getSession();
+      if(!sessionData.session){location.href="customer-login.html?returnTo="+encodeURIComponent(location.pathname+location.search);return;}
+      const {error}=await db.from("customer_wishlist").insert({user_id:sessionData.session.user.id,product_id:product.id});
+      if(error&&error.code!=="23505"){alert("Wishlist save failed / சேமிக்க முடியவில்லை: "+error.message);return;}
+      wishButton.textContent="♥ Saved / சேமிக்கப்பட்டது";
+      wishButton.disabled=true;
+    };
     card.append(
       name,
       category,
       price,
       quantity,
       harvest,
-      bookButton
+      bookButton,
+      wishButton
     );
 
     container.appendChild(card);
