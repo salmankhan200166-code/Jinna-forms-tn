@@ -22,6 +22,19 @@
 <input id="companyEmail" type="email" placeholder="மின்னஞ்சல் (விருப்பம்)"><textarea id="companyAddress" placeholder="நிறுவன முகவரி"></textarea>
 <div class="district-wrap"><button type="button" class="district-trigger" id="companyDistrictTrigger">சேவை மாவட்டங்களைத் தேர்வு செய்யவும் ▾</button><div class="district-list" id="companyDistrictList"></div><p id="companyDistrictSummary" class="status">மாவட்டங்கள் தேர்வு செய்யப்படவில்லை</p></div>
 <button id="companySubmit" disabled>நிறுவனப் பதிவைச் சமர்ப்பிக்கவும்</button></form></section>
+<section class="form-section" id="portalLogin">
+<h3>🔐 Partner / Company Login</h3>
+<input id="portalMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="Registered 10 digit mobile number">
+<button type="button" class="secondary" id="portalSendOtp">Send Login OTP / உள்நுழைவு OTP அனுப்பு</button>
+<div class="otp-row"><input id="portalOtp" inputmode="numeric" maxlength="6" placeholder="OTP"><button type="button" class="secondary" id="portalVerifyOtp">Verify & Login / சரிபார்த்து உள்நுழை</button></div>
+<p id="portalMessage" class="status" aria-live="polite"></p>
+</section>
+<section class="form-section" id="portalDashboard" hidden>
+<h3 id="portalName">Partner Dashboard</h3>
+<p id="portalStatus" class="status"></p>
+<div id="portalJobs"></div>
+<button type="button" class="secondary" id="portalLogout">Logout / வெளியேறு</button>
+</section>
 <p id="msg" class="note" aria-live="polite"></p><a href="index.html">முகப்புப் பக்கம்</a>
 </main>
 <script>
@@ -32,6 +45,39 @@ function setupDistricts(kind){const list=$(kind+"DistrictList");districts.forEac
 setupDistricts("partner");setupDistricts("company");
 $("partnerPhoto").onchange=e=>{const f=e.target.files[0];const p=$("partnerPhotoPreview");if(!f){p.hidden=true;return;}if(f.size>15*1024*1024){alert("புகைப்படம் 15 MB-க்கு குறைவாக இருக்க வேண்டும்.");e.target.value="";p.hidden=true;return;}if(!["image/jpeg","image/png","image/webp"].includes(f.type)){alert("JPG, PNG அல்லது WEBP புகைப்படம் மட்டும்.");e.target.value="";p.hidden=true;return;}p.src=URL.createObjectURL(f);p.hidden=false;};
 
+async function portalSendOtp(){
+ const mobile=$("portalMobile").value.trim();
+ if(!/^[6-9]\d{9}$/.test(mobile)){ $("portalMessage").textContent="Enter a valid 10 digit mobile number.";return;}
+ const {error}=await db.auth.signInWithOtp({phone:"+91"+mobile,options:{shouldCreateUser:false}});
+ $("portalMessage").textContent=error?"OTP could not be sent: "+error.message:"Login OTP sent. Check your SMS.";
+}
+async function portalVerifyOtp(){
+ const mobile=$("portalMobile").value.trim(),token=$("portalOtp").value.trim();
+ if(!token){$("portalMessage").textContent="Enter the OTP.";return;}
+ const {data,error}=await db.auth.verifyOtp({phone:"+91"+mobile,token,type:"sms"});
+ if(error){$("portalMessage").textContent="Verification failed: "+error.message;return;}
+ const uid=data.user.id;
+ let type="partner",recordResult=await db.from("delivery_partners").select("id,full_name,status,online,availability,service_districts").eq("auth_user_id",uid).maybeSingle();
+ if(!recordResult.data){type="company";recordResult=await db.from("transport_companies").select("id,company_name,status,service_districts").eq("auth_user_id",uid).maybeSingle();}
+ if(recordResult.error||!recordResult.data){$("portalMessage").textContent="No linked partner/company application found. Please contact Jinna Farms admin.";return;}
+ const record=recordResult.data;
+ $("portalLogin").hidden=true;$("portalDashboard").hidden=false;
+ $("portalName").textContent=type==="partner"?record.full_name:record.company_name;
+ $("portalStatus").textContent="Account status: "+record.status+" · Service districts: "+(record.service_districts||[]).join(", ");
+ if(type==="partner"){
+  const online=document.createElement("button");online.type="button";online.className="secondary";online.textContent=record.online?"Go Offline":"Go Online";
+  online.onclick=async()=>{const next=!record.online;const {error}=await db.from("delivery_partners").update({online:next}).eq("id",record.id);if(error){alert(error.message);return;}record.online=next;online.textContent=next?"Go Offline":"Go Online";};
+  $("portalDashboard").insertBefore(online,$("portalJobs"));
+ }
+ const query=type==="partner"?db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason").eq("partner_id",record.id):db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason").eq("company_id",record.id);
+ const jobs=await query.order("created_at",{ascending:false}).limit(100);
+ const box=$("portalJobs");box.replaceChildren();
+ if(jobs.error){box.textContent="Could not load jobs: "+jobs.error.message;return;}
+ if(!jobs.data?.length){box.textContent="No delivery jobs assigned yet / டெலிவரி வேலைகள் இன்னும் ஒதுக்கப்படவில்லை.";return;}
+ jobs.data.forEach(job=>{const card=document.createElement("div");card.className="status";card.style.cssText="padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:10px";card.textContent="Job #"+job.id+" · Booking #"+job.booking_id+" · "+job.status+" · Fee: ₹"+Number(job.agreed_fee||0).toFixed(2)+" · "+(job.fee_status||"");box.appendChild(card);});
+}
+$("portalSendOtp").onclick=portalSendOtp;$("portalVerifyOtp").onclick=portalVerifyOtp;
+$("portalLogout").onclick=async()=>{await db.auth.signOut();$("portalDashboard").hidden=true;$("portalLogin").hidden=false;$("portalMessage").textContent="Logged out.";};
 async function sendOtp(kind){const mobile=$(kind==="partner"?"mobile":"companyMobile").value.trim();if(!/^[6-9]\d{9}$/.test(mobile)){alert("சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடவும்.");return;}const {error}=await db.auth.signInWithOtp({phone:"+91"+mobile,options:{shouldCreateUser:true}});if(error){$(kind+"OtpStatus").textContent="OTP அனுப்ப முடியவில்லை: "+error.message+" (Supabase SMS Provider அமைப்பு தேவை)";return;}$(kind+"OtpStatus").textContent="OTP அனுப்பப்பட்டது. SMS-ல் வந்த எண்ணை உள்ளிடவும்.";}
 async function verifyOtp(kind){const mobile=$(kind==="partner"?"mobile":"companyMobile").value.trim();const token=$(kind==="partner"?"partnerOtp":"companyOtp").value.trim();if(!token){alert("OTP உள்ளிடவும்.");return;}const {data,error}=await db.auth.verifyOtp({phone:"+91"+mobile,token,type:"sms"});if(error){$(kind+"OtpStatus").textContent="OTP சரிபார்ப்பு தோல்வி: "+error.message;return;}verified[kind]=true;$(kind+"OtpStatus").textContent="கைபேசி எண் சரிபார்க்கப்பட்டது ✓";$(kind+"Submit").disabled=false;}
 $("sendPartnerOtp").onclick=()=>sendOtp("partner");$("verifyPartnerOtp").onclick=()=>verifyOtp("partner");$("sendCompanyOtp").onclick=()=>sendOtp("company");$("verifyCompanyOtp").onclick=()=>verifyOtp("company");
