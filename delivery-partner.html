@@ -129,6 +129,10 @@ async function portalVerifyOtp(){
  const jobRows=jobs.data||[];
  const jobDetailsResult=jobRows.length?await db.rpc("get_delivery_job_booking_details",{p_job_ids:jobRows.map(j=>j.id)}):{data:[]};
  const jobDetails=new Map((jobDetailsResult.data||[]).map(d=>[String(d.job_id),d]));
+ const bookingIds=[...new Set(jobRows.map(j=>j.booking_id))];
+ const feeQuotesResult=bookingIds.length?await db.from("fee_negotiations").select("id,booking_id,proposed_amount,status,note,created_at").eq("proposed_by","partner").in("booking_id",bookingIds).order("created_at",{ascending:false}):{data:[]};
+ const feeQuoteMap=new Map();
+ (feeQuotesResult.data||[]).forEach(q=>{if(!feeQuoteMap.has(String(q.booking_id)))feeQuoteMap.set(String(q.booking_id),q);});
  const completedJobs=jobRows.filter(j=>j.status==="delivered");
  const recordedFees=completedJobs.reduce((sum,j)=>sum+Number(j.agreed_fee||0),0);
  const pendingFees=completedJobs.filter(j=>j.fee_status!=="paid").reduce((sum,j)=>sum+Number(j.agreed_fee||0),0);
@@ -149,6 +153,20 @@ async function portalVerifyOtp(){
   const details=document.createElement("p");
   const renderDetails=()=>{const booking=jobDetails.get(String(job.id));details.textContent="Job #"+job.id+" · Booking #"+job.booking_id+" · "+job.status+" · Fee: ₹"+Number(job.agreed_fee||0).toFixed(2)+" · "+(job.fee_status||"")+(booking?" · "+(booking.product_name||"Product")+" · "+(booking.customer_name||"")+" · "+[booking.delivery_mobile,booking.delivery_address,booking.delivery_village,booking.delivery_district,booking.delivery_pincode].filter(Boolean).join(", "):"");};
   renderDetails();card.appendChild(details);
+  const quote=feeQuoteMap.get(String(job.booking_id));
+  if(quote){const quoteInfo=document.createElement("p");quoteInfo.textContent="Delivery fee quote: ₹"+Number(quote.proposed_amount||0).toFixed(2)+" · "+quote.status;card.appendChild(quoteInfo);}
+  if(job.fee_status==="negotiating"&&(!quote||quote.status==="rejected")){
+   const quoteButton=document.createElement("button");quoteButton.type="button";quoteButton.className="secondary";quoteButton.textContent="Propose Delivery Fee / டெலிவரி கட்டணம் முன்மொழி";
+   quoteButton.onclick=async()=>{
+    const amount=Number(prompt("Enter proposed delivery fee (₹):",""));if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid fee amount.");return;}
+    const note=prompt("Optional note:","")||null;
+    const {error}=await db.from("fee_negotiations").insert({booking_id:job.booking_id,proposed_by:"partner",proposed_amount:amount,note,status:"pending"});
+    if(error){alert("Quote submission failed: "+error.message);return;}
+    quoteButton.disabled=true;quoteButton.textContent="Quote Sent for Admin Approval";
+    alert("Delivery fee quote sent to owner for approval.");
+   };
+   card.appendChild(quoteButton);
+  }
   const action=document.createElement("button");action.type="button";action.className="secondary";
   const setAction=()=>{
    const next=job.status==="offered"||job.status==="assigned"||job.status==="pending"?"accepted":job.status==="accepted"?"picked_up":job.status==="picked_up"?"delivered":null;
