@@ -129,6 +129,7 @@ async function loadProducts() {
 
   const params = new URLSearchParams(window.location.search);
   const selectedCategory = params.get("category");
+  const searchTerm = (params.get("search") || "").trim();
 
   let query = db
     .from("products")
@@ -137,6 +138,9 @@ async function loadProducts() {
 
   if (selectedCategory) {
     query = query.ilike("category", selectedCategory);
+  }
+  if (searchTerm) {
+    query = query.ilike("product_name", "%" + searchTerm + "%");
   }
 
   const { data, error } = await query
