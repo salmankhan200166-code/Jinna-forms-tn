@@ -366,7 +366,7 @@ async function bookProduct(product) {
     String(now.getDate()).padStart(2, "0")
   ].join("-");
 
-  const harvestDate = product.harvest_date || today;
+  const harvestDate = product.ready_date || product.harvest_date || today;
   dateInput.min = harvestDate > today ? harvestDate : today;
 
   function calculateAmount() {
@@ -426,7 +426,8 @@ async function bookProduct(product) {
     button.textContent = "Please wait... / காத்திருக்கவும்...";
 
     const { data: sessionData } = await db.auth.getSession();
-    const currentUserId = sessionData.session?.user?.id;\n    if (!currentUserId) { alert("Order செய்ய Login அவசியம். / Please login to place an order."); window.location.href = "customer-login.html"; return; }
+    const currentUserId = sessionData.session?.user?.id;
+    if (!currentUserId) { alert("Order செய்ய Login அவசியம். / Please login to place an order."); window.location.href = "customer-login.html"; return; }
     const { error } = await db.from("booking").insert([{
       customer_user_id: currentUserId,
       product_id: product.id,
