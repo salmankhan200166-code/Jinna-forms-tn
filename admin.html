@@ -601,7 +601,12 @@ area.append(photo,name,details);
 const actions=document.createElement("div");
 actions.className="profile-actions";
 
-if(farmer.status!=="approved"){
+if(adminRole!=="owner"){
+const note=document.createElement("p");
+note.className="farmer-card-status";
+note.textContent="Owner approval required / உரிமையாளர் மட்டுமே விவசாயி பதிவை அங்கீகரிக்க அல்லது நிராகரிக்க முடியும்.";
+actions.appendChild(note);
+}else if(farmer.status!=="approved"){
 const approve=document.createElement("button");
 approve.textContent="Approve / அங்கீகரி";
 approve.onclick=()=>updateFarmerStatus(farmer.id,"approved");
