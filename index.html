@@ -96,7 +96,23 @@ joinText:["உங்கள் விளைபொருட்களை ஆன்�
 joinButton:["விவசாயியாக பதிவு செய்க →","Register as a Farmer →"],footerTag:["விவசாயியும் வாடிக்கையாளரும் இணையும் நம்பிக்கையான சந்தை.","A trusted marketplace connecting farmers and customers."],
 quickLinks:["விரைவு இணைப்புகள்","Quick Links"],accountLinks:["கணக்கு & பதிவு","Accounts & Registration"],helpLinks:["உதவி & தகவல்","Help & Information"],allProducts:["அனைத்து பொருட்களும் →","All Products →"]
 };
-function setLanguage(){document.documentElement.lang=isTamil?"ta":"en";document.getElementById("langButton").textContent=isTamil?"English":"தமிழ்";Object.entries(translations).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v[isTamil?0:1];});document.querySelectorAll("[data-ta][data-en]").forEach(el=>el.textContent=el.dataset[isTamil?"ta":"en"]);}
+const slashOriginals=new WeakMap();
+function applySlashLanguage(){
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let node;
+ while(node=walker.nextNode()){
+  const parent=node.parentElement;
+  if(!parent||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/i.test(parent.tagName))continue;
+  if(!slashOriginals.has(node))slashOriginals.set(node,node.nodeValue);
+  const original=slashOriginals.get(node);
+  if(!/[\\u0B80-\\u0BFF]/.test(original))continue;
+  const parts=original.split(/\\s*\\/\\s*/);
+  if(parts.length<2)continue;
+  const selected=(parts.find(part=>isTamil?/[\\u0B80-\\u0BFF]/.test(part):!/[\\u0B80-\\u0BFF]/.test(part))||original).trim();
+  if(node.nodeValue!==selected)node.nodeValue=selected;
+ }
+}
+function setLanguage(){document.documentElement.lang=isTamil?"ta":"en";document.getElementById("langButton").textContent=isTamil?"English":"தமிழ்";Object.entries(translations).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v[isTamil?0:1];});document.querySelectorAll("[data-ta][data-en]").forEach(el=>el.textContent=el.dataset[isTamil?"ta":"en"]);applySlashLanguage();}
 document.getElementById("langButton").addEventListener("click",()=>{isTamil=!isTamil;localStorage.setItem("jinna-farms-language",isTamil?"ta":"en");setLanguage();});
 setLanguage();
 async function loadHomeData(){
