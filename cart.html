@@ -20,7 +20,7 @@ function readCart(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");retu
 function saveCart(v){localStorage.setItem(KEY,JSON.stringify(v));}
 async function renderCart(){
  const {data:sessionData}=await db.auth.getSession();
- if(!sessionData.session){location.href="customer-login.html?returnTo="+encodeURIComponent("cart.html");return;}
+ if(!sessionData.session){location.href="customer-login.html?returnTo="+encodeURIComponent("/cart.html");return;}
  const box=document.getElementById("cartItems"),cart=readCart();box.replaceChildren();
  if(!cart.length){box.innerHTML='<div class="empty">Your cart is empty / உங்கள் கூடை காலியாக உள்ளது.<p><a class="btn" href="customer-harvest.html">Browse Products / பொருட்களைப் பார்க்க</a></p></div>';return;}
  const ids=cart.map(x=>Number(x.product_id)).filter(Number.isFinite);
