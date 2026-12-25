@@ -591,8 +591,8 @@ if(!data||data.length===0){list.textContent="No delivery partner registrations y
 data.forEach(partner=>{
 const card=document.createElement("button");card.type="button";card.className="farmer-card";
 const avatar=document.createElement("div");avatar.className="farmer-avatar";
-avatar.style.cssText="display:grid;place-items:center;font-size:25px;font-weight:bold;color:#174d2b";
-avatar.textContent=(partner.full_name||"D").trim().charAt(0).toUpperCase();
+avatar.style.cssText="display:grid;place-items:center;font-size:25px;font-weight:bold;color:#174d2b;overflow:hidden";
+if(partner.profile_photo_url){const img=document.createElement("img");img.src=partner.profile_photo_url;img.alt="";img.className="farmer-avatar";avatar.appendChild(img);}else{avatar.textContent=(partner.full_name||"D").trim().charAt(0).toUpperCase();}
 const info=document.createElement("div");
 const name=document.createElement("div");name.className="farmer-card-name";name.textContent=partner.full_name||"Delivery Partner";
 const status=document.createElement("div");status.className="farmer-card-status";
