@@ -89,7 +89,7 @@ async function loadWishlist(){
   const info=document.createElement("div");info.className="muted";info.textContent="₹"+Number(p.customer_price||p.price_per_kg||0).toFixed(2)+" / "+(p.price_unit||"kg")+" · Ready: "+(p.ready_date||p.harvest_date||"-");
   const link=document.createElement("a");link.href="customer-harvest.html";link.className="btn";link.style.display="inline-block";link.style.marginTop="8px";link.style.textDecoration="none";link.textContent="View Product / பொருளைப் பார்க்க";
   const remove=document.createElement("button");remove.className="btn";remove.style.margin="8px";remove.style.background="#8b3939";remove.textContent="Remove / நீக்கு";
-  remove.onclick=async()=>{const {error}=await db.from("customer_wishlist").delete().eq("id",item.id).eq("user_id",currentUser.id);if(error){alert(error.message);return;}await loadWishlist();await loadSupportTickets();};
+  remove.onclick=async()=>{const {error}=await db.from("customer_wishlist").delete().eq("id",item.id).eq("user_id",currentUser.id);if(error){alert(error.message);return;}await loadWishlist();};
   card.append(title,info,link,remove);list.appendChild(card);
  });
 }
@@ -119,7 +119,7 @@ async function loadAddresses(){
  $("profileInfo").textContent=[p.data?.mobile||currentUser.phone,p.data?.email||currentUser.email].filter(Boolean).join(" • ");
  $("editName").value=p.data?.full_name||"";
  $("editMobile").value=p.data?.mobile||"";
- await loadAddresses();await loadWishlist();
+ await loadAddresses();await loadWishlist();await loadSupportTickets();
  const r=await db.from("booking").select("id,product_id,customer_mobile,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date,created_at").eq("customer_user_id",currentUser.id).order("created_at",{ascending:false});
  const list=$("orders");list.replaceChildren();
  if(r.error){list.innerHTML='<div class="empty">முன்பதிவு விவரங்களை இப்போது ஏற்ற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.</div>';return;}
