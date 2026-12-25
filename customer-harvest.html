@@ -334,7 +334,7 @@ async function bookProduct(product) {
           placeholder="10 digit mobile number / 10 இலக்க எண்"
           style="width:100%;padding:11px;margin:6px 0 14px;">
 
-        <label>Booking Quantity (kg) / முன்பதிவு அளவு (கிலோ)</label>
+        <label>Booking Quantity (${product.quantity_unit || "kg"}) / முன்பதிவு அளவு (${product.quantity_unit || "kg"})</label>
         <input id="bookingQty" type="number" min="0.1"
           step="0.1" required
           placeholder="Quantity in kg / அளவு"
