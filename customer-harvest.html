@@ -132,7 +132,7 @@ async function loadProducts() {
 
   let query = db
     .from("products")
-    .select("id, farmer_id, product_name, category, price_per_kg, quantity_kg, harvest_date, photo_url")
+    .select("id, farmer_id, product_name, category, price_per_kg, base_price, customer_price, platform_margin, quantity_kg, harvest_date, ready_date, photo_url, price_unit, quantity_value, quantity_unit, availability_status")
     .eq("status", "approved");
 
   if (selectedCategory) {
@@ -210,8 +210,9 @@ async function loadProducts() {
       "Category / வகை: " + product.category;
 
     const price = document.createElement("p");
-    price.textContent =
-      "Price / விலை: ₹" + product.price_per_kg + " / kg";
+    const customerUnitPrice = Number(product.customer_price || (Number(product.price_per_kg) * 1.10));
+    const unitLabel = product.price_unit || "kg";
+    price.textContent = "Price / விலை: ₹" + customerUnitPrice.toFixed(2) + " / " + unitLabel + " (Jinna Farms 10% included)";
 
     const quantity = document.createElement("p");
     quantity.style.fontWeight = "bold";
@@ -297,9 +298,9 @@ async function bookProduct(product) {
         <input id="totalAmount" type="text" readonly
           style="width:100%;padding:11px;margin:6px 0 14px;background:#eee;">
 
-        <label>Advance Amount / முன்பணம் (₹)</label>
+        <label>Jinna Farms Booking Advance (10%) / முன்பணம் (₹)</label>
         <input id="advanceAmount" type="number" min="0"
-          step="0.01" value="0" required
+          step="0.01" readonly required
           style="width:100%;padding:11px;margin:6px 0 14px;">
 
         <label>Balance Amount / மீதித் தொகை (₹)</label>
@@ -336,7 +337,9 @@ async function bookProduct(product) {
 
   $("bookingProduct").textContent = product.product_name;
 
-  const price = Number(product.price_per_kg);
+  const basePrice = Number(product.base_price || product.price_per_kg);
+  const price = Number(product.customer_price || (basePrice * 1.10));
+  const platformAmountPerUnit = Number(product.platform_margin || (basePrice * 0.10));
   const available = Number(product.remaining_quantity);
 
   $("availableStock").textContent =
@@ -357,8 +360,8 @@ async function bookProduct(product) {
   function calculateAmount() {
     const qty = Number($("bookingQty").value) || 0;
     const total = qty * price;
-    const advance = Number($("advanceAmount").value) || 0;
-
+    const advance = qty * platformAmountPerUnit;
+    $("advanceAmount").value = advance.toFixed(2);
     $("totalAmount").value = total.toFixed(2);
     $("balanceAmount").value = (total - advance).toFixed(2);
   }
@@ -377,8 +380,8 @@ async function bookProduct(product) {
     const mobile = $("customerMobile").value.trim();
     const qty = Number($("bookingQty").value);
     const total = qty * price;
-    const advance = Number($("advanceAmount").value);
-    const balance = total - advance;
+    const advance = qty * platformAmountPerUnit;
+    const balance = qty * basePrice;
     const deliveryDate = dateInput.value;
 
     if (!name) {
@@ -396,8 +399,8 @@ async function bookProduct(product) {
       return;
     }
 
-    if (!Number.isFinite(advance) || advance < 0 || advance > total) {
-      alert("Advance cannot exceed total amount / முன்பணம் மொத்த தொகையை விட அதிகமாக இருக்கக்கூடாது");
+    if (!Number.isFinite(advance) || advance <= 0 || advance > total || Math.abs(advance - qty * platformAmountPerUnit) > 0.02) {
+      alert("Booking advance is fixed at Jinna Farms 10% / முன்பணம் Jinna Farms 10% ஆக நிர்ணயிக்கப்பட்டுள்ளது");
       return;
     }
 
@@ -416,13 +419,18 @@ async function bookProduct(product) {
       customer_name: name,
       customer_mobile: mobile,
       quantity_kg: qty,
+      quantity_value: qty,
+      quantity_unit: product.quantity_unit || "kg",
       total_amount: total,
+      product_base_amount: balance,
+      platform_amount: advance,
       advance_amount: advance,
       balance_amount: balance,
       delivery_date: deliveryDate,
       booking_status: "pending",
       payment_status: "pending",
       payment_method: "not_selected",
+      delivery_mode: "farmer_pickup",
       refund_status: "not_applicable"
     }]);
 
