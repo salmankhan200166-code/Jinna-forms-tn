@@ -178,7 +178,7 @@ async function loadHomeOffers(){
 }
 async function loadHomeReviews(){
  const area=document.getElementById("reviewList");if(!area)return;
- const {data,error}=await db.from("reviews").select("rating,review_text,created_at").eq("status","visible").not("review_text","is",null).order("created_at",{ascending:false}).limit(6);
+ const {data,error}=await db.from("reviews").select("rating,review_text,photo_url,created_at").eq("status","visible").not("review_text","is",null).order("created_at",{ascending:false}).limit(6);
  area.replaceChildren();
  if(error||!data?.length){area.textContent=isTamil?"மதிப்பீடுகள் விரைவில் இங்கே காட்டப்படும்.":"Customer reviews will appear here after verified purchases.";return;}
  const grid=document.createElement("div");grid.className="review-grid";
@@ -187,7 +187,7 @@ async function loadHomeReviews(){
   const stars=document.createElement("div");stars.className="stars";stars.textContent="★".repeat(Math.max(0,Math.min(5,Number(review.rating)||0)))+"☆".repeat(5-Math.max(0,Math.min(5,Number(review.rating)||0)));
   const body=document.createElement("p");body.textContent=review.review_text||"";
   const meta=document.createElement("small");meta.textContent="Verified customer · "+(review.created_at?new Date(review.created_at).toLocaleDateString("en-IN"):"");
-  card.append(stars,body,meta);grid.appendChild(card);
+  if(review.photo_url){const img=document.createElement("img");img.src=db.storage.from("review_photos").getPublicUrl(review.photo_url).data.publicUrl;img.alt="Verified customer review photo";img.loading="lazy";img.style.cssText="width:100%;max-height:180px;object-fit:cover;border-radius:9px;margin-top:8px";card.appendChild(img);}card.append(stars,body,meta);grid.appendChild(card);
  });
  area.appendChild(grid);
 }
