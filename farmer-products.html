@@ -14,6 +14,11 @@
 <button id="loginBtn">Login / உள்நுழை</button><button id="signupBtn" type="button">Create Account / புதிய கணக்கு</button>
 <p class="muted">உங்கள் Farmer Registration-ல் கொடுத்த அதே email பயன்படுத்தவும். Email verification தேவைப்பட்டால் inbox-ஐப் பார்க்கவும்.</p><p id="authMsg" class="notice"></p>
 </section>
+<section class="panel" id="farmerOrdersPanel" hidden>
+<h2>Customer Orders / வாடிக்கையாளர் ஆர்டர்கள்</h2>
+<div id="farmerOrders">Loading...</div>
+<button type="button" class="secondary" id="refreshFarmerOrders">Refresh Orders / புதுப்பி</button>
+</section>
 <section class="panel" id="farmerReportPanel" hidden>
 <h2>Sales & Earnings Report / விற்பனை மற்றும் வருமான அறிக்கை</h2>
 <div id="farmerReportList">Loading...</div>
@@ -52,10 +57,28 @@ const $=id=>document.getElementById(id);
 const today=new Date();$("readyDate").min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
 function pricePreview(){const p=Number($("price").value)||0;$("pricePreview").textContent="Customer price: ₹"+(p*1.1).toFixed(2)+" / "+$("priceUnit").value+" (includes 10% Jinna Farms)";}
 $("price").addEventListener("input",pricePreview);$("priceUnit").addEventListener("change",pricePreview);
-async function linkFarmer(){const {data,error}=await db.rpc("link_farmer_account");if(error)throw error;farmerId=data;const q=await db.from("Farmer").select("farmer_name,status").eq("id",farmerId).single();if(q.error)throw q.error;farmer=q.data;if(farmer.status!=="approved")throw new Error("Farmer approval is required before uploading products.");$("farmerWelcome").textContent="Welcome, "+farmer.farmer_name;$("authPanel").classList.add("hidden");$("dashPanel").classList.remove("hidden");await loadMyProducts();await loadFarmerStats();await loadFarmerReport();}
+async function linkFarmer(){const {data,error}=await db.rpc("link_farmer_account");if(error)throw error;farmerId=data;const q=await db.from("Farmer").select("farmer_name,status").eq("id",farmerId).single();if(q.error)throw q.error;farmer=q.data;if(farmer.status!=="approved")throw new Error("Farmer approval is required before uploading products.");$("farmerWelcome").textContent="Welcome, "+farmer.farmer_name;$("authPanel").classList.add("hidden");$("dashPanel").classList.remove("hidden");await loadMyProducts();await loadFarmerStats();await loadFarmerReport();await loadFarmerOrders();}
 async function login(){const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await linkFarmer();}
 $("loginBtn").onclick=async()=>{try{$("authMsg").textContent="Signing in...";await login();}catch(e){$("authMsg").textContent=e.message;}};
 $("signupBtn").onclick=async()=>{try{const {data,error}=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value});if(error)throw error;$("authMsg").textContent=data.session?"Account created. Linking farmer...":"Account created. Email verification link sent. Verify, then login.";if(data.session)await linkFarmer();}catch(e){$("authMsg").textContent=e.message;}};
+async function loadFarmerOrders(){
+ const panel=$("farmerOrdersPanel");panel.hidden=false;
+ const box=$("farmerOrders");box.textContent="Loading orders...";
+ const {data,error}=await db.rpc("get_farmer_orders");
+ box.replaceChildren();
+ if(error){box.textContent="Orders unavailable: "+error.message;return;}
+ if(!data?.length){box.textContent="No customer orders yet / ஆர்டர்கள் இல்லை.";return;}
+ data.forEach(order=>{
+  const card=document.createElement("div");card.className="notice";
+  const detail=document.createElement("p");detail.textContent="#"+order.booking_id+" · "+(order.product_name||"Product")+" · Customer: "+(order.customer_name||"-")+" · Qty: "+order.quantity_kg+" kg · Total: ₹"+Number(order.total_amount||0).toFixed(2)+" · Status: "+order.booking_status;
+  card.appendChild(detail);
+  if(order.booking_status==="confirmed"){
+   ["accepted","rejected"].forEach(next=>{const btn=document.createElement("button");btn.type="button";btn.className="secondary";btn.style.marginRight="8px";btn.textContent=next==="accepted"?"Accept Order / ஏற்க":"Reject Order / நிராகரி";btn.onclick=async()=>{if(!confirm("Set order to "+next+"?"))return;const {data:ok,error}=await db.rpc("farmer_update_booking",{p_booking_id:order.booking_id,p_new_status:next});if(error){alert(error.message);return;}if(!ok){alert("Order status could not be changed.");return;}await loadFarmerOrders();};card.appendChild(btn);});
+  }
+  box.appendChild(card);
+ });
+}
+$("refreshFarmerOrders").onclick=loadFarmerOrders;
 let farmerReportRows=[];
 async function loadFarmerReport(){
  const panel=$("farmerReportPanel");panel.hidden=false;
