@@ -38,4 +38,45 @@ $("sendPartnerOtp").onclick=()=>sendOtp("partner");$("verifyPartnerOtp").onclick
 $("mobile").oninput=()=>{verified.partner=false;$("partnerSubmit").disabled=true;};$("companyMobile").oninput=()=>{verified.company=false;$("companySubmit").disabled=true;};
 $("apply").onsubmit=async e=>{e.preventDefault();if(!verified.partner)return alert("முதலில் கைபேசி OTP சரிபார்க்கவும்.");if(!selections.partner.size)return alert("குறைந்தது ஒரு சேவை மாவட்டத்தைத் தேர்வு செய்யவும்.");let profilePhotoUrl=null;const photoFile=$("partnerPhoto").files[0];if(photoFile){if(photoFile.size>15*1024*1024)return alert("புகைப்படம் 15 MB-க்கு குறைவாக இருக்க வேண்டும்.");if(!["image/jpeg","image/png","image/webp"].includes(photoFile.type))return alert("JPG, PNG அல்லது WEBP புகைப்படம் மட்டும் பதிவேற்றவும்.");const {data:userData,error:userError}=await db.auth.getUser();if(userError||!userData.user)return alert("மீண்டும் OTP சரிபார்த்து முயற்சிக்கவும்.");const ext=photoFile.type==="image/png"?"png":photoFile.type==="image/webp"?"webp":"jpg";const path=userData.user.id+"/"+crypto.randomUUID()+"."+ext;const {error:uploadError}=await db.storage.from("delivery_partner_profiles").upload(path,photoFile,{contentType:photoFile.type,upsert:false});if(uploadError)return $("msg").textContent="புகைப்படப் பதிவேற்றம் தோல்வி: "+uploadError.message;profilePhotoUrl=db.storage.from("delivery_partner_profiles").getPublicUrl(path).data.publicUrl;}const r=await db.from("delivery_partners").insert({full_name:$("name").value.trim(),mobile:$("mobile").value.trim(),email:$("email").value.trim()||null,address:$("address").value.trim(),service_districts:[...selections.partner],profile_photo_url:profilePhotoUrl,status:"pending",online:false});$("msg").textContent=r.error?"பதிவு தோல்வி: "+r.error.message:"பதிவு வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது. நிர்வாகச் சரிபார்ப்பு நிலுவையில் உள்ளது.";};
 $("company").onsubmit=async e=>{e.preventDefault();if(!verified.company)return alert("முதலில் நிறுவன கைபேசி OTP சரிபார்க்கவும்.");if(!selections.company.size)return alert("குறைந்தது ஒரு சேவை மாவட்டத்தைத் தேர்வு செய்யவும்.");const r=await db.from("transport_companies").insert({company_name:$("companyName").value.trim(),contact_name:$("contact").value.trim(),mobile:$("companyMobile").value.trim(),email:$("companyEmail").value.trim()||null,address:$("companyAddress").value.trim(),service_districts:[...selections.company],status:"pending"});$("msg").textContent=r.error?"பதிவு தோல்வி: "+r.error.message:"நிறுவனப் பதிவு வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது. நிர்வாகச் சரிபார்ப்பு நிலுவையில் உள்ளது.";};
-</script></body></html>
+</script><style id="jf-theme-style">
+html[data-jf-theme="dark"]{color-scheme:dark}
+html[data-jf-theme="dark"] body{background:#101a14!important;color:#e7eee8!important}
+html[data-jf-theme="dark"] header,html[data-jf-theme="dark"] nav,html[data-jf-theme="dark"] main,html[data-jf-theme="dark"] section,html[data-jf-theme="dark"] article,html[data-jf-theme="dark"] .container,html[data-jf-theme="dark"] .card,html[data-jf-theme="dark"] .panel,html[data-jf-theme="dark"] .form-box,html[data-jf-theme="dark"] .dashboard-card,html[data-jf-theme="dark"] .product-card,html[data-jf-theme="dark"] .farmer,html[data-jf-theme="dark"] .modal-content{background-color:#19271e!important;color:#e7eee8!important;border-color:#34483a!important}
+html[data-jf-theme="dark"] h1,html[data-jf-theme="dark"] h2,html[data-jf-theme="dark"] h3,html[data-jf-theme="dark"] h4,html[data-jf-theme="dark"] label,html[data-jf-theme="dark"] p,html[data-jf-theme="dark"] small,html[data-jf-theme="dark"] span{border-color:#34483a}
+html[data-jf-theme="dark"] input,html[data-jf-theme="dark"] select,html[data-jf-theme="dark"] textarea{background:#101a14!important;color:#f2f5f2!important;border-color:#526456!important}
+html[data-jf-theme="dark"] a:not(.btn-primary):not(.product-cta){color:#d8bd78}
+html[data-jf-theme="dark"] table,html[data-jf-theme="dark"] th,html[data-jf-theme="dark"] td{background-color:#19271e!important;color:#e7eee8!important;border-color:#34483a!important}
+#jf-theme-toggle{position:fixed;right:16px;bottom:16px;z-index:99999;border:1px solid #d8bd78;border-radius:999px;background:#123d27;color:#fff;padding:10px 15px;font:600 13px/1.2 Arial,sans-serif;box-shadow:0 5px 20px #0003;cursor:pointer}
+html[data-jf-theme="dark"] #jf-theme-toggle{background:#d8bd78;color:#172b20}
+@media(max-width:480px){#jf-theme-toggle{right:10px;bottom:10px;padding:9px 12px;font-size:12px}}
+</style>
+<script id="jf-theme-script">
+(function(){
+  const key="jinna-farms-theme";
+  const saved=localStorage.getItem(key);
+  const initial=saved==="dark"?"dark":"light";
+  document.documentElement.setAttribute("data-jf-theme",initial);
+  function addToggle(){
+    if(document.getElementById("jf-theme-toggle"))return;
+    const btn=document.createElement("button");
+    btn.id="jf-theme-toggle";
+    btn.type="button";
+    function paint(){
+      const dark=document.documentElement.getAttribute("data-jf-theme")==="dark";
+      btn.textContent=dark?"☀️ Light / வெளிச்சம்":"🌙 Dark / இருள்";
+      btn.setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme");
+    }
+    btn.addEventListener("click",function(){
+      const next=document.documentElement.getAttribute("data-jf-theme")==="dark"?"light":"dark";
+      document.documentElement.setAttribute("data-jf-theme",next);
+      localStorage.setItem(key,next);
+      paint();
+    });
+    document.body.appendChild(btn);
+    paint();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addToggle);else addToggle();
+})();
+</script>
+</body>
+</html>
