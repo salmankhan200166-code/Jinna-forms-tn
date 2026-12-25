@@ -221,6 +221,18 @@ if(!element.dataset.ta)element.dataset.ta=element.innerText;
 element.innerText=tamil?element.dataset.ta:element.dataset.en;
 });
 }
-// Keep Tamil as the initial language; button always shows the language to switch to.\ndocument.getElementById("langButton").innerText="English";\ndocument.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>{document.getElementById("mainNav").classList.remove("open");document.getElementById("menuToggle").setAttribute("aria-expanded","false");}));\n</script>
+// Keep Tamil as the initial language; button always shows the language to switch to.
+document.getElementById("langButton").innerText="English";
+function toggleMenu(){
+  const nav=document.getElementById("mainNav");
+  const button=document.getElementById("menuToggle");
+  const isOpen=nav.classList.toggle("open");
+  button.setAttribute("aria-expanded",String(isOpen));
+}
+document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>{
+  document.getElementById("mainNav").classList.remove("open");
+  document.getElementById("menuToggle").setAttribute("aria-expanded","false");
+}));
+</script>
 </body>
 </html>
