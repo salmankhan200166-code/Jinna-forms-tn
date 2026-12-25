@@ -68,7 +68,7 @@ const db=supabase.createClient("https://kjjhvpcpkswrrsfgtifp.supabase.co","sb_pu
 const $=id=>document.getElementById(id);
 const statusText=s=>({pending:"நிர்வாக உறுதிப்படுத்தல் நிலுவையில்",confirmed:"உறுதி செய்யப்பட்டது",rejected:"நிராகரிக்கப்பட்டது",cancelled:"ரத்து செய்யப்பட்டது",completed:"நிறைவு பெற்றது",delivered:"வழங்கப்பட்டது"}[String(s||"").toLowerCase()]||s||"நிலை புதுப்பிக்கப்படவில்லை");
 const money=v=>"₹"+Number(v||0).toLocaleString("en-IN",{maximumFractionDigits:2});
-let currentUser=null;
+let currentUser=null,customerRecordId=null;
 async function loadLoginHistory(){
  const area=$("loginHistory");if(!area)return;
  const {data,error}=await db.from("customer_login_history").select("device_info,is_new_device,login_at").eq("user_id",currentUser.id).order("login_at",{ascending:false}).limit(20);
@@ -113,7 +113,7 @@ async function loadWishlist(){
 }
 async function loadAddresses(){
  const list=$("addressList");
- const {data,error}=await db.from("customer_addresses").select("id,label,recipient_name,mobile,address,village,district,pincode,is_default,created_at").eq("customer_id",currentUser.id).order("is_default",{ascending:false}).order("created_at",{ascending:false});
+ const {data,error}=await db.from("customer_addresses").select("id,label,recipient_name,mobile,address,village,district,pincode,is_default,created_at").eq("customer_id",customerRecordId).order("is_default",{ascending:false}).order("created_at",{ascending:false});
  list.replaceChildren();
  if(error){list.textContent="முகவரிகளை ஏற்ற முடியவில்லை / Could not load addresses: "+error.message;return;}
  if(!data?.length){list.innerHTML='<div class="empty">முகவரி இன்னும் சேர்க்கப்படவில்லை / No saved addresses yet.</div>';return;}
@@ -124,7 +124,7 @@ async function loadAddresses(){
   details.textContent=[a.recipient_name,a.mobile,a.address,a.village,a.district,a.pincode].filter(Boolean).join(" · ");
   card.append(title,details);
   const actions=document.createElement("div");actions.style.marginTop="8px";
-  if(!a.is_default){const make=document.createElement("button");make.className="btn";make.textContent="Set Default / முதன்மையாக்கு";make.onclick=async()=>{const clear=await db.from("customer_addresses").update({is_default:false}).eq("customer_id",currentUser.id);if(clear.error){alert(clear.error.message);return;}const set=await db.from("customer_addresses").update({is_default:true}).eq("id",a.id).eq("customer_id",currentUser.id);if(set.error){alert(set.error.message);return;}await loadAddresses();};actions.appendChild(make);}
+  if(!a.is_default){const make=document.createElement("button");make.className="btn";make.textContent="Set Default / முதன்மையாக்கு";make.onclick=async()=>{const clear=await db.from("customer_addresses").update({is_default:false}).eq("customer_id",currentUser.id);if(clear.error){alert(clear.error.message);return;}const set=await db.from("customer_addresses").update({is_default:true}).eq("id",a.id).eq("customer_id",customerRecordId);if(set.error){alert(set.error.message);return;}await loadAddresses();};actions.appendChild(make);}
   const remove=document.createElement("button");remove.className="btn";remove.style.background="#8b3939";remove.style.marginLeft="8px";remove.textContent="Delete / நீக்கு";remove.onclick=async()=>{if(!confirm("Delete this address?"))return;const {error}=await db.from("customer_addresses").delete().eq("id",a.id).eq("customer_id",currentUser.id);if(error){alert(error.message);return;}await loadAddresses();};actions.appendChild(remove);
   card.appendChild(actions);list.appendChild(card);
  });
@@ -132,7 +132,9 @@ async function loadAddresses(){
 (async()=>{
  const {data,error}=await db.auth.getSession();if(error||!data.session){location.href="customer-login.html";return;}
  currentUser=data.session.user;
- const p=await db.from("customers").select("full_name,mobile,email").eq("auth_user_id",currentUser.id).maybeSingle();
+ const p=await db.from("customers").select("id,full_name,mobile,email").eq("auth_user_id",currentUser.id).maybeSingle();
+ customerRecordId=p.data?.id||null;
+ if(!customerRecordId){alert("Customer profile not found. Please sign in again.");location.href="customer-login.html";return;}
  $("welcome").textContent="வணக்கம், "+(p.data?.full_name||currentUser.phone||currentUser.email||"வாடிக்கையாளரே")+"!";
  $("profileInfo").textContent=[p.data?.mobile||currentUser.phone,p.data?.email||currentUser.email].filter(Boolean).join(" • ");
  $("editName").value=p.data?.full_name||"";
@@ -195,7 +197,7 @@ $("saveProfile").onclick=async()=>{
 };
 $("saveAddress").onclick=async()=>{
  const v=id=>$(id).value.trim();
- const row={customer_id:currentUser.id,label:v("addressLabel")||"Home",recipient_name:v("recipientName"),mobile:v("addressMobile"),address:v("addressText"),village:v("addressVillage"),district:v("addressDistrict"),pincode:v("addressPincode"),is_default:false};
+ const row={customer_id:customerRecordId,label:v("addressLabel")||"Home",recipient_name:v("recipientName"),mobile:v("addressMobile"),address:v("addressText"),village:v("addressVillage"),district:v("addressDistrict"),pincode:v("addressPincode"),is_default:false};
  if(!row.recipient_name||!row.mobile||!row.address||!row.village||!row.district||!/^[6-9][0-9]{9}$/.test(row.mobile)||!/^[1-9][0-9]{5}$/.test(row.pincode)){$("addressMessage").textContent="அனைத்து விவரங்களையும் சரியாக நிரப்பவும் / Please complete all fields correctly.";return;}
  const {error}=await db.from("customer_addresses").insert(row);
  $("addressMessage").textContent=error?"முகவரி சேமிக்க முடியவில்லை: "+error.message:"முகவரி சேமிக்கப்பட்டது / Address saved.";
