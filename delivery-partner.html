@@ -95,7 +95,23 @@ async function portalVerifyOtp(){
     job.status=next;renderDetails();setAction();alert("Job updated.");
    };
   };
-  setAction();card.appendChild(action);box.appendChild(card);
+  setAction();card.appendChild(action);
+  if(!["delivered","cancelled"].includes(String(job.status||"").toLowerCase())){
+   const locationButton=document.createElement("button");locationButton.type="button";locationButton.className="secondary";locationButton.style.marginTop="8px";locationButton.textContent="Start Live Location / இருப்பிடத்தைப் பகிர்";
+   let watchId=null;
+   locationButton.onclick=()=>{
+    if(!navigator.geolocation){alert("Location sharing is not supported on this device.");return;}
+    if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;locationButton.textContent="Start Live Location / இருப்பிடத்தைப் பகிர்";return;}
+    locationButton.textContent="Stop Location / நிறுத்து";
+    watchId=navigator.geolocation.watchPosition(async position=>{
+     const {latitude,longitude}=position.coords;
+     const {error}=await db.from("delivery_jobs").update({last_latitude:latitude,last_longitude:longitude,last_location_at:new Date().toISOString()}).eq("id",job.id);
+     if(error){navigator.geolocation.clearWatch(watchId);watchId=null;locationButton.textContent="Start Live Location / இருப்பிடத்தைப் பகிர்";alert("Location update failed: "+error.message);}
+    },error=>{navigator.geolocation.clearWatch(watchId);watchId=null;locationButton.textContent="Start Live Location / இருப்பிடத்தைப் பகிர்";alert("Location permission/error: "+error.message);},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+   };
+   card.appendChild(locationButton);
+  }
+  box.appendChild(card);
  });;
 }
 $("portalSendOtp").onclick=portalSendOtp;$("portalVerifyOtp").onclick=portalVerifyOtp;
