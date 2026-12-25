@@ -226,7 +226,7 @@ html[data-jf-theme="dark"] #jf-language-toggle{background:#19271e;color:#f1d99c}
 <script id="jf-language-script">
 (function(){
  const KEY="jinna-farms-language";
- let language=localStorage.getItem(KEY)==="en"?"en":"ta";
+ let language=localStorage.getItem(KEY)==="ta"?"ta":"en";
  const textOriginals=new WeakMap(),attrOriginals=new WeakMap();
  function choose(raw){
   if(!/[\u0B80-\u0BFF]/.test(raw))return raw;
