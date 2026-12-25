@@ -50,6 +50,22 @@
  .lang{padding:6px 7px;font-size:10px;}
  .icon-link{height:33px;min-width:33px;font-size:16px;border-radius:8px;}
 }
+
+/* Strict viewport fit for mobile header/search */
+@media screen and (max-width:600px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden;}
+ .header,.head-inner{width:100%;max-width:100%;min-width:0;}
+ .head-inner{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding-left:10px;padding-right:10px;}
+ .brand{min-width:0;max-width:100%;overflow:hidden;}
+ .brand>span:last-child{min-width:0;overflow:hidden;}
+ .brand-name,.brand-tag{overflow:hidden;text-overflow:ellipsis;}
+ .search{display:flex!important;grid-column:1/-1;grid-row:2;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:2px 3px 2px 8px;box-sizing:border-box;overflow:hidden;}
+ #searchInput{display:block;flex:1 1 0;width:0;min-width:0;max-width:100%;box-sizing:border-box;}
+ #searchForm button{flex:0 0 auto;max-width:34%;padding:6px 7px;font-size:10px;white-space:nowrap;}
+ .head-actions{min-width:0;gap:4px;}
+ .icon-link{min-width:30px;width:30px;height:32px;}
+ .lang{padding:5px 6px;font-size:9px;}
+}
 </style>
 </head>
 <body>
