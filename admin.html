@@ -204,6 +204,7 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <button class="menu-card" onclick="showPanel('offersPanel')"><span class="menu-icon">🏷️</span><strong>Offers & Coupons</strong><small>சலுகைகள் மற்றும் கூப்பன்கள்</small></button>
 <button class="menu-card" onclick="showPanel('siteSettingsPanel')"><span class="menu-icon">⚙️</span><strong>Site Settings</strong><small>Website அமைப்புகள்</small></button>
 <button class="menu-card" onclick="showPanel('auditLogsPanel')"><span class="menu-icon">📜</span><strong>Audit Logs</strong><small>நிர்வாக செயல்பாட்டு பதிவுகள்</small></button>
+<button class="menu-card" onclick="showPanel('feeNegotiationsPanel')"><span class="menu-icon">🚚</span><strong>Delivery Fee Quotes</strong><small>டெலிவரி கட்டண முன்மொழிவுகள்</small></button>
 </div>
 
 <div style="margin-top:20px">
@@ -372,6 +373,13 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <div id="auditLogsList">Loading logs...</div>
 <button class="refresh-btn" onclick="loadAuditLogs()">Refresh Logs / பதிவுகளைப் புதுப்பி</button>
 </div>
+<div id="feeNegotiationsPanel" class="panel" hidden>
+<div class="panel-top"><h2>🚚 Delivery Fee Quotes / டெலிவரி கட்டண முன்மொழிவுகள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
+<p class="notice">Owner approval is required before a delivery fee is shown as approved to the customer. Online collection is not active in this stage.</p>
+<div id="feeNegotiationsList">Loading fee quotes...</div>
+<button class="refresh-btn" onclick="loadFeeNegotiations()">Refresh Quotes / புதுப்பி</button>
+</div>
+
 
 </div>
 </div>
@@ -418,7 +426,7 @@ showPanel("recordDetailPanel");
 }
 
 function showPanel(panelId,addHistory=true){
-["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","productChangeRequestsPanel","offersPanel","siteSettingsPanel","auditLogsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","recordDetailPanel"].forEach(id=>{
+["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","productChangeRequestsPanel","offersPanel","siteSettingsPanel","auditLogsPanel","feeNegotiationsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","recordDetailPanel"].forEach(id=>{
 document.getElementById(id).hidden=(id!==panelId);
 });
 if(addHistory){
@@ -432,7 +440,8 @@ const panelLoaders={
 "productChangeRequestsPanel":loadProductChangeRequests,
 "offersPanel":loadOffers,
 "siteSettingsPanel":loadSiteSettings,
-"auditLogsPanel":loadAuditLogs
+"auditLogsPanel":loadAuditLogs,
+"feeNegotiationsPanel":loadFeeNegotiations
 };
 if(panelLoaders[panelId])panelLoaders[panelId]();
 window.scrollTo({top:0,behavior:"smooth"});
@@ -984,6 +993,52 @@ if(error){alert("Update failed / மாற்றம் தோல்வி: "+err
 await loadTransportCompanies();
 }
 
+async function loadFeeNegotiations(){
+ const list=document.getElementById("feeNegotiationsList");if(!list)return;
+ const {data:quotes,error}=await db.from("fee_negotiations").select("id,booking_id,proposed_amount,note,created_at,status").eq("status","pending").order("created_at",{ascending:false}).limit(200);
+ if(error){list.textContent="Could not load quotes: "+error.message;return;}
+ list.replaceChildren();
+ if(!quotes?.length){list.textContent="No pending delivery fee quotes.";return;}
+ const bookingIds=[...new Set(quotes.map(q=>q.booking_id))];
+ const [bookingsResult,jobsResult]=await Promise.all([
+  db.from("booking").select("id,customer_name,delivery_mobile,delivery_address,delivery_district,delivery_date").in("id",bookingIds),
+  db.from("delivery_jobs").select("id,booking_id,partner_id,company_id,status").in("booking_id",bookingIds)
+ ]);
+ const bookingMap=new Map((bookingsResult.data||[]).map(b=>[String(b.id),b]));
+ const jobRows=jobsResult.data||[];
+ const partnerIds=[...new Set(jobRows.map(j=>j.partner_id).filter(Boolean))],companyIds=[...new Set(jobRows.map(j=>j.company_id).filter(Boolean))];
+ const [partnersResult,companiesResult]=await Promise.all([
+  partnerIds.length?db.from("delivery_partners").select("id,full_name,mobile").in("id",partnerIds):Promise.resolve({data:[]}),
+  companyIds.length?db.from("transport_companies").select("id,company_name,mobile").in("id",companyIds):Promise.resolve({data:[]})
+ ]);
+ const partnerMap=new Map((partnersResult.data||[]).map(p=>[String(p.id),p])),companyMap=new Map((companiesResult.data||[]).map(p=>[String(p.id),p]));
+ quotes.forEach(q=>{
+  const booking=bookingMap.get(String(q.booking_id)),job=jobRows.find(j=>String(j.booking_id)===String(q.booking_id));
+  const assignee=job?.partner_id?partnerMap.get(String(job.partner_id))?.full_name:job?.company_id?companyMap.get(String(job.company_id))?.company_name:"Unassigned";
+  const card=document.createElement("div");card.className="farmer-card";
+  const title=document.createElement("div");title.className="farmer-card-name";title.textContent="Booking #"+q.booking_id+" · ₹"+Number(q.proposed_amount).toFixed(2);
+  const detail=document.createElement("p");detail.className="farmer-card-status";detail.textContent="Partner / Company: "+(assignee||"Assigned provider")+" · "+(booking?.customer_name||"Customer")+" · "+(booking?.delivery_district||"District not set")+" · "+(booking?.delivery_mobile||"");
+  const address=document.createElement("p");address.textContent=booking?.delivery_address||"";
+  const note=document.createElement("p");note.textContent=q.note||"";
+  card.append(title,detail,address,note);
+  if(adminRole==="owner"){
+   const actions=document.createElement("div");actions.className="profile-actions";
+   const approve=document.createElement("button");approve.className="approve";approve.textContent="Approve Fee / கட்டணத்தை அங்கீகரி";approve.onclick=()=>reviewFeeNegotiation(q.id,"accepted");
+   const reject=document.createElement("button");reject.className="reject";reject.textContent="Reject / நிராகரி";reject.onclick=()=>reviewFeeNegotiation(q.id,"rejected");
+   actions.append(approve,reject);card.appendChild(actions);
+  }else{const n=document.createElement("p");n.textContent="Owner approval required / உரிமையாளர் மட்டுமே கட்டணத்தை அங்கீகரிக்க முடியும்.";card.appendChild(n);}
+  list.appendChild(card);
+ });
+}
+async function reviewFeeNegotiation(id,action){
+ if(adminRole!=="owner"){alert("Only the owner can approve delivery fees.");return;}
+ const note=prompt(action==="accepted"?"Approval note (optional):":"Reason for rejection:","");if(note===null)return;
+ const {data,error}=await db.rpc("admin_review_fee_negotiation",{p_negotiation_id:id,p_action:action,p_note:note});
+ if(error){alert("Fee review failed: "+error.message);return;}
+ if(!data)alert("This quote is no longer pending.");
+ else alert(action==="accepted"?"Delivery fee approved and added to booking.":"Delivery fee quote rejected.");
+ await loadFeeNegotiations();await loadBookings();
+}
 async function loadAuditLogs(){
  const list=document.getElementById("auditLogsList");if(!list)return;
  list.textContent="Loading audit logs...";
