@@ -114,7 +114,7 @@ async function loadAddresses(){
  $("editName").value=p.data?.full_name||"";
  $("editMobile").value=p.data?.mobile||"";
  await loadAddresses();await loadWishlist();
- const r=await db.from("booking").select("id,product_id,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date,created_at").eq("customer_user_id",currentUser.id).order("created_at",{ascending:false});
+ const r=await db.from("booking").select("id,product_id,customer_mobile,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date,created_at").eq("customer_user_id",currentUser.id).order("created_at",{ascending:false});
  const list=$("orders");list.replaceChildren();
  if(r.error){list.innerHTML='<div class="empty">முன்பதிவு விவரங்களை இப்போது ஏற்ற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.</div>';return;}
  if(!r.data?.length){list.innerHTML='<div class="empty">இந்தக் கணக்கில் இன்னும் முன்பதிவு இல்லை.<br>பொருட்களைப் பார்த்து முன்பதிவு செய்யலாம்.</div>';return;}
@@ -129,7 +129,7 @@ async function loadAddresses(){
   card.append(details);
   if(String(x.booking_status||"").toLowerCase()==="pending"){
    const cancelBtn=document.createElement("button");cancelBtn.className="btn";cancelBtn.style.background="#8b3939";cancelBtn.textContent="Cancel Booking / முன்பதிவை ரத்து செய்";
-   cancelBtn.onclick=async()=>{if(!confirm("Cancel this pending booking? / நிலுவையில் உள்ள முன்பதிவை ரத்து செய்யவா?"))return;const reason=prompt("Reason (optional) / காரணம் (விருப்பம்):","");if(reason===null)return;const mobile=p.data?.mobile||currentUser.phone||"";const {data,error}=await db.rpc("cancel_pending_booking",{p_booking_id:x.id,p_mobile:mobile,p_reason:reason});if(error){alert("Cancellation failed: "+error.message);return;}if(!data){alert("Booking cannot be cancelled now. It may already be confirmed.");return;}alert("Booking cancelled / முன்பதிவு ரத்து செய்யப்பட்டது.");location.reload();};
+   cancelBtn.onclick=async()=>{if(!confirm("Cancel this pending booking? / நிலுவையில் உள்ள முன்பதிவை ரத்து செய்யவா?"))return;const reason=prompt("Reason (optional) / காரணம் (விருப்பம்):","");if(reason===null)return;const mobile=x.customer_mobile||p.data?.mobile||currentUser.phone||"";const {data,error}=await db.rpc("cancel_pending_booking",{p_booking_id:x.id,p_mobile:mobile,p_reason:reason});if(error){alert("Cancellation failed: "+error.message);return;}if(!data){alert("Booking cannot be cancelled now. It may already be confirmed.");return;}alert("Booking cancelled / முன்பதிவு ரத்து செய்யப்பட்டது.");location.reload();};
    card.append(cancelBtn);
   }
   if(["completed","delivered"].includes(String(x.booking_status||"").toLowerCase())){
