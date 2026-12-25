@@ -96,6 +96,17 @@
  .lang{padding:5px 4px;font-size:8px;}
  .head-inner{gap:4px;padding-left:8px;padding-right:8px;}
 }
+
+/* Thirukkural farmer inspiration banner */
+.kural-banner{max-width:1280px;margin:18px auto 0;padding:0 24px}
+.kural-panel{min-height:220px;border-radius:20px;overflow:hidden;position:relative;display:grid;place-items:center;text-align:center;color:#fff;background-image:linear-gradient(90deg,#092719d9,#092719a8),url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=85');background-size:cover;background-position:center 48%;box-shadow:var(--shadow);padding:34px 24px}
+.kural-panel:before{content:"🌾";font-size:25px;display:block;margin-bottom:6px}
+.kural-kicker{color:#f0dfb4;font-size:12px;font-weight:800;letter-spacing:2px;margin-bottom:10px}
+.kural-verse{font-family:Georgia,"Noto Sans Tamil",serif;font-size:clamp(20px,3vw,30px);line-height:1.7;font-weight:800;text-shadow:0 2px 8px #0008}
+.kural-meaning{max-width:800px;margin:10px auto 0;color:#f0f4ed;font-size:14px;line-height:1.7}
+.kural-source{margin-top:9px;color:#f0dfb4;font-size:12px;font-weight:700}
+@media(max-width:600px){.kural-banner{padding:0 13px;margin-top:13px}.kural-panel{min-height:230px;padding:25px 17px;border-radius:16px}.kural-verse{font-size:19px;line-height:1.8}.kural-meaning{font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -107,6 +118,18 @@
 <form class="search" id="searchForm"><input id="searchInput" type="search" placeholder="பொருளைத் தேடுங்கள் / Search products" aria-label="Search products"><button type="submit">தேடு / Search</button></form>
 <div class="head-actions"><button class="lang" id="langButton" type="button">English</button><a class="icon-link" href="customer-dashboard.html" aria-label="Customer account">♙</a><a class="icon-link" href="cart.html" aria-label="Shopping cart">🛒</a></div>
 </div></header>
+
+<section class="kural-banner" aria-label="Thirukkural about agriculture">
+ <div class="kural-panel">
+  <div>
+   <div class="kural-kicker">திருக்குறள் • உழவு</div>
+   <div class="kural-verse">உழுதுண்டு வாழ்வாரே வாழ்வார்மற் றெல்லாம்<br>தொழுதுண்டு பின்செல் பவர்.</div>
+   <p class="kural-meaning">தன் உழைப்பால் விவசாயம் செய்து வாழ்பவர்களே உண்மையாக வாழ்பவர்கள்; மற்றவர்கள் அவர்களைச் சார்ந்து வாழ்பவர்கள்.</p>
+   <div class="kural-source">திருக்குறள் 1033</div>
+  </div>
+ </div>
+</section>
+
 <main>
 <div class="hero"><div class="hero-shell" id="heroShell">
 <div class="hero-slide active" style="background-image:url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=85')"></div>
