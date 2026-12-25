@@ -48,5 +48,46 @@ html[data-jf-theme="dark"] #jf-theme-toggle{background:#d8bd78;color:#172b20}
 </style>
 <script id="jf-theme-script">(function(){const k="jinna-farms-theme";document.documentElement.dataset.jfTheme=localStorage.getItem(k)==="dark"?"dark":"light";function init(){const b=document.createElement("button");b.id="jf-theme-toggle";b.type="button";function paint(){b.textContent=document.documentElement.dataset.jfTheme==="dark"?"☀️ Light":"🌙 Dark";}b.onclick=()=>{const n=document.documentElement.dataset.jfTheme==="dark"?"light":"dark";document.documentElement.dataset.jfTheme=n;localStorage.setItem(k,n);paint();};document.body.appendChild(b);paint();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script>
 <style id="jf-language-style">#jf-language-toggle{position:fixed;right:16px;bottom:66px;z-index:99999;border:1px solid #d8bd78;border-radius:999px;background:#fffdf5;color:#123d27;padding:9px 14px;font-weight:bold;cursor:pointer}</style>
-<script id="jf-language-script">(function(){const k="jinna-farms-language";let lang=localStorage.getItem(k)==="en"?"en":"ta";function part(s,en){if(!/[\u0B80-\u0BFF]/.test(s))return s;const p=s.split(/\s*\/\s*/);return p.find(x=>en?!/[\u0B80-\u0BFF]/.test(x):/[\u0B80-\u0BFF]/.test(x))||s;}function apply(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement&&/^(SCRIPT|STYLE)$/i.test(n.parentElement.tagName))continue;n.nodeValue=part(n.nodeValue,lang==="en");}document.documentElement.lang=lang;const b=document.getElementById("jf-language-toggle");if(b)b.textContent=lang==="ta"?"English":"தமிழ்";}function init(){const b=document.createElement("button");b.id="jf-language-toggle";b.onclick=()=>{lang=lang==="ta"?"en":"ta";localStorage.setItem(k,lang);apply();};document.body.appendChild(b);apply();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script>
+<script id="jf-language-script">
+(function(){
+ const KEY="jinna-farms-language";
+ let language=localStorage.getItem(KEY)==="en"?"en":"ta";
+ const textOriginals=new WeakMap(),attrOriginals=new WeakMap();
+ function choose(raw){
+  if(!/[\u0B80-\u0BFF]/.test(raw))return raw;
+  const parts=raw.split(/\s*\/\s*/);
+  if(parts.length<2)return raw;
+  return (parts.find(part=>language==="ta"?/[\u0B80-\u0BFF]/.test(part):!/[\u0B80-\u0BFF]/.test(part))||raw).trim();
+ }
+ function apply(){
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let node;
+  while(node=walker.nextNode()){
+   const parent=node.parentElement;
+   if(!parent||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/i.test(parent.tagName))continue;
+   if(!textOriginals.has(node))textOriginals.set(node,node.nodeValue);
+   node.nodeValue=choose(textOriginals.get(node));
+  }
+  document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el=>{
+   if(!attrOriginals.has(el))attrOriginals.set(el,{placeholder:el.getAttribute("placeholder"),title:el.getAttribute("title"),aria:el.getAttribute("aria-label")});
+   const original=attrOriginals.get(el);
+   if(original.placeholder!==null)el.setAttribute("placeholder",choose(original.placeholder));
+   if(original.title!==null)el.setAttribute("title",choose(original.title));
+   if(original.aria!==null)el.setAttribute("aria-label",choose(original.aria));
+  });
+  document.documentElement.lang=language;
+  const button=document.getElementById("jf-language-toggle");
+  if(button)button.textContent=language==="ta"?"English":"தமிழ்";
+ }
+ function init(){
+  if(!document.getElementById("jf-language-toggle")){
+   const button=document.createElement("button");button.type="button";button.id="jf-language-toggle";
+   button.addEventListener("click",()=>{language=language==="ta"?"en":"ta";localStorage.setItem(KEY,language);apply();});
+   document.body.appendChild(button);
+  }
+  apply();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
 </body></html>
