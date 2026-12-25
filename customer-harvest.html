@@ -248,7 +248,9 @@ async function loadProducts() {
     const cartButton=document.createElement("button");
     cartButton.type="button";cartButton.className="book-button";cartButton.style.marginTop="8px";
     cartButton.textContent="🛒 Add to Cart / கூடையில் சேர்";
-    cartButton.onclick=()=>{
+    cartButton.onclick=async()=>{
+      const {data:sessionData}=await db.auth.getSession();
+      if(!sessionData.session){location.href="customer-login.html?returnTo="+encodeURIComponent(location.pathname+location.search);return;}
       const key="jinna-farms-cart";let cart=[];
       try{cart=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(cart))cart=[];}catch(e){cart=[];}
       const id=String(product.id);
