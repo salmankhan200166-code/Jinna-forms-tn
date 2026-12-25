@@ -350,7 +350,7 @@ showPanel("recordDetailPanel");
 }
 
 function showPanel(panelId,addHistory=true){
-["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","transportCompaniesPanel","customersPanel","recordDetailPanel"].forEach(id=>{
+["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","recordDetailPanel"].forEach(id=>{
 document.getElementById(id).hidden=(id!==panelId);
 });
 if(addHistory){
