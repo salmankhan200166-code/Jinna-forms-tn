@@ -6,13 +6,22 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:16px;background:#f2f7ee;color:#203326;font-family:Arial,sans-serif}.wrap{max-width:620px;margin:auto}.panel{background:#fff;padding:20px;border-radius:16px;margin:14px 0;box-shadow:0 3px 14px #0001}h1,h2{color:#246b38;text-align:center}label{display:block;font-weight:700;margin:13px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #ccd7c9;border-radius:9px;font-size:16px}button,.link{display:block;width:100%;padding:13px;border:0;border-radius:9px;background:#28743b;color:white;font-weight:bold;margin-top:14px;text-align:center;text-decoration:none}button:disabled{opacity:.6}.muted{color:#667568;font-size:13px}.notice{background:#eef7e9;padding:12px;border-radius:10px;line-height:1.6}.hidden{display:none}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:500px){.row{grid-template-columns:1fr}}
-</style></head><body><main class="wrap">
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{background:#f3f8ef;border:1px solid #dce8d8;border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:6px}.stat b{font-size:22px;color:#174d2b}.stat span{font-size:12px;color:#627266}@media(max-width:620px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head><body><main class="wrap">
 <h1>🌱 Jinna Farms</h1>
 <section class="panel" id="authPanel"><h2>Farmer Login / விவசாயி உள்நுழைவு</h2>
 <label>Email</label><input id="email" type="email" autocomplete="username" required>
 <label>Password</label><input id="password" type="password" autocomplete="current-password" required>
 <button id="loginBtn">Login / உள்நுழை</button><button id="signupBtn" type="button">Create Account / புதிய கணக்கு</button>
 <p class="muted">உங்கள் Farmer Registration-ல் கொடுத்த அதே email பயன்படுத்தவும். Email verification தேவைப்பட்டால் inbox-ஐப் பார்க்கவும்.</p><p id="authMsg" class="notice"></p>
+</section>
+<section class="panel" id="farmerStats" hidden>
+<h2>My Farm Dashboard / எனது பண்ணை Dashboard</h2>
+<div class="stats-grid">
+<div class="stat"><b id="statBookings">—</b><span>Total Bookings / மொத்த முன்பதிவுகள்</span></div>
+<div class="stat"><b id="statActive">—</b><span>Active / நடைபெறுபவை</span></div>
+<div class="stat"><b id="statCompleted">—</b><span>Completed / முடிந்தவை</span></div>
+<div class="stat"><b id="statEarnings">₹—</b><span>Estimated Farmer Balance / விவசாயிக்கான மதிப்பீட்டுத் தொகை</span></div>
+</div><p class="muted" id="statsNote">Booking totals are based on current booking records. Actual payout/payment is handled in the final payment stage.</p>
 </section>
 <section class="panel hidden" id="dashPanel"><h2>Product Upload / பொருள் பதிவு</h2><p id="farmerWelcome"></p>
 <div class="notice">நீங்கள் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும். உங்கள் அடிப்படை விலையிலிருந்து பிடித்தம் செய்யப்படாது.<br>உதாரணம்: ₹1,000 + ₹100 = வாடிக்கையாளர் விலை ₹1,100. வாடிக்கையாளர் முன்பதிவில் ₹100 Jinna Farms-க்கு; மீதி ₹1,000 உங்களுக்கு delivery நேரத்தில்.</div>
@@ -37,10 +46,21 @@ const $=id=>document.getElementById(id);
 const today=new Date();$("readyDate").min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
 function pricePreview(){const p=Number($("price").value)||0;$("pricePreview").textContent="Customer price: ₹"+(p*1.1).toFixed(2)+" / "+$("priceUnit").value+" (includes 10% Jinna Farms)";}
 $("price").addEventListener("input",pricePreview);$("priceUnit").addEventListener("change",pricePreview);
-async function linkFarmer(){const {data,error}=await db.rpc("link_farmer_account");if(error)throw error;farmerId=data;const q=await db.from("Farmer").select("farmer_name,status").eq("id",farmerId).single();if(q.error)throw q.error;farmer=q.data;if(farmer.status!=="approved")throw new Error("Farmer approval is required before uploading products.");$("farmerWelcome").textContent="Welcome, "+farmer.farmer_name;$("authPanel").classList.add("hidden");$("dashPanel").classList.remove("hidden");await loadMyProducts();}
+async function linkFarmer(){const {data,error}=await db.rpc("link_farmer_account");if(error)throw error;farmerId=data;const q=await db.from("Farmer").select("farmer_name,status").eq("id",farmerId).single();if(q.error)throw q.error;farmer=q.data;if(farmer.status!=="approved")throw new Error("Farmer approval is required before uploading products.");$("farmerWelcome").textContent="Welcome, "+farmer.farmer_name;$("authPanel").classList.add("hidden");$("dashPanel").classList.remove("hidden");await loadMyProducts();await loadFarmerStats();}
 async function login(){const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await linkFarmer();}
 $("loginBtn").onclick=async()=>{try{$("authMsg").textContent="Signing in...";await login();}catch(e){$("authMsg").textContent=e.message;}};
 $("signupBtn").onclick=async()=>{try{const {data,error}=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value});if(error)throw error;$("authMsg").textContent=data.session?"Account created. Linking farmer...":"Account created. Email verification link sent. Verify, then login.";if(data.session)await linkFarmer();}catch(e){$("authMsg").textContent=e.message;}};
+async function loadFarmerStats(){
+ const box=$("farmerStats");box.hidden=false;
+ const {data,error}=await db.rpc("get_farmer_dashboard_summary");
+ if(error){$("statsNote").textContent="Dashboard summary unavailable: "+error.message;return;}
+ const s=Array.isArray(data)?data[0]:data;
+ if(!s)return;
+ $("statBookings").textContent=Number(s.total_bookings||0).toLocaleString("en-IN");
+ $("statActive").textContent=Number(s.active_bookings||0).toLocaleString("en-IN");
+ $("statCompleted").textContent=Number(s.completed_bookings||0).toLocaleString("en-IN");
+ $("statEarnings").textContent="₹"+Number(s.estimated_farmer_amount||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+}
 async function loadMyProducts(){const {data,error}=await db.from("products").select("id,product_name,status,customer_price,price_unit,quantity_value,quantity_unit,ready_date").eq("farmer_id",farmerId).order("created_at",{ascending:false});if(error){$("myProducts").textContent=error.message;return;}$("myProducts").replaceChildren();if(!data.length){$("myProducts").textContent="No products yet.";return;}data.forEach(p=>{const d=document.createElement("p");d.className="notice";d.textContent=p.product_name+" | "+p.status+" | Customer ₹"+Number(p.customer_price||0).toFixed(2)+"/"+p.price_unit+" | Qty "+p.quantity_value+" "+p.quantity_unit+" | Ready "+(p.ready_date||"-");$("myProducts").append(d);});}
 $("productForm").onsubmit=async e=>{e.preventDefault();const btn=$("submitBtn");btn.disabled=true;try{if(!farmerId)throw new Error("Please login again.");const photo=$("photo").files[0];if(!photo||photo.size>15*1024*1024||!["image/jpeg","image/png","image/webp"].includes(photo.type))throw new Error("JPG/PNG/WebP photo up to 15 MB only.");const base=Number($("price").value),qty=Number($("quantity").value);if(base<=0||qty<=0)throw new Error("Enter valid price and quantity.");if($("readyDate").value<$("readyDate").min)throw new Error("Past dates are not allowed.");const path=farmerId+"/"+Date.now()+"-"+Math.random().toString(36).slice(2);const up=await db.storage.from("product_photos").upload(path,photo,{upsert:false,contentType:photo.type});if(up.error)throw up.error;const url=db.storage.from("product_photos").getPublicUrl(path).data.publicUrl;const payload={farmer_id:farmerId,product_name:$("productName").value.trim(),category:$("category").value,description:$("description").value.trim(),photo_url:url,price_per_kg:base,base_price:base,customer_price:Number((base*1.1).toFixed(2)),platform_margin:Number((base*.1).toFixed(2)),price_unit:$("priceUnit").value,quantity_kg:qty,quantity_value:qty,quantity_unit:$("quantityUnit").value,harvest_date:$("readyDate").value,ready_date:$("readyDate").value,status:"pending",availability_status:"available"};const ins=await db.from("products").insert(payload);if(ins.error)throw ins.error;$("productForm").reset();pricePreview();alert("Product submitted for admin approval.");await loadMyProducts();}catch(err){alert("Upload failed: "+err.message);}finally{btn.disabled=false;}};
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload();};
