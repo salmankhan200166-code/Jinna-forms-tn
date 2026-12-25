@@ -432,13 +432,7 @@ reject.onclick=()=>updateFarmerStatus(farmer.id,"rejected");
 actions.appendChild(reject);
 }
 
-if(adminRole==="owner"){
-const del=document.createElement("button");
-del.textContent="Delete permanently / நிரந்தரமாக நீக்கு";
-del.className="delete";
-del.onclick=()=>deleteFarmer(farmer.id);
-actions.appendChild(del);
-}
+
 
 area.appendChild(actions);
 showPanel("farmerProfilePanel");
@@ -462,26 +456,6 @@ const {data}=await db.from("Farmer")
 .eq("id",id).maybeSingle();
 if(data)openFarmerProfile(data);
 else showPanel("farmersPanel");
-}
-
-async function deleteFarmer(id){
-if(adminRole!=="owner"){
-alert("Only owner can delete / உரிமையாளர் மட்டுமே நீக்க முடியும்.");
-return;
-}
-const confirmed=confirm("Permanently delete this farmer from the database? This cannot be undone. / இந்த விவசாயியின் பதிவை database-லிருந்து நிரந்தரமாக நீக்கவா? மீட்டெடுக்க முடியாது.");
-if(!confirmed)return;
-
-const {error}=await db.from("Farmer").delete().eq("id",id);
-if(error){
-alert("Delete failed / நீக்க முடியவில்லை: "+error.message);
-return;
-}
-
-alert("Farmer permanently deleted / விவசாயி பதிவு நிரந்தரமாக நீக்கப்பட்டது.");
-selectedFarmer=null;
-showPanel("farmersPanel");
-await loadFarmers();
 }
 
 async function loadProducts(){
