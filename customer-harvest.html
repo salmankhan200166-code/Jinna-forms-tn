@@ -282,7 +282,7 @@ async function loadProducts() {
       const key="jinna-farms-cart";let cart=[];
       try{cart=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(cart))cart=[];}catch(e){cart=[];}
       const id=String(product.id);
-      if(!cart.some(x=>String(x.product_id)===id))cart.push({product_id:id});
+      const existing=cart.find(x=>String(x.product_id)===id);if(existing)existing.quantity=(Number(existing.quantity)||1)+1;else cart.push({product_id:id,quantity:1});
       localStorage.setItem(key,JSON.stringify(cart));
       cartButton.textContent="✓ Added / சேர்க்கப்பட்டது";
     };
@@ -321,7 +321,7 @@ async function loadProducts() {
     const requested=data.find(p=>String(p.id)===String(requestedBookId));
     if(requested){
       const reserved=reservedMap[String(requested.id)]||0;
-      bookProduct({...requested,remaining_quantity:Math.max(0,(Number(requested.quantity_kg)||0)-reserved)});
+      bookProduct({...requested,remaining_quantity:Math.max(0,(Number(requested.quantity_kg)||0)-reserved),initial_quantity:Number(params.get("qty")||0)});
     }
   }
 }
@@ -451,9 +451,12 @@ async function bookProduct(product) {
   }
 
   $("bookingQty").max = available;
+  const initialQuantity=Number(product.initial_quantity||new URLSearchParams(location.search).get("qty")||0);
+  if(Number.isFinite(initialQuantity)&&initialQuantity>0)$("bookingQty").value=Math.min(initialQuantity,available).toString();
 
   $("bookingQty").addEventListener("input", calculateAmount);
   $("advanceAmount").addEventListener("input", calculateAmount);
+  calculateAmount();
 
   $("cancelBooking").onclick = () => overlay.remove();
 
