@@ -174,12 +174,17 @@ async function portalVerifyOtp(){
    action.textContent=next==="accepted"?"Accept Job / வேலையை ஏற்க":next==="picked_up"?"Confirm Pickup / பொருளைப் பெற்றேன்":"Confirm Delivery / வழங்கிவிட்டேன்";
    action.onclick=async()=>{
     if(!confirm("Update job to "+next+"?"))return;
-    const payload={status:next};
-    if(next==="accepted")payload.accepted_at=new Date().toISOString();
-    if(next==="picked_up")payload.pickup_at=new Date().toISOString();
-    if(next==="delivered")payload.delivered_at=new Date().toISOString();
-    const {error}=await db.from("delivery_jobs").update(payload).eq("id",job.id);
-    if(error){alert("Update failed: "+error.message);return;}
+    if(next==="accepted"){
+     const {error}=await db.from("delivery_jobs").update({status:"accepted",accepted_at:new Date().toISOString()}).eq("id",job.id);
+     if(error){alert("Update failed: "+error.message);return;}
+    }else{
+     const type=next==="picked_up"?"pickup":"delivery";
+     const otp=prompt("Enter the "+type+" OTP shown by the customer:");
+     if(otp===null)return;
+     const {data,error}=await db.rpc("verify_delivery_otp",{p_booking_id:job.booking_id,p_type:type,p_code:otp.trim()});
+     if(error){alert("OTP verification failed: "+error.message);return;}
+     if(!data){alert("OTP is invalid, expired or has reached the attempt limit.");return;}
+    }
     job.status=next;renderDetails();setAction();alert("Job updated.");
    };
   };
