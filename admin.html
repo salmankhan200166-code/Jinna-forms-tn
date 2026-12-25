@@ -495,12 +495,12 @@ data.forEach(partner=>{
 const item=document.createElement("div");item.className="item";
 const details=document.createElement("p");
 details.textContent="Name / பெயர்: "+(partner.full_name||"-")+
-"\\nMobile / கைபேசி: "+(partner.mobile||"-")+
-"\\nEmail / மின்னஞ்சல்: "+(partner.email||"-")+
-"\\nAddress / முகவரி: "+(partner.address||"-")+
-"\\nService Districts / சேவை மாவட்டங்கள்: "+(Array.isArray(partner.service_districts)?partner.service_districts.join(", "):partner.service_districts||"-")+
-"\\nStatus / நிலை: "+(partner.status||"-")+
-"\\nOnline / ஆன்லைன்: "+(partner.online?"Yes":"No");
+"\nMobile / கைபேசி: "+(partner.mobile||"-")+
+"\nEmail / மின்னஞ்சல்: "+(partner.email||"-")+
+"\nAddress / முகவரி: "+(partner.address||"-")+
+"\nService Districts / சேவை மாவட்டங்கள்: "+(Array.isArray(partner.service_districts)?partner.service_districts.join(", "):partner.service_districts||"-")+
+"\nStatus / நிலை: "+(partner.status||"-")+
+"\nOnline / ஆன்லைன்: "+(partner.online?"Yes":"No");
 item.appendChild(details);
 list.appendChild(item);
 });
