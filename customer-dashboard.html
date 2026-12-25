@@ -140,7 +140,7 @@ async function loadAddresses(){
  $("editName").value=p.data?.full_name||"";
  $("editMobile").value=p.data?.mobile||"";
  await loadAddresses();await loadWishlist();await loadSupportTickets();await loadLoginHistory();
- const r=await db.from("booking").select("id,product_id,customer_mobile,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date,delivery_mode,delivery_recipient_name,delivery_mobile,delivery_address,delivery_village,delivery_district,delivery_pincode,delivery_fee,delivery_fee_payment,created_at").eq("customer_user_id",currentUser.id).order("created_at",{ascending:false});
+ const r=await db.from("booking").select("id,product_id,customer_mobile,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date,delivery_mode,delivery_recipient_name,delivery_mobile,delivery_address,delivery_village,delivery_district,delivery_pincode,delivery_fee,delivery_fee_payment,delivery_job_status,created_at").eq("customer_user_id",currentUser.id).order("created_at",{ascending:false});
  const list=$("orders");list.replaceChildren();
  if(r.error){list.innerHTML='<div class="empty">முன்பதிவு விவரங்களை இப்போது ஏற்ற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.</div>';return;}
  if(!r.data?.length){list.innerHTML='<div class="empty">இந்தக் கணக்கில் இன்னும் முன்பதிவு இல்லை.<br>பொருட்களைப் பார்த்து முன்பதிவு செய்யலாம்.</div>';return;}
@@ -153,6 +153,18 @@ async function loadAddresses(){
   const details=document.createElement("p");details.className="muted";
   details.textContent="மொத்தம்: "+money(x.total_amount)+" | முன்பணம்: "+money(x.advance_amount)+" | மீதம்: "+money(x.balance_amount)+" | கட்டணம்: "+(x.payment_status||"நிலுவை")+" | வழங்கும் தேதி: "+(x.delivery_date||"பின்னர் தெரிவிக்கப்படும்")+(x.delivery_mode==="home_delivery"?" | Delivery: "+[x.delivery_recipient_name,x.delivery_mobile,x.delivery_address,x.delivery_village,x.delivery_district,x.delivery_pincode].filter(Boolean).join(", ")+" | Delivery Fee: "+(Number(x.delivery_fee||0)>0?"₹"+Number(x.delivery_fee).toFixed(2):"Awaiting quote / கட்டண முன்மொழிவு நிலுவை"):" | Farmer Pickup / பண்ணையில் பெற்றுக்கொள்");
   card.append(details);
+  if(x.delivery_mode==="home_delivery"&&["accepted","picked_up"].includes(String(x.delivery_job_status||"").toLowerCase())){
+   const otpButton=document.createElement("button");otpButton.className="btn";otpButton.textContent=x.delivery_job_status==="accepted"?"Generate Pickup OTP / பெறும் OTP":"Generate Delivery OTP / டெலிவரி OTP";
+   otpButton.onclick=async()=>{
+    const type=x.delivery_job_status==="accepted"?"pickup":"delivery";
+    const {data,error}=await db.rpc("customer_generate_delivery_otp",{p_booking_id:x.id,p_type:type});
+    if(error){alert("OTP unavailable: "+error.message);return;}
+    const box=document.createElement("div");box.className="notice";box.textContent=(type==="pickup"?"Pickup OTP":"Delivery OTP")+": "+data+" · Valid for 10 minutes. Show this code to your assigned delivery partner.";
+    const copy=document.createElement("button");copy.className="btn";copy.textContent="Copy OTP";copy.onclick=()=>navigator.clipboard?.writeText(String(data)).then(()=>alert("OTP copied.")).catch(()=>alert("Please copy the OTP manually."));
+    box.appendChild(copy);card.appendChild(box);otpButton.disabled=true;
+   };
+   card.appendChild(otpButton);
+  }
   if(String(x.booking_status||"").toLowerCase()==="pending"){
    const cancelBtn=document.createElement("button");cancelBtn.className="btn";cancelBtn.style.background="#8b3939";cancelBtn.textContent="Cancel Booking / முன்பதிவை ரத்து செய்";
    cancelBtn.onclick=async()=>{if(!confirm("Cancel this pending booking? / நிலுவையில் உள்ள முன்பதிவை ரத்து செய்யவா?"))return;const reason=prompt("Reason (optional) / காரணம் (விருப்பம்):","");if(reason===null)return;const mobile=x.customer_mobile||p.data?.mobile||currentUser.phone||"";const {data,error}=await db.rpc("cancel_pending_booking",{p_booking_id:x.id,p_mobile:mobile,p_reason:reason});if(error){alert("Cancellation failed: "+error.message);return;}if(!data){alert("Booking cannot be cancelled now. It may already be confirmed.");return;}alert("Booking cancelled / முன்பதிவு ரத்து செய்யப்பட்டது.");location.reload();};
