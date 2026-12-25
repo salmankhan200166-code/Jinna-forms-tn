@@ -6,7 +6,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f8ef;color:#203326;font-family:Arial,sans-serif}.top{background:#123d27;color:white;padding:20px}.topin{max-width:980px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top h1{font-size:22px;margin:0}.top small{color:#d7e9d5}.wrap{max-width:980px;margin:22px auto;padding:0 14px}.welcome{background:linear-gradient(120deg,#e0f2d8,#fff);padding:22px;border:1px solid #cfe4c8;border-radius:18px}.welcome h2{margin:0 0 6px;color:#174d2b}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.action{display:block;padding:17px;background:white;border:1px solid #e0eadd;border-radius:14px;text-decoration:none;color:#174d2b;font-weight:bold;box-shadow:0 3px 12px #173d2709}.action span{display:block;font-size:24px;margin-bottom:7px}.panel{background:#fff;border:1px solid #e0eadd;border-radius:16px;padding:18px;margin:15px 0}.panel h3{margin:0 0 12px;color:#174d2b}.order{border:1px solid #e1e9dd;background:#fbfdf9;border-radius:12px;padding:14px;margin:10px 0}.orderhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:bold}.pill{display:inline-block;padding:5px 10px;border-radius:20px;background:#e5f2e1;color:#17542d;font-size:12px}.muted{color:#718071;font-size:13px;line-height:1.6}.btn{padding:11px 15px;border:0;border-radius:9px;background:#246b38;color:white;font-weight:bold}.logout{background:#fff;color:#174d2b}.empty{padding:18px;text-align:center;background:#f5faf2;border-radius:10px;color:#657566}@media(max-width:620px){.actions{grid-template-columns:1fr 1fr}.action:last-child{grid-column:1/-1}.top{padding:16px}.welcome{padding:17px}}
-</style>
+.profile-form{display:grid;gap:8px;max-width:560px}.profile-form label{font-size:13px;font-weight:700;margin-top:6px}.profile-form input,.profile-form textarea{width:100%;padding:11px;border:1px solid #d8e2d4;border-radius:9px;font:inherit;background:#fff;color:#203326}.address-card{border:1px solid #e1e9dd;background:#fbfdf9;border-radius:12px;padding:12px;margin:9px 0}.address-card b{display:block;margin-bottom:4px}@media(max-width:620px){.profile-form{max-width:none}}</style>
 </head>
 <body>
 <header class="top"><div class="topin"><div><h1>🌿 Jinna Farms</h1><small>வாடிக்கையாளர் கணக்கு</small></div><button class="btn logout" id="logout">வெளியேறு</button></div></header>
@@ -17,6 +17,30 @@
 <a class="action" href="track-booking.html"><span>🚚</span>முன்பதிவை Track செய்ய</a>
 <a class="action" href="index.html"><span>🏡</span>முகப்புப் பக்கம்</a>
 </nav>
+<section class="panel">
+<h3>எனது சுயவிவரம் / My Profile</h3>
+<div class="profile-form">
+<label>பெயர் / Name</label><input id="editName" type="text" maxlength="100" required>
+<label>கைபேசி எண் / Mobile</label><input id="editMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}">
+<button class="btn" id="saveProfile" type="button">சேமி / Save Profile</button>
+<p class="muted" id="profileMessage" aria-live="polite"></p>
+</div>
+</section>
+<section class="panel">
+<h3>எனது முகவரிகள் / My Addresses</h3>
+<div id="addressList"><div class="empty">ஏற்றப்படுகிறது...</div></div>
+<div class="profile-form">
+<label>முகவரி பெயர் / Label</label><input id="addressLabel" placeholder="Home / வீடு" maxlength="40">
+<label>பெறுபவர் பெயர் / Recipient Name</label><input id="recipientName" maxlength="100">
+<label>கைபேசி எண் / Mobile</label><input id="addressMobile" type="tel" maxlength="10" pattern="[6-9][0-9]{9}">
+<label>முழு முகவரி / Full Address</label><textarea id="addressText" rows="3" maxlength="500"></textarea>
+<label>கிராமம் / Village</label><input id="addressVillage" maxlength="100">
+<label>மாவட்டம் / District</label><input id="addressDistrict" maxlength="100">
+<label>PIN Code</label><input id="addressPincode" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}">
+<button class="btn" id="saveAddress" type="button">முகவரியைச் சேமி / Save Address</button>
+<p class="muted" id="addressMessage" aria-live="polite"></p>
+</div>
+</section>
 <section class="panel"><h3>எனது முன்பதிவுகள்</h3><p class="muted">இந்தக் கணக்கில் செய்யப்பட்ட முன்பதிவுகள் இங்கே காட்டப்படும்.</p><div id="orders"><div class="empty">ஏற்றப்படுகிறது...</div></div></section>
 <section class="panel"><h3>உதவி</h3><p class="muted">முன்பதிவு எண் மற்றும் கைபேசி எண்ணைப் பயன்படுத்தி பழைய Guest Booking-களையும் Track செய்யலாம்.</p><a class="btn" href="track-booking.html" style="display:inline-block;text-decoration:none">Booking Track செய்</a></section>
 </main>
@@ -25,13 +49,31 @@ const db=supabase.createClient("https://kjjhvpcpkswrrsfgtifp.supabase.co","sb_pu
 const $=id=>document.getElementById(id);
 const statusText=s=>({pending:"நிர்வாக உறுதிப்படுத்தல் நிலுவையில்",confirmed:"உறுதி செய்யப்பட்டது",rejected:"நிராகரிக்கப்பட்டது",cancelled:"ரத்து செய்யப்பட்டது",completed:"நிறைவு பெற்றது",delivered:"வழங்கப்பட்டது"}[String(s||"").toLowerCase()]||s||"நிலை புதுப்பிக்கப்படவில்லை");
 const money=v=>"₹"+Number(v||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+let currentUser=null;
+async function loadAddresses(){
+ const list=$("addressList");
+ const {data,error}=await db.from("customer_addresses").select("id,label,recipient_name,mobile,address,village,district,pincode,is_default,created_at").eq("customer_id",currentUser.id).order("is_default",{ascending:false}).order("created_at",{ascending:false});
+ list.replaceChildren();
+ if(error){list.textContent="முகவரிகளை ஏற்ற முடியவில்லை / Could not load addresses: "+error.message;return;}
+ if(!data?.length){list.innerHTML='<div class="empty">முகவரி இன்னும் சேர்க்கப்படவில்லை / No saved addresses yet.</div>';return;}
+ data.forEach(a=>{
+  const card=document.createElement("div");card.className="address-card";
+  const title=document.createElement("b");title.textContent=(a.label||"Address")+(a.is_default?" · Default / முதன்மை":"");
+  const details=document.createElement("div");details.className="muted";
+  details.textContent=[a.recipient_name,a.mobile,a.address,a.village,a.district,a.pincode].filter(Boolean).join(" · ");
+  card.append(title,details);list.appendChild(card);
+ });
+}
 (async()=>{
  const {data,error}=await db.auth.getSession();if(error||!data.session){location.href="customer-login.html";return;}
- const user=data.session.user;
- const p=await db.from("customers").select("full_name,mobile,email").eq("auth_user_id",user.id).maybeSingle();
- $("welcome").textContent="வணக்கம், "+(p.data?.full_name||user.phone||user.email||"வாடிக்கையாளரே")+"!";
- $("profileInfo").textContent=[p.data?.mobile||user.phone,p.data?.email||user.email].filter(Boolean).join(" • ");
- const r=await db.from("booking").select("id,product_id,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date,created_at").eq("customer_user_id",user.id).order("created_at",{ascending:false});
+ currentUser=data.session.user;
+ const p=await db.from("customers").select("full_name,mobile,email").eq("auth_user_id",currentUser.id).maybeSingle();
+ $("welcome").textContent="வணக்கம், "+(p.data?.full_name||currentUser.phone||currentUser.email||"வாடிக்கையாளரே")+"!";
+ $("profileInfo").textContent=[p.data?.mobile||currentUser.phone,p.data?.email||currentUser.email].filter(Boolean).join(" • ");
+ $("editName").value=p.data?.full_name||"";
+ $("editMobile").value=p.data?.mobile||"";
+ await loadAddresses();
+ const r=await db.from("booking").select("id,product_id,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date,created_at").eq("customer_user_id",currentUser.id).order("created_at",{ascending:false});
  const list=$("orders");list.replaceChildren();
  if(r.error){list.innerHTML='<div class="empty">முன்பதிவு விவரங்களை இப்போது ஏற்ற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.</div>';return;}
  if(!r.data?.length){list.innerHTML='<div class="empty">இந்தக் கணக்கில் இன்னும் முன்பதிவு இல்லை.<br>பொருட்களைப் பார்த்து முன்பதிவு செய்யலாம்.</div>';return;}
@@ -46,6 +88,23 @@ const money=v=>"₹"+Number(v||0).toLocaleString("en-IN",{maximumFractionDigits:
   card.append(details);list.append(card);
  });
 })();
+$("saveProfile").onclick=async()=>{
+ const name=$("editName").value.trim(),mobile=$("editMobile").value.trim();
+ if(!name){$("profileMessage").textContent="பெயர் அவசியம் / Name is required.";return;}
+ if(mobile&&!/^[6-9][0-9]{9}$/.test(mobile)){$("profileMessage").textContent="சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடவும்.";return;}
+ const {error}=await db.from("customers").update({full_name:name,mobile:mobile||null,updated_at:new Date().toISOString()}).eq("auth_user_id",currentUser.id);
+ $("profileMessage").textContent=error?"சேமிக்க முடியவில்லை: "+error.message:"சுயவிவரம் சேமிக்கப்பட்டது / Profile saved.";
+ if(!error){$("welcome").textContent="வணக்கம், "+name+"!";$("profileInfo").textContent=[mobile,currentUser.email].filter(Boolean).join(" • ");}
+};
+$("saveAddress").onclick=async()=>{
+ const v=id=>$(id).value.trim();
+ const row={customer_id:currentUser.id,label:v("addressLabel")||"Home",recipient_name:v("recipientName"),mobile:v("addressMobile"),address:v("addressText"),village:v("addressVillage"),district:v("addressDistrict"),pincode:v("addressPincode"),is_default:false};
+ if(!row.recipient_name||!row.mobile||!row.address||!row.village||!row.district||!/^[6-9][0-9]{9}$/.test(row.mobile)||!/^[1-9][0-9]{5}$/.test(row.pincode)){$("addressMessage").textContent="அனைத்து விவரங்களையும் சரியாக நிரப்பவும் / Please complete all fields correctly.";return;}
+ const {error}=await db.from("customer_addresses").insert(row);
+ $("addressMessage").textContent=error?"முகவரி சேமிக்க முடியவில்லை: "+error.message:"முகவரி சேமிக்கப்பட்டது / Address saved.";
+ if(!error){["addressLabel","recipientName","addressMobile","addressText","addressVillage","addressDistrict","addressPincode"].forEach(id=>$(id).value="");await loadAddresses();}
+};
+
 $("logout").onclick=async()=>{await db.auth.signOut();location.href="index.html";};
 </script>
 <style id="jf-theme-style">
