@@ -431,6 +431,7 @@ async function bookProduct(product) {
   const customerId=authData.session.user.id;
   const {data:customerProfile}=await db.from("customers").select("id,full_name,mobile").eq("auth_user_id",customerId).maybeSingle();
   const customerRecordId=customerProfile?.id;
+  if(!customerRecordId){alert("Customer profile not found. Please sign in again.");return;}
   if(customerProfile?.full_name)$("customerName").value=customerProfile.full_name;
   if(customerProfile?.mobile)$("customerMobile").value=customerProfile.mobile;
   const districts=["Ariyalur","Chengalpattu","Chennai","Coimbatore","Cuddalore","Dharmapuri","Dindigul","Erode","Kallakurichi","Kancheepuram","Kanniyakumari","Karur","Krishnagiri","Madurai","Mayiladuthurai","Nagapattinam","Namakkal","Nilgiris","Perambalur","Pudukkottai","Ramanathapuram","Ranipet","Salem","Sivaganga","Tenkasi","Thanjavur","Theni","Thoothukudi","Tiruchirappalli","Tirunelveli","Tirupathur","Tiruppur","Tiruvallur","Tiruvannamalai","Tiruvarur","Vellore","Viluppuram","Virudhunagar"];
