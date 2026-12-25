@@ -611,7 +611,7 @@ area.appendChild(actions);
 showPanel("farmerProfilePanel");
 }
 
-async function updateFarmerStatus(id,status){
+async function updateFarmerStatus(id,status){if(adminRole!=="owner"){alert("Only the owner can approve or reject farmer registrations.");return;}
 const action=status==="approved"?"Approve":"Reject";
 if(!confirm(action+" this farmer? / இந்த விவசாயியின் பதிவை மாற்றவா?"))return;
 
