@@ -51,20 +51,49 @@
  .icon-link{height:33px;min-width:33px;font-size:16px;border-radius:8px;}
 }
 
-/* Strict viewport fit for mobile header/search */
+/* Mobile viewport fit: prevent header and page content from widening the screen */
 @media screen and (max-width:600px){
- html,body{width:100%;max-width:100%;overflow-x:hidden;}
- .header,.head-inner{width:100%;max-width:100%;min-width:0;}
- .head-inner{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding-left:10px;padding-right:10px;}
- .brand{min-width:0;max-width:100%;overflow:hidden;}
- .brand>span:last-child{min-width:0;overflow:hidden;}
- .brand-name,.brand-tag{overflow:hidden;text-overflow:ellipsis;}
- .search{display:flex!important;grid-column:1/-1;grid-row:2;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:2px 3px 2px 8px;box-sizing:border-box;overflow:hidden;}
- #searchInput{display:block;flex:1 1 0;width:0;min-width:0;max-width:100%;box-sizing:border-box;}
- #searchForm button{flex:0 0 auto;max-width:34%;padding:6px 7px;font-size:10px;white-space:nowrap;}
- .head-actions{min-width:0;gap:4px;}
- .icon-link{min-width:30px;width:30px;height:32px;}
- .lang{padding:5px 6px;font-size:9px;}
+ html,body{width:100%;max-width:100%;overflow-x:clip;}
+ body{min-width:0;}
+ img,video,iframe{max-width:100%;}
+ .header,.head-inner,.topbar,main,footer{width:100%;max-width:100%;min-width:0;}
+ .head-inner{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  gap:5px;
+  padding:8px 10px;
+  min-width:0;
+ }
+ .brand{display:flex;min-width:0;max-width:100%;gap:6px;overflow:hidden;}
+ .brand-mark{flex:0 0 32px;width:32px;height:32px;font-size:20px;border-radius:10px;}
+ .brand>span:last-child{display:block;flex:1 1 auto;min-width:0;overflow:hidden;}
+ .brand-name{display:block;font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+ .brand-tag{display:block;font-size:6.5px;line-height:1.2;letter-spacing:.35px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+ .menu-btn{display:block;grid-column:2;grid-row:1;padding:2px 4px;font-size:21px;min-width:0;}
+ .head-actions{display:flex;grid-column:3;grid-row:1;gap:3px;min-width:0;}
+ .lang{padding:5px 5px;font-size:9px;white-space:nowrap;}
+ .icon-link{width:29px;min-width:29px;height:31px;font-size:14px;}
+ .search{
+  display:flex!important;
+  grid-column:1/-1;grid-row:2;
+  width:100%;min-width:0;max-width:100%;
+  height:35px;min-height:35px;
+  margin:0;padding:2px 3px 2px 8px;
+  box-sizing:border-box;overflow:hidden;
+ }
+ #searchInput{display:block;flex:1 1 0;width:0;min-width:0;max-width:100%;padding:4px 3px;font-size:12px;box-sizing:border-box;}
+ #searchForm button{flex:0 0 auto;max-width:32%;padding:6px 6px;font-size:10px;white-space:nowrap;}
+ .hero,.trust-strip,.section,.farmer-cta{max-width:100%;min-width:0;}
+ .category-grid,.products-grid{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;}
+ .category-card,.product-card,.benefit,.how-card{min-width:0;}
+ .footer-inner{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;}
+}
+@media screen and (max-width:360px){
+ .brand-tag{display:none;}
+ .brand-name{font-size:15px;}
+ .head-actions .icon-link{width:27px;min-width:27px;}
+ .lang{padding:5px 4px;font-size:8px;}
+ .head-inner{gap:4px;padding-left:8px;padding-right:8px;}
 }
 </style>
 </head>
