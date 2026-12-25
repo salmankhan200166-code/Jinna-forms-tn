@@ -439,7 +439,7 @@ async function bookProduct(product) {
   const {data:savedAddresses}=await db.from("customer_addresses").select("id,label,recipient_name,mobile,address,village,district,pincode,is_default").eq("customer_id",customerRecordId).order("is_default",{ascending:false});
   const addressMap=new Map((savedAddresses||[]).map(a=>[String(a.id),a]));
   (savedAddresses||[]).forEach(a=>{const option=document.createElement("option");option.value=a.id;option.textContent=(a.label||"Address")+" · "+a.address+" · "+a.district;$("savedAddressSelect").appendChild(option);});
-  function fillDeliveryAddress(a){if(!a)return;$("deliveryRecipient").value=a.recipient_name||"";$("deliveryMobile").value=a.mobile||"";$("deliveryAddress").value=a.address||"";$("deliveryVillage").value=a.village||"";$("deliveryDistrict").value=a.district||"";$("deliveryPincode").value=a.pincode||"";}
+  function fillDeliveryAddress(a){$("deliveryRecipient").value=a?.recipient_name||"";$("deliveryMobile").value=a?.mobile||"";$("deliveryAddress").value=a?.address||"";$("deliveryVillage").value=a?.village||"";$("deliveryDistrict").value=a?.district||"";$("deliveryPincode").value=a?.pincode||"";}
   const defaultAddress=(savedAddresses||[]).find(a=>a.is_default)||(savedAddresses||[])[0];
   if(defaultAddress){$("savedAddressSelect").value=String(defaultAddress.id);fillDeliveryAddress(defaultAddress);}
   $("savedAddressSelect").onchange=()=>fillDeliveryAddress(addressMap.get($("savedAddressSelect").value));
