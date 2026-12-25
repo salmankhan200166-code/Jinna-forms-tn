@@ -23,8 +23,12 @@
 </section>
 <section class="panel" id="farmerReportPanel" hidden>
 <h2>Sales & Earnings Report / விற்பனை மற்றும் வருமான அறிக்கை</h2>
+<label for="farmerReportPeriod">Report Period / அறிக்கை காலம்</label>
+<select id="farmerReportPeriod"><option value="all">All Time / அனைத்தும்</option><option value="daily">Today / இன்று</option><option value="weekly">Last 7 Days / கடந்த 7 நாட்கள்</option><option value="monthly">Last 30 Days / கடந்த 30 நாட்கள்</option></select>
+<div id="farmerReportSummary" class="notice"></div>
 <div id="farmerReportList">Loading...</div>
 <button type="button" class="secondary" id="downloadFarmerReport">Download CSV / அறிக்கை பதிவிறக்கம்</button>
+<button type="button" class="secondary" id="printFarmerReport">Print / Save PDF</button>
 <p class="muted">Amounts shown are booking records, not proof of payment or payout. Final payment tracking will be added in the Payment stage.</p>
 </section>
 <section class="panel" id="farmerStats" hidden>
@@ -82,18 +86,36 @@ async function loadFarmerOrders(){
 }
 $("refreshFarmerOrders").onclick=loadFarmerOrders;
 let farmerReportRows=[];
+function getFarmerReportRows(){
+ const period=$("farmerReportPeriod")?.value||"all";
+ if(period==="all")return farmerReportRows;
+ const now=new Date(),start=new Date(now);
+ if(period==="daily")start.setHours(0,0,0,0);
+ else if(period==="weekly")start.setDate(start.getDate()-7);
+ else if(period==="monthly")start.setDate(start.getDate()-30);
+ return farmerReportRows.filter(row=>row.created_at&&new Date(row.created_at)>=start);
+}
+function renderFarmerReport(){
+ const rows=getFarmerReportRows(),box=$("farmerReportList"),summary=$("farmerReportSummary");
+ box.replaceChildren();
+ const total=rows.reduce((s,x)=>s+Number(x.total_amount||0),0),balance=rows.reduce((s,x)=>s+Number(x.balance_amount||0),0);
+ summary.textContent="Bookings: "+rows.length+" · Booking value: ₹"+total.toFixed(2)+" · Estimated farmer balance: ₹"+balance.toFixed(2)+" · Not a payout statement.";
+ if(!rows.length){box.textContent="No bookings in this period / இந்தக் காலத்தில் முன்பதிவுகள் இல்லை.";return;}
+ rows.forEach(row=>{const item=document.createElement("div");item.className="notice";item.textContent="#"+row.booking_id+" · "+(row.product_name||"Product")+" · Qty "+row.quantity_kg+" · Total ₹"+Number(row.total_amount||0).toFixed(2)+" · Farmer balance ₹"+Number(row.balance_amount||0).toFixed(2)+" · "+row.booking_status;box.appendChild(item);});
+}
 async function loadFarmerReport(){
  const panel=$("farmerReportPanel");panel.hidden=false;
  const {data,error}=await db.rpc("get_farmer_booking_report");
- const box=$("farmerReportList");box.replaceChildren();
- if(error){box.textContent="Report unavailable: "+error.message;return;}
+ if(error){$("farmerReportList").textContent="Report unavailable: "+error.message;return;}
  farmerReportRows=data||[];
- if(!farmerReportRows.length){box.textContent="No bookings linked to your farm yet / முன்பதிவுகள் இல்லை.";return;}
- farmerReportRows.forEach(row=>{const item=document.createElement("div");item.className="notice";item.textContent="#"+row.booking_id+" · "+(row.product_name||"Product")+" · Qty "+row.quantity_kg+" · Total ₹"+Number(row.total_amount||0).toFixed(2)+" · Farmer balance ₹"+Number(row.balance_amount||0).toFixed(2)+" · "+row.booking_status;box.appendChild(item);});
+ renderFarmerReport();
 }
+$("farmerReportPeriod").onchange=renderFarmerReport;
+$("printFarmerReport").onclick=()=>window.print();
 $("downloadFarmerReport").onclick=()=>{
- if(!farmerReportRows.length)return alert("No report data available.");
- const rows=[["Booking ID","Product","Quantity","Total","Advance Recorded","Farmer Balance Estimate","Status","Date"],...farmerReportRows.map(x=>[x.booking_id,x.product_name,x.quantity_kg,x.total_amount,x.advance_amount,x.balance_amount,x.booking_status,x.created_at])];
+ const rowsData=getFarmerReportRows();
+ if(!rowsData.length)return alert("No report data available.");
+ const rows=[["Booking ID","Product","Quantity","Total","Advance Recorded","Farmer Balance Estimate","Status","Date"],...rowsData.map(x=>[x.booking_id,x.product_name,x.quantity_kg,x.total_amount,x.advance_amount,x.balance_amount,x.booking_status,x.created_at])];
  const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"}));
  const a=document.createElement("a");a.href=url;a.download="jinna-farms-farmer-report.csv";a.click();URL.revokeObjectURL(url);
