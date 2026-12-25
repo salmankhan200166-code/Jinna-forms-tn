@@ -24,8 +24,10 @@ async function renderCart(){
  const box=document.getElementById("cartItems"),cart=readCart();box.replaceChildren();
  if(!cart.length){box.innerHTML='<div class="empty">Your cart is empty / உங்கள் கூடை காலியாக உள்ளது.<p><a class="btn" href="customer-harvest.html">Browse Products / பொருட்களைப் பார்க்க</a></p></div>';return;}
  const ids=cart.map(x=>Number(x.product_id)).filter(Number.isFinite);
- const {data,error}=await db.from("products").select("id,product_name,category,customer_price,price_per_kg,price_unit,photo_url,ready_date,harvest_date").in("id",ids).eq("status","approved");
+ const {data,error}=await db.from("products").select("id,product_name,category,customer_price,price_per_kg,price_unit,quantity_kg,quantity_unit,photo_url,ready_date,harvest_date").in("id",ids).eq("status","approved");
  if(error){box.textContent="Could not load cart: "+error.message;return;}
+ const {data:reservedData}=await db.rpc("get_reserved_product_quantities");
+ const reservedMap=new Map((reservedData||[]).map(x=>[String(x.product_id),Number(x.reserved_quantity)||0]));
  const map=new Map((data||[]).map(p=>[String(p.id),p]));
  cart.forEach(item=>{
   const p=map.get(String(item.product_id));if(!p)return;
@@ -33,11 +35,23 @@ async function renderCart(){
   if(p.photo_url){const img=document.createElement("img");img.src=p.photo_url;img.alt=p.product_name;img.loading="lazy";card.appendChild(img);}
   const body=document.createElement("div");body.style.flex="1";
   const name=document.createElement("h3");name.textContent=p.product_name;
-  const detail=document.createElement("p");detail.className="muted";detail.textContent=(p.category||"")+" · ₹"+Number(p.customer_price||p.price_per_kg||0).toFixed(2)+" / "+(p.price_unit||"kg")+" · Ready: "+(p.ready_date||p.harvest_date||"-");
+  const unit=p.price_unit||p.quantity_unit||"kg",unitPrice=Number(p.customer_price||p.price_per_kg||0);
+  const detail=document.createElement("p");detail.className="muted";detail.textContent=(p.category||"")+" · ₹"+unitPrice.toFixed(2)+" / "+unit+" · Ready: "+(p.ready_date||p.harvest_date||"-");
+  const available=Math.max(0,(Number(p.quantity_kg)||0)-(reservedMap.get(String(p.id))||0));
+  let qty=Math.max(0.1,Number(item.quantity)||1);
+  const qtyRow=document.createElement("div");qtyRow.className="actions";
+  const minus=document.createElement("button");minus.className="btn";minus.textContent="−";
+  const qtyInput=document.createElement("input");qtyInput.type="number";qtyInput.min="0.1";qtyInput.step="0.1";qtyInput.value=qty;qtyInput.style.cssText="width:82px;padding:8px;border:1px solid #ccd8cb;border-radius:8px";
+  const plus=document.createElement("button");plus.className="btn";plus.textContent="+";
+  const lineTotal=document.createElement("b");lineTotal.textContent="Line total: ₹"+(qty*unitPrice).toFixed(2);
   const actions=document.createElement("div");actions.className="actions";
-  const book=document.createElement("a");book.className="btn";book.href="customer-harvest.html?book="+encodeURIComponent(p.id);book.textContent="Book Now / முன்பதிவு செய்";
+  const book=document.createElement("a");book.className="btn";book.href="customer-harvest.html?book="+encodeURIComponent(p.id)+"&qty="+encodeURIComponent(qty);book.textContent="Book Now / முன்பதிவு செய்";
+  const stock=document.createElement("p");stock.className="muted";stock.textContent="Available: "+available+" "+(p.quantity_unit||unit);
   const remove=document.createElement("button");remove.className="btn remove";remove.textContent="Remove / நீக்கு";remove.onclick=()=>{saveCart(readCart().filter(x=>String(x.product_id)!==String(p.id)));renderCart();};
-  actions.append(book,remove);body.append(name,detail,actions);card.appendChild(body);box.appendChild(card);
+  const updateQty=value=>{qty=Math.max(0.1,Math.min(available||0.1,Number(value)||0.1));qty=Number(qty.toFixed(2));qtyInput.value=qty;const current=readCart();const entry=current.find(x=>String(x.product_id)===String(p.id));if(entry)entry.quantity=qty;saveCart(current);lineTotal.textContent="Line total: ₹"+(qty*unitPrice).toFixed(2);book.href="customer-harvest.html?book="+encodeURIComponent(p.id)+"&qty="+encodeURIComponent(qty);};
+  minus.onclick=()=>updateQty(qty-0.1);plus.onclick=()=>updateQty(qty+0.1);qtyInput.onchange=()=>updateQty(qtyInput.value);
+  if(available<=0){book.style.opacity=".5";book.style.pointerEvents="none";}else if(qty>available){stock.textContent="Only "+available+" available / மட்டுமே இருப்பு உள்ளது";book.style.opacity=".5";book.style.pointerEvents="none";}
+  qtyRow.append(minus,qtyInput,plus);actions.append(book,remove);body.append(name,detail,qtyRow,lineTotal,stock,actions);card.appendChild(body);box.appendChild(card);
  });
 }
 document.getElementById("clearCart").onclick=()=>{if(confirm("Clear all cart items?")){saveCart([]);renderCart();}};
