@@ -181,6 +181,11 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <strong>Delivery Partners</strong>
 <small>டெலிவரி பங்குதாரர் பதிவுகள்</small>
 </button>
+<button class="menu-card" onclick="showPanel('transportCompaniesPanel')">
+<span class="menu-icon">🚛</span>
+<strong>Transport Companies</strong>
+<small>போக்குவரத்து நிறுவனங்கள்</small>
+</button>
 </div>
 
 <div style="margin-top:20px">
@@ -238,6 +243,15 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 </div>
 <div id="deliveryPartners">Loading... / ஏற்றப்படுகிறது...</div>
 <button class="refresh-btn" onclick="loadDeliveryPartners()">Refresh Delivery Partners / புதுப்பி</button>
+</div>
+
+<div id="transportCompaniesPanel" class="panel" hidden>
+<div class="panel-top">
+<h2>🚛 Transport Companies / போக்குவரத்து நிறுவனங்கள்</h2>
+<button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button>
+</div>
+<div id="transportCompanies">Loading... / ஏற்றப்படுகிறது...</div>
+<button class="refresh-btn" onclick="loadTransportCompanies()">Refresh Companies / புதுப்பி</button>
 </div>
 
 <div id="recordDetailPanel" class="panel" hidden>
@@ -303,7 +317,7 @@ showPanel("recordDetailPanel");
 }
 
 function showPanel(panelId,addHistory=true){
-["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","recordDetailPanel"].forEach(id=>{
+["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","transportCompaniesPanel","recordDetailPanel"].forEach(id=>{
 document.getElementById(id).hidden=(id!==panelId);
 });
 if(addHistory){
@@ -362,7 +376,8 @@ loadStockSummary(),
 loadBookings(),
 loadFarmers(),
 loadProducts(),
-loadDeliveryPartners()
+loadDeliveryPartners(),
+loadTransportCompanies()
 ]);
 }
 
@@ -693,6 +708,60 @@ if(error){alert("Status update failed / நிலை மாற்றம் த�
 await loadDeliveryPartners();
 const {data}=await db.from("delivery_partners").select("id, full_name, mobile, email, address, service_districts, status, online, rejection_reason, created_at").eq("id",id).maybeSingle();
 if(data)openDeliveryPartnerProfile(data);else showPanel("deliveryPartnersPanel");
+}
+
+async function loadTransportCompanies(){
+const list=document.getElementById("transportCompanies");
+if(!list)return;
+list.textContent="Loading... / ஏற்றப்படுகிறது...";
+const {data,error}=await db.from("transport_companies")
+.select("id, company_name, contact_name, mobile, email, address, service_districts, status, rejection_reason, created_at")
+.order("created_at",{ascending:false});
+if(error){list.textContent="Could not load transport companies / நிறுவனங்களை ஏற்ற முடியவில்லை: "+error.message;return;}
+list.replaceChildren();
+if(!data||!data.length){list.textContent="No transport company registrations yet / போக்குவரத்து நிறுவனப் பதிவுகள் இல்லை.";return;}
+data.forEach(company=>{
+const card=document.createElement("div");card.className="farmer-card";
+const info=document.createElement("div");
+const name=document.createElement("div");name.className="farmer-card-name";name.textContent=company.company_name||"Transport Company";
+const details=document.createElement("div");details.className="farmer-card-status";details.textContent=(company.contact_name||"-")+" · "+(company.mobile||"-")+" · "+(company.status||"pending");
+const districts=document.createElement("div");districts.className="farmer-card-status";districts.textContent="Districts / மாவட்டங்கள்: "+((company.service_districts||[]).join(", ")||"-");
+info.append(name,details,districts);
+const actions=document.createElement("div");actions.className="profile-actions";
+if(company.status!=="approved"){const approve=document.createElement("button");approve.className="approve";approve.textContent="✓ Approve / அங்கீகரி";approve.onclick=()=>updateTransportCompanyStatus(company.id,"approved");actions.appendChild(approve);}
+if(company.status!=="rejected"){const reject=document.createElement("button");reject.className="reject";reject.textContent="✕ Reject / நிராகரி";reject.onclick=()=>updateTransportCompanyStatus(company.id,"rejected");actions.appendChild(reject);}
+const view=document.createElement("button");view.className="refresh-btn";view.textContent="View Details / விவரங்கள்";view.onclick=()=>showTransportCompanyDetails(company);actions.appendChild(view);
+card.append(info,actions);list.appendChild(card);
+});
+}
+
+function showTransportCompanyDetails(company){
+const list=document.getElementById("transportCompanies");list.replaceChildren();
+const title=document.createElement("h3");title.textContent=company.company_name||"Transport Company";
+const body=document.createElement("div");body.className="partner-info-list";
+[
+"Contact / தொடர்பு: "+(company.contact_name||"-"),
+"Mobile / கைபேசி: "+(company.mobile||"-"),
+"Email / மின்னஞ்சல்: "+(company.email||"-"),
+"Address / முகவரி: "+(company.address||"-"),
+"Districts / மாவட்டங்கள்: "+((company.service_districts||[]).join(", ")||"-"),
+"Status / நிலை: "+(company.status||"pending"),
+"Rejection reason / நிராகரிப்பு காரணம்: "+(company.rejection_reason||"-")
+].forEach(value=>{const p=document.createElement("p");p.textContent=value;body.appendChild(p);});
+const back=document.createElement("button");back.className="back-btn";back.textContent="← Back to Companies / பட்டியலுக்குத் திரும்பு";back.onclick=loadTransportCompanies;
+list.append(title,body,back);
+}
+
+async function updateTransportCompanyStatus(id,status){
+let rejection_reason=null;
+if(status==="rejected"){
+rejection_reason=prompt("Enter rejection reason / நிராகரிப்பதற்கான காரணத்தை உள்ளிடவும்:");
+if(!rejection_reason||!rejection_reason.trim()){alert("Rejection reason is required / காரணம் அவசியம்.");return;}
+}
+if(!confirm((status==="approved"?"Approve":"Reject")+" this transport company? / நிறுவனத்தின் நிலையை மாற்றவா?"))return;
+const {error}=await db.from("transport_companies").update({status,rejection_reason:status==="rejected"?rejection_reason.trim():null}).eq("id",id);
+if(error){alert("Update failed / மாற்றம் தோல்வி: "+error.message);return;}
+await loadTransportCompanies();
 }
 
 async function loadProducts(){
