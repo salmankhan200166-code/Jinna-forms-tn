@@ -44,8 +44,17 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 .partner-profile-actions .approve{background:#198b43}
 @media(max-width:600px){.admin-heading{font-size:18px}.partner-profile-card{padding:13px}.partner-hero{justify-content:center;text-align:center;gap:14px}.partner-hero-copy .profile-name{text-align:center;font-size:24px}.partner-info-row{grid-template-columns:28px 1fr;gap:7px}.partner-info-value{grid-column:2}.partner-profile-actions{grid-template-columns:1fr}.partner-profile-actions button{min-height:48px}}
 .container{max-width:1050px;margin:25px auto;padding:0 15px}
-.login-card{max-width:430px;margin:65px auto;background:white;padding:25px;border-radius:16px;box-shadow:0 5px 25px #00000010}
-.login-card h2{color:#174d2b}
+.login-card{position:relative;max-width:460px;margin:58px auto;background:linear-gradient(145deg,#e2f6d8 0%,#fff 42%,#f2f8ee 100%);padding:34px 30px 30px;border:1px solid #c6e6bc;border-radius:22px;box-shadow:0 12px 32px #174d2b20;overflow:hidden}
+.login-card:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;background:linear-gradient(90deg,#174d2b,#4b9b50,#a7dda1)}
+.login-card h2{color:#174d2b;text-align:center;font-size:25px;margin:8px 0 4px}
+.login-card>p:not(.message){text-align:center;color:#667166;font-weight:600;margin:0 0 22px}
+.login-card input{background:#fff;border:1px solid #cbdcc8;border-radius:11px;padding:15px 14px;margin:9px 0;font-size:15px}
+.login-card input:focus{outline:2px solid #8bc78a;border-color:#4b9b50}
+.login-card #loginBtn{background:linear-gradient(100deg,#174d2b,#278344)!important;border-radius:12px;padding:15px;margin-top:14px;font-size:16px;box-shadow:0 5px 12px #174d2b25}
+.login-card #loginBtn:hover{background:#123d27!important;transform:translateY(-1px)}
+.login-card #loginBtn:disabled{transform:none}
+.login-card .message{background:#fff4f2;border-radius:9px;padding:8px 10px;min-height:0}
+@media(max-width:600px){.login-card{margin:35px auto;padding:28px 20px;border-radius:18px}.login-card h2{font-size:21px}}
 .dashboard-title{margin:0 0 5px;color:#174d2b}
 .subtitle{color:#718071;margin-top:0}
 .welcome{background:white;padding:20px;border-radius:14px;margin-bottom:20px;box-shadow:0 3px 15px #00000008}
