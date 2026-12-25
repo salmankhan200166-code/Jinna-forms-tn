@@ -250,7 +250,7 @@ async function loadProducts() {
   });
 }
 
-async function bookProduct(product) {
+async function bookProduct(product) {\n  const { data: authData } = await db.auth.getSession();\n  if (!authData.session) {\n    const returnTo = encodeURIComponent(window.location.pathname + window.location.search);\n    window.location.href = "customer-login.html?returnTo=" + returnTo;\n    return;\n  }
   const overlay = document.createElement("div");
 
   overlay.style.cssText = `
@@ -416,7 +416,7 @@ async function bookProduct(product) {
     button.textContent = "Please wait... / காத்திருக்கவும்...";
 
     const { data: sessionData } = await db.auth.getSession();
-    const currentUserId = sessionData.session?.user?.id || null;
+    const currentUserId = sessionData.session?.user?.id;\n    if (!currentUserId) { alert("Order செய்ய Login அவசியம். / Please login to place an order."); window.location.href = "customer-login.html"; return; }
     const { error } = await db.from("booking").insert([{
       customer_user_id: currentUserId,
       product_id: product.id,
