@@ -586,13 +586,13 @@ async function login(){
 const message=document.getElementById("message");
 const loginBtn=document.getElementById("loginBtn");
 if(adminLoginInProgress)return;
-adminLoginInProgress=true;
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 if(!email||!password){
 message.textContent="Enter your email and password / மின்னஞ்சல் மற்றும் கடவுச்சொல்லை உள்ளிடவும்.";
 return;
 }
+adminLoginInProgress=true;
 message.textContent="Connecting to login service... / உள்நுழைவு சேவையுடன் இணைகிறது...";
 loginBtn.disabled=true;
 try{
