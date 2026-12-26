@@ -185,6 +185,9 @@ async function trackBooking() {
     const delivery=document.createElement("p");
     delivery.textContent="Delivery Status / டெலிவரி நிலை: "+job.job_status;
     result.appendChild(delivery);
+    const eta=document.createElement("p");
+    eta.textContent="Estimated delivery / எதிர்பார்க்கப்படும் டெலிவரி: "+(job.estimated_delivery_at?new Date(job.estimated_delivery_at).toLocaleString("en-IN"):"Not shared yet / இன்னும் தெரிவிக்கப்படவில்லை");
+    result.appendChild(eta);
     if(job.last_latitude!==null&&job.last_longitude!==null){
       const map=document.createElement("a");
       map.href="https://www.google.com/maps?q="+encodeURIComponent(job.last_latitude+","+job.last_longitude);
