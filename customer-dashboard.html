@@ -14,6 +14,7 @@
 <header class="top"><div class="topin"><div><h1>🌿 Jinna Farms</h1><small>வாடிக்கையாளர் கணக்கு</small></div><button class="btn logout" id="logout">அனைத்து சாதனங்களிலிருந்தும் வெளியேறு / Logout all devices</button></div></header>
 <main class="wrap">
 <section class="welcome"><h2 id="welcome">கணக்கு விவரம் ஏற்றப்படுகிறது...</h2><div class="muted" id="profileInfo"></div></section>
+<section class="panel" id="customerReferralPanel"><h3>🎁 Refer a Friend / நண்பரை அழைக்கவும்</h3><p class="muted" id="customerReferralCode">Loading your referral code...</p><button class="btn" id="copyCustomerReferral" type="button">Copy Referral Code</button><div class="muted" id="customerReferralHistory"></div></section>
 <nav class="actions">
 <a class="action" href="customer-harvest.html"><span>🥬</span>பொருட்களை வாங்க</a>
 <a class="action" href="track-booking.html"><span>🚚</span>முன்பதிவை Track செய்ய</a>
@@ -69,6 +70,16 @@ const $=id=>document.getElementById(id);
 const statusText=s=>({pending:"நிர்வாக உறுதிப்படுத்தல் நிலுவையில்",confirmed:"உறுதி செய்யப்பட்டது",rejected:"நிராகரிக்கப்பட்டது",cancelled:"ரத்து செய்யப்பட்டது",completed:"நிறைவு பெற்றது",delivered:"வழங்கப்பட்டது"}[String(s||"").toLowerCase()]||s||"நிலை புதுப்பிக்கப்படவில்லை");
 const money=v=>"₹"+Number(v||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 let currentUser=null,customerRecordId=null;
+async function loadCustomerReferral(){
+ const codeBox=$("customerReferralCode"),history=$("customerReferralHistory");
+ const {data:code,error}=await db.rpc("get_my_referral_code");
+ if(error){codeBox.textContent="Referral code unavailable: "+error.message;return;}
+ codeBox.textContent="Your code: "+code;
+ $("copyCustomerReferral").onclick=async()=>{try{await navigator.clipboard.writeText(code);$("copyCustomerReferral").textContent="Copied ✓";}catch(e){codeBox.textContent="Your code: "+code+" (select and copy)";}};
+ const {data,error:historyError}=await db.from("referral_signups").select("referred_type,reward_amount,status,created_at").eq("referrer_user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
+ if(historyError){history.textContent="Referral history unavailable: "+historyError.message;return;}
+ history.textContent=!data?.length?"No referrals yet. Share your code with friends.":data.map(x=>x.referred_type+" · ₹"+Number(x.reward_amount||0).toFixed(2)+" · "+x.status+" · "+new Date(x.created_at).toLocaleDateString()).join(" | ");
+}
 async function loadLoginHistory(){
  const area=$("loginHistory");if(!area)return;
  const {data,error}=await db.from("customer_login_history").select("device_info,is_new_device,login_at").eq("user_id",currentUser.id).order("login_at",{ascending:false}).limit(20);
@@ -139,7 +150,7 @@ async function loadAddresses(){
  $("profileInfo").textContent=[p.data?.mobile||currentUser.phone,p.data?.email||currentUser.email].filter(Boolean).join(" • ");
  $("editName").value=p.data?.full_name||"";
  $("editMobile").value=p.data?.mobile||"";
- await loadAddresses();await loadWishlist();await loadSupportTickets();await loadLoginHistory();
+ await loadCustomerReferral();await loadAddresses();await loadWishlist();await loadSupportTickets();await loadLoginHistory();
  const r=await db.from("booking").select("id,product_id,customer_mobile,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date,delivery_mode,delivery_recipient_name,delivery_mobile,delivery_address,delivery_village,delivery_district,delivery_pincode,delivery_fee,delivery_fee_payment,delivery_job_status,pickup_photo_url,delivery_photo_url,refund_status,refund_amount,refund_processed_at,refund_reason,refund_requested_at,created_at").eq("customer_user_id",currentUser.id).order("created_at",{ascending:false});
  const list=$("orders");list.replaceChildren();
  if(r.error){list.innerHTML='<div class="empty">முன்பதிவு விவரங்களை இப்போது ஏற்ற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.</div>';return;}
