@@ -46,16 +46,16 @@ const customerLogin = fs.readFileSync(path.join(root, "customer-login.html"), "u
 const referralSave = 'localStorage.setItem("jinna-pending-referral",referralCode)';
 const referralSignupIndex = customerLogin.indexOf(referralSave);
 const emailSignupIndex = customerLogin.indexOf('db.auth.signUp({email,password})');
-if (referralSignupIndex < 0 || emailSignupIndex < 0 || referralSave.length === 0 || referralSignupIndex > emailSignupIndex) {
+if (referralSignupIndex < 0 || emailSignupIndex < 0 || referralSignupIndex > emailSignupIndex) {
   failed = true;
   console.error("FAIL customer-login.html: email signup must save the entered referral code before creating the account.");
 }
 
 const serviceWorker = fs.readFileSync(path.join(root, "service-worker.js"), "utf8");
 for (const file of htmlFiles) {
-  if (!serviceWorker.includes(\`"./\${file}"\`)) {
+  if (!serviceWorker.includes('"./' + file + '"')) {
     failed = true;
-    console.error(\`FAIL service-worker.js: \${file} is missing from the offline app shell.\`);
+    console.error("FAIL service-worker.js: " + file + " is missing from the offline app shell.");
   }
 }
 
@@ -69,7 +69,7 @@ for (const [file, source] of htmlFiles.map(name => [name, fs.readFileSync(path.j
     const resolved = path.resolve(root, path.dirname(file), target);
     if (!fs.existsSync(resolved)) {
       failed = true;
-      console.error(\`FAIL \${file}: local asset or page does not exist: \${target}\`);
+      console.error("FAIL " + file + ": local asset or page does not exist: " + target);
     }
   }
 }
