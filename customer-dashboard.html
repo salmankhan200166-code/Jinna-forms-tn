@@ -172,18 +172,6 @@ async function loadAddresses(){
    proofButton.onclick=async()=>{const {data,error}=await db.storage.from("delivery_proofs").createSignedUrl(path,3600);if(error||!data?.signedUrl){alert("Proof photo unavailable.");return;}const link=document.createElement("a");link.href=data.signedUrl;link.target="_blank";link.rel="noopener";link.textContent="Open "+label+" Photo";proofButton.replaceWith(link);};
    card.appendChild(proofButton);
   });
-  if(x.delivery_mode==="home_delivery"&&["accepted","picked_up"].includes(String(x.delivery_job_status||"").toLowerCase())){
-   const otpButton=document.createElement("button");otpButton.className="btn";otpButton.textContent=x.delivery_job_status==="accepted"?"Generate Pickup OTP / பெறும் OTP":"Generate Delivery OTP / டெலிவரி OTP";
-   otpButton.onclick=async()=>{
-    const type=x.delivery_job_status==="accepted"?"pickup":"delivery";
-    const {data,error}=await db.rpc("customer_generate_delivery_otp",{p_booking_id:x.id,p_type:type});
-    if(error){alert("OTP unavailable: "+error.message);return;}
-    const box=document.createElement("div");box.className="notice";box.textContent=(type==="pickup"?"Pickup OTP":"Delivery OTP")+": "+data+" · Valid for 10 minutes. Show this code to your assigned delivery partner.";
-    const copy=document.createElement("button");copy.className="btn";copy.textContent="Copy OTP";copy.onclick=()=>{if(navigator.clipboard?.writeText){navigator.clipboard.writeText(String(data)).then(()=>alert("OTP copied.")).catch(()=>alert("Please copy the OTP manually."));}else alert("Please copy the OTP manually.");};
-    box.appendChild(copy);card.appendChild(box);otpButton.disabled=true;
-   };
-   card.appendChild(otpButton);
-  }
   if(String(x.booking_status||"").toLowerCase()==="pending"){
    const cancelBtn=document.createElement("button");cancelBtn.className="btn";cancelBtn.style.background="#8b3939";cancelBtn.textContent="Cancel Booking / முன்பதிவை ரத்து செய்";
    cancelBtn.onclick=async()=>{if(!confirm("Cancel this pending booking? / நிலுவையில் உள்ள முன்பதிவை ரத்து செய்யவா?"))return;const reason=prompt("Reason (optional) / காரணம் (விருப்பம்):","");if(reason===null)return;const mobile=x.customer_mobile||p.data?.mobile||currentUser.phone||"";const {data,error}=await db.rpc("cancel_pending_booking",{p_booking_id:x.id,p_mobile:mobile,p_reason:reason});if(error){alert("Cancellation failed: "+error.message);return;}if(!data){alert("Booking cannot be cancelled now. It may already be confirmed.");return;}alert("Booking cancelled / முன்பதிவு ரத்து செய்யப்பட்டது.");location.reload();};
