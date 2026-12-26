@@ -154,7 +154,7 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <p>Jinna Farms Management</p>
 <input id="email" type="email" placeholder="Email / மின்னஞ்சல்">
 <input id="password" type="password" placeholder="Password / கடவுச்சொல்">
-<button id="loginBtn" onclick="login()" style="width:100%">Login / உள்நுழை</button>
+<button id="loginBtn" type="button" style="width:100%">Login / உள்நுழை</button>
 <p id="message" class="message"></p>
 <div class="login-nav"><button type="button" onclick="window.location.href='index.html'">⌂ Home / முகப்பு</button><button type="button" onclick="if(history.length>1){history.back()}else{window.location.href='index.html'}">← Back / பின்செல்</button></div>
 </div>
@@ -1748,7 +1748,7 @@ console.error("Admin session restore failed:",error);
 document.getElementById("message").textContent="Session error / அமர்வு பிழை: "+(error.message||"Please log in again.");
 }
 }
-window.addEventListener("DOMContentLoaded",restoreAdminSession);
+window.addEventListener("DOMContentLoaded",()=>{const loginButton=document.getElementById("loginBtn");if(loginButton){loginButton.addEventListener("click",event=>{event.preventDefault();login();});}restoreAdminSession();});
 
 async function logout(){
 await db.auth.signOut();
