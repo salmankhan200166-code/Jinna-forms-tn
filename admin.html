@@ -7,8 +7,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jinna Farms Admin Dashboard</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f2f6ef;color:#203326;line-height:1.6}
@@ -430,20 +430,28 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 const SUPABASE_URL = "https://kjjhvpcpkswrrsfgtifp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
 let db = null;
+let dbPromise = null;
 async function ensureAdminDatabase(){
 if(db)return db;
+if(dbPromise)return dbPromise;
+dbPromise=(async()=>{
 if(!window.supabase||!window.supabase.createClient){
 await new Promise((resolve,reject)=>{
 const fallback=document.createElement("script");
+let settled=false;
+const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);fn(value);};
+const timer=setTimeout(()=>{fallback.remove();finish(reject,new Error("Login service timed out. Please check your internet connection and refresh."));},10000);
 fallback.src="https://unpkg.com/@supabase/supabase-js@2";
-fallback.onload=resolve;
-fallback.onerror=()=>reject(new Error("Could not load the secure login service. Please check your internet connection and try again."));
+fallback.onload=()=>finish(resolve);
+fallback.onerror=()=>finish(reject,new Error("Could not load the secure login service. Please check your internet connection and try again."));
 document.head.appendChild(fallback);
 });
 }
 if(!window.supabase||!window.supabase.createClient)throw new Error("Login service is unavailable. Please refresh and try again.");
 db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 return db;
+})();
+try{return await dbPromise;}finally{dbPromise=null;}
 }
 
 let adminRole = "";
@@ -521,11 +529,12 @@ showPanel(target,false);
 async function login(){
 const message=document.getElementById("message");
 const loginBtn=document.getElementById("loginBtn");
-message.textContent="Checking login... / உள்நுழைவு சரிபார்க்கப்படுகிறது...";
+message.textContent="Connecting to login service... / உள்நுழைவு சேவையுடன் இணைகிறது...";
 loginBtn.disabled=true;
 
 try{
 await ensureAdminDatabase();
+message.textContent="Checking your account... / கணக்கு சரிபார்க்கப்படுகிறது...";
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 if(!email||!password){
