@@ -134,10 +134,10 @@ html[data-jf-theme="dark"] #jf-language-toggle{background:#19271e;color:#f1d99c}
   let value=raw;
   const dictionary=language==="ta"?enToTa:taToEn;
   for(const [source,target] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length)){if(value.includes(source))value=value.split(source).join(target);}
-  if(!/[\\u0B80-\\u0BFF]/.test(value))return value;
-  const parts=value.split(/\\s*\\/\\s*/);
+  if(!/[\u0B80-\u0BFF]/.test(value))return value;
+  const parts=value.split(/\s*\/\s*/);
   if(parts.length<2)return value;
-  return (parts.find(part=>language==="ta"?/[\\u0B80-\\u0BFF]/.test(part):!/[\\u0B80-\\u0BFF]/.test(part))||value).trim();
+  return (parts.find(part=>language==="ta"?/[\u0B80-\u0BFF]/.test(part):!/[\u0B80-\u0BFF]/.test(part))||value).trim();
  }
  function apply(){
   document.title=choose(document.title);
