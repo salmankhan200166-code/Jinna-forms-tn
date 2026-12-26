@@ -42,7 +42,7 @@
 <div class="stat"><b id="statEarnings">₹—</b><span>Estimated Farmer Balance / விவசாயிக்கான மதிப்பீட்டுத் தொகை</span></div>
 </div><p class="muted" id="statsNote">Booking totals are based on current booking records. Actual payout/payment is handled in the final payment stage.</p>
 </section>
-<section class="panel hidden" id="dashPanel"><h2>Product Upload / பொருள் பதிவு</h2><p id="farmerWelcome"></p><div class="notice" id="farmReferralInfo">Loading referral details...</div><div class="notice"><b>Farm location / பண்ணை இருப்பிடம்</b><p id="farmLocationNote">Share your approximate location so nearby customers can find your products.</p><button type="button" class="secondary" id="shareFarmLocation">📍 Share Farm Location</button></div>
+<section class="panel hidden" id="dashPanel"><h2>Product Upload / பொருள் பதிவு</h2><p id="farmerWelcome"></p><div class="notice" id="farmReferralInfo">Loading referral details...</div><div class="notice"><b>Farm location / பண்ணை இருப்பிடம்</b><p id="farmLocationNote">Share your approximate location so nearby customers can find your products.</p><button type="button" class="secondary" id="shareFarmLocation">📍 Share Farm Location</button><label for="farmPincode">Farm PIN Code / பண்ணை அஞ்சல் குறியீடு</label><input id="farmPincode" type="text" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" placeholder="6-digit PIN code"><button type="button" class="secondary" id="saveFarmPincode">Save Farm PIN / PIN சேமி</button><p id="farmPincodeNote" class="muted" aria-live="polite">Add your farm PIN so customers can search by PIN code.</p></div>
 <div class="notice">நீங்கள் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும். உங்கள் அடிப்படை விலையிலிருந்து பிடித்தம் செய்யப்படாது.<br>உதாரணம்: ₹1,000 + ₹100 = வாடிக்கையாளர் விலை ₹1,100. வாடிக்கையாளர் முன்பதிவில் ₹100 Jinna Farms-க்கு; மீதி ₹1,000 உங்களுக்கு delivery நேரத்தில்.</div>
 <form id="productForm">
 <label>Product Name / பொருள் பெயர்</label><input id="productName" required maxlength="100">
@@ -65,6 +65,14 @@ const $=id=>document.getElementById(id);
 const today=new Date();$("readyDate").min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
 function pricePreview(){const p=Number($("price").value)||0;$("pricePreview").textContent="Customer price: ₹"+(p*1.1).toFixed(2)+" / "+$("priceUnit").value+" (includes 10% Jinna Farms)";}
 $("price").addEventListener("input",pricePreview);$("priceUnit").addEventListener("change",pricePreview);
+$("saveFarmPincode").onclick=async()=>{
+ const pincode=$("farmPincode").value.trim();
+ if(!/^[1-9][0-9]{5}$/.test(pincode)){$("farmPincodeNote").textContent="Enter a valid 6-digit PIN code / சரியான 6 இலக்க PIN உள்ளிடவும்.";return;}
+ $("saveFarmPincode").disabled=true;
+ const {data,error}=await db.rpc("set_my_farm_pincode",{p_pincode:pincode});
+ $("saveFarmPincode").disabled=false;
+ $("farmPincodeNote").textContent=error?"Could not save farm PIN: "+error.message:data?"Farm PIN saved. Customers can search by this PIN. / பண்ணை PIN சேமிக்கப்பட்டது.":"No approved farmer profile found.";
+};
 $("shareFarmLocation").onclick=()=>{
  if(!navigator.geolocation){$("farmLocationNote").textContent="Location is not supported on this device.";return;}
  $("farmLocationNote").textContent="Getting approximate location…";
@@ -86,7 +94,7 @@ async function loadFarmerReferralInfo(){
  const history=document.createElement("p");history.textContent=rowsError?"Referral history unavailable.":!rows?.length?"No referrals yet. Share your code with other farmers and customers.":rows.map(x=>x.referred_type+" · ₹"+Number(x.reward_amount||0).toFixed(2)+" · "+x.status).join(" | ");
  box.append(title,copy,history);
 }
-async function linkFarmer(){const {data,error}=await db.rpc("link_farmer_account");if(error)throw error;farmerId=data;const q=await db.from("Farmer").select("farmer_name,status,referred_by_code").eq("id",farmerId).single();if(q.error)throw q.error;farmer=q.data;if(farmer.status!=="approved")throw new Error("Farmer approval is required before uploading products.");if(farmer.referred_by_code){try{await db.rpc("apply_referral_code",{p_code:farmer.referred_by_code,p_referred_type:"farmer"});}catch(e){console.warn("Referral code was not applied",e);}}$("farmerWelcome").textContent="Welcome, "+farmer.farmer_name;$("authPanel").classList.add("hidden");$("dashPanel").classList.remove("hidden");await loadFarmerReferralInfo();await loadMyProducts();await loadFarmerStats();await loadFarmerReport();await loadFarmerOrders();}
+async function linkFarmer(){const {data,error}=await db.rpc("link_farmer_account");if(error)throw error;farmerId=data;const q=await db.from("Farmer").select("farmer_name,status,referred_by_code,pincode").eq("id",farmerId).single();if(q.error)throw q.error;farmer=q.data;$("farmPincode").value=farmer.pincode||"";if(farmer.status!=="approved")throw new Error("Farmer approval is required before uploading products.");if(farmer.referred_by_code){try{await db.rpc("apply_referral_code",{p_code:farmer.referred_by_code,p_referred_type:"farmer"});}catch(e){console.warn("Referral code was not applied",e);}}$("farmerWelcome").textContent="Welcome, "+farmer.farmer_name;$("authPanel").classList.add("hidden");$("dashPanel").classList.remove("hidden");await loadFarmerReferralInfo();await loadMyProducts();await loadFarmerStats();await loadFarmerReport();await loadFarmerOrders();}
 async function login(){const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await linkFarmer();}
 $("loginBtn").onclick=async()=>{try{$("authMsg").textContent="Signing in...";await login();}catch(e){$("authMsg").textContent=e.message;}};
 $("signupBtn").onclick=async()=>{try{const {data,error}=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value});if(error)throw error;$("authMsg").textContent=data.session?"Account created. Linking farmer...":"Account created. Email verification link sent. Verify, then login.";if(data.session)await linkFarmer();}catch(e){$("authMsg").textContent=e.message;}};
