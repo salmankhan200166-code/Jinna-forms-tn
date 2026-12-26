@@ -192,7 +192,7 @@ async function loadProducts() {
     query = query.ilike("product_name", "%" + searchTerm + "%");
   }
 
-  const { data, error } = await query
+  let { data, error } = await query
     .order("harvest_date", { ascending: true });
 
   if (error) {
