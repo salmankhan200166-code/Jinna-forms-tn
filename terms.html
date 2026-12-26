@@ -23,7 +23,7 @@
 <footer class="footer">© 2026 Jinna Farms · From Farm to Customer</footer>
 <script>
 (function(){
- const key="jinna-farms-language";let lang=localStorage.getItem(key)===null?"en":(localStorage.getItem(key)==="ta"?"ta":"en");
+ const key="jinna-farms-language-v2";let lang=localStorage.getItem(key)===null?"en":(localStorage.getItem(key)==="ta"?"ta":"en");
  const themeKey="jinna-farms-theme";
  function setLanguage(){document.documentElement.lang=lang;document.querySelectorAll("[data-en][data-ta]").forEach(el=>{el.textContent=el.dataset[lang];});document.querySelectorAll("[data-placeholder-en][data-placeholder-ta]").forEach(el=>{el.placeholder=el.dataset["placeholder"+(lang==="en"?"En":"Ta")];});document.getElementById("languageToggle").textContent=lang==="en"?"தமிழ்":"English";}
  document.getElementById("languageToggle").onclick=()=>{lang=lang==="en"?"ta":"en";localStorage.setItem(key,lang);setLanguage();};
