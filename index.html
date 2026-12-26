@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ta">
 <head>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#123d27">
@@ -148,7 +148,7 @@
 const SUPABASE_URL="https://kjjhvpcpkswrrsfgtifp.supabase.co";
 const SUPABASE_KEY="sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let isTamil=localStorage.getItem("jinna-farms-language")==="ta",slideIndex=0;
+let isTamil=localStorage.getItem("jinna-farms-language")===null?true:localStorage.getItem("jinna-farms-language")==="ta",slideIndex=0;
 const slides=[...document.querySelectorAll(".hero-slide")],dots=[...document.querySelectorAll(".dot")];
 function showSlide(i){slideIndex=i;slides.forEach((s,n)=>s.classList.toggle("active",n===i));dots.forEach((d,n)=>d.classList.toggle("active",n===i));}
 async function loadHomeSiteSettings(){
