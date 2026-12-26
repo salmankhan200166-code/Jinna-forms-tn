@@ -473,6 +473,13 @@ if(addHistory){
 try{history.pushState({adminPanel:panelId},"","#"+panelId);}catch(e){}
 }
 const panelLoaders={
+"stockPanel":loadStockSummary,
+"bookingsPanel":loadBookings,
+"farmersPanel":loadFarmers,
+"productsPanel":loadProducts,
+"deliveryPartnersPanel":loadDeliveryPartners,
+"transportCompaniesPanel":loadTransportCompanies,
+"customersPanel":loadCustomers,
 "vehiclesPanel":loadVehicles,
 "reportsPanel":loadReports,
 "reviewsPanel":loadReviews,
@@ -502,48 +509,44 @@ const loginBtn=document.getElementById("loginBtn");
 message.textContent="Checking login... / உள்நுழைவு சரிபார்க்கப்படுகிறது...";
 loginBtn.disabled=true;
 
+try{
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
-
-const {data,error}=await db.auth.signInWithPassword({email,password});
-
-if(error){
-message.textContent="Login failed / உள்நுழைவு தோல்வி: "+error.message;
-loginBtn.disabled=false;
+if(!email||!password){
+message.textContent="Enter your email and password / மின்னஞ்சல் மற்றும் கடவுச்சொல்லை உள்ளிடவும்.";
 return;
 }
+
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error)throw error;
 
 const {data:roleData,error:roleError}=await db
 .from("admin_roles")
 .select("role")
 .eq("user_id",data.user.id)
-.single();
+.maybeSingle();
 
-if(roleError||!roleData){
+if(roleError)throw roleError;
+if(!roleData){
 await db.auth.signOut();
 message.textContent="Admin permission not found / நிர்வாக அனுமதி இல்லை.";
-loginBtn.disabled=false;
 return;
 }
 
-document.getElementById("loginArea").hidden=true;
-document.getElementById("dashboard").hidden=false;
-document.getElementById("headerLogout").hidden=false;
 adminRole=roleData.role;
 document.getElementById("welcome").textContent="Role / பொறுப்பு: "+roleData.role;
 document.getElementById("headerRole").textContent=roleData.role;
-showPanel("homePanel");
+document.getElementById("loginArea").hidden=true;
+document.getElementById("dashboard").hidden=false;
+document.getElementById("headerLogout").hidden=false;
 message.textContent="";
-
-await Promise.all([
-loadStockSummary(),
-loadBookings(),
-loadFarmers(),
-loadProducts(),
-loadDeliveryPartners(),
-loadTransportCompanies(),
-loadCustomers()
-]);
+showPanel("homePanel");
+}catch(error){
+console.error("Admin login failed:",error);
+message.textContent="Login error / உள்நுழைவு பிழை: "+(error.message||"Please try again.");
+}finally{
+loginBtn.disabled=false;
+}
 }
 
 async function loadStockSummary(){
@@ -1658,18 +1661,24 @@ await loadStockSummary();
 }
 
 async function restoreAdminSession(){
-const {data:{session}}=await db.auth.getSession();
+try{
+const {data:{session},error:sessionError}=await db.auth.getSession();
+if(sessionError)throw sessionError;
 if(!session)return;
-const {data:roleData,error}=await db.from("admin_roles").select("role").eq("user_id",session.user.id).single();
-if(error||!roleData){await db.auth.signOut();return;}
-document.getElementById("loginArea").hidden=true;
-document.getElementById("dashboard").hidden=false;
-document.getElementById("headerLogout").hidden=false;
+const {data:roleData,error}=await db.from("admin_roles").select("role").eq("user_id",session.user.id).maybeSingle();
+if(error)throw error;
+if(!roleData){await db.auth.signOut();return;}
 adminRole=roleData.role;
 document.getElementById("welcome").textContent="Role / பொறுப்பு: "+roleData.role;
 document.getElementById("headerRole").textContent=roleData.role;
+document.getElementById("loginArea").hidden=true;
+document.getElementById("dashboard").hidden=false;
+document.getElementById("headerLogout").hidden=false;
 showPanel("homePanel",false);
-await Promise.all([loadStockSummary(),loadBookings(),loadFarmers(),loadProducts(),loadDeliveryPartners(),loadTransportCompanies(),loadCustomers(),loadSupportTickets(),loadReviews(),loadReports(),loadVehicles()]);
+}catch(error){
+console.error("Admin session restore failed:",error);
+document.getElementById("message").textContent="Session error / அமர்வு பிழை: "+(error.message||"Please log in again.");
+}
 }
 window.addEventListener("DOMContentLoaded",restoreAdminSession);
 
