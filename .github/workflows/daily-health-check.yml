@@ -1,6 +1,9 @@
 name: Daily site and Supabase health check
 
 on:
+  push:
+    paths:
+      - ".github/workflows/daily-health-check.yml"
   schedule:
     - cron: "17 2 * * *"
   workflow_dispatch:
