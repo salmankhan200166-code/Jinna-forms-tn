@@ -150,7 +150,7 @@ async function portalVerifyOtp(){
   const availability=record.availability&&typeof record.availability==="object"?record.availability:{};
   const hours=document.createElement("section");hours.className="form-section";hours.style.cssText="background:#fff;padding:14px;border-radius:12px;margin:12px 0";
   const heading=document.createElement("h3");heading.textContent="Working Hours / வேலை நேரம்";
-  const note=document.createElement("p");note.className="note";note.textContent="Set the days and time when you normally accept delivery jobs. You can still use Go Online / Go Offline separately.";
+  const note=document.createElement("p");note.className="note";note.textContent="Set your usual delivery availability in India Standard Time (IST). You can still use Go Online / Go Offline separately.";
   const timeRow=document.createElement("div");timeRow.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:10px";
   const startWrap=document.createElement("label");startWrap.textContent="From / தொடக்கம்";
   const start=document.createElement("input");start.type="time";start.value=availability.start_time||"";startWrap.appendChild(start);
