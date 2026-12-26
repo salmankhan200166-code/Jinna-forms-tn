@@ -40,7 +40,22 @@
  <a class="home" href="index.html">← முகப்புப் பக்கம்</a>
 </div>
 <script>
-const db=supabase.createClient("https://kjjhvpcpkswrrsfgtifp.supabase.co","sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM");
+(async()=>{
+async function ensureSupabaseLoaded(){
+ if(window.supabase&&window.supabase.createClient)return;
+ const sources=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"];
+ let lastError;
+ for(const src of sources){
+  try{await new Promise((resolve,reject)=>{const script=document.createElement("script");let done=false;const finish=(ok,error)=>{if(done)return;done=true;clearTimeout(timer);if(ok)resolve();else{script.remove();reject(error||new Error("Could not load login service."));}};const timer=setTimeout(()=>finish(false,new Error("Login service loading timed out. Check internet and refresh.")),10000);script.src=src;script.async=true;script.onload=()=>finish(true);script.onerror=()=>finish(false,new Error("Login service CDN unavailable."));document.head.appendChild(script);});
+   if(window.supabase&&window.supabase.createClient)return;
+  }catch(error){lastError=error;}
+ }
+ throw lastError||new Error("Login service unavailable. Check internet and refresh.");
+}
+document.getElementById("msg").textContent="Connecting to login service...";
+try{
+ await ensureSupabaseLoaded();
+const db=window.supabase.createClient("https://kjjhvpcpkswrrsfgtifp.supabase.co","sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM");
 const $=id=>document.getElementById(id);
 function msg(t){$("msg").textContent=t}
 function withTimeout(promise,label,ms=15000){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timed out. Please try again.")),ms);})]).finally(()=>clearTimeout(timer));}
@@ -81,6 +96,9 @@ $("signup").onclick=async()=>{if(customerActionBusy)return;setCustomerBusy(true)
  }catch(e){msg(e.message||"Account creation failed.");}finally{setCustomerBusy(false);}};
 $("login").onclick=async()=>{if(customerActionBusy)return;setCustomerBusy(true);try{if($("referralCode").value.trim())localStorage.setItem("jinna-pending-referral",$("referralCode").value.trim().toUpperCase());msg("உள்நுழைகிறது...");const {error}=await withTimeout(db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value}),"Password login");if(error)throw error;await saveProfile()}catch(e){msg(e.message||"Login failed. Please try again.");}finally{setCustomerBusy(false);}};
 (async()=>{try{const {data}=await withTimeout(db.auth.getSession(),"Session check",8000);if(data.session){msg("ஏற்கனவே Login செய்துள்ளீர்கள். Dashboard-க்கு செல்கிறது...");location.href="customer-dashboard.html";}}catch(e){console.warn("Session restore skipped:",e.message);}})();
+
+}catch(initError){console.error("Jinna Farms login initialization failed:",initError);document.getElementById("msg").textContent="Login page could not connect: "+(initError.message||"Please refresh and try again.");}
+})();
 </script>
 <style id="jf-theme-style">
 html[data-jf-theme="dark"]{color-scheme:dark}
