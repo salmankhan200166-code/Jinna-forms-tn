@@ -955,10 +955,47 @@ function exportBookingCsv(){
   const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="jinna-farms-booking-report.csv";a.click();URL.revokeObjectURL(url);
 }
 async function loadReferralRewards(){
- const box=document.getElementById("referralRewardsList");box.textContent="Loading referrals...";
- const {data,error}=await db.from("referral_rewards").select("id,referral_code,partner_id,company_id,reward_amount,status,qualifying_booking_id,created_at").order("created_at",{ascending:false}).limit(500);
- const signupBox=document.getElementById("referralSignupsList");signupBox.textContent="Loading customer/farmer referrals...";
- const {data:signups,error:signupError}=await db.from("referral_signups").select("id,referral_code,referrer_type,referred_type,reward_amount,status,created_at").order("created_at",{ascending:false}).limit(500);
+ const box=document.getElementById("referralRewardsList");
+ box.textContent="Loading referrals...";
+ const {data,error}=await db.from("referral_rewards")
+  .select("id,referral_code,partner_id,company_id,reward_amount,status,qualifying_booking_id,created_at")
+  .order("created_at",{ascending:false}).limit(500);
+ const signupBox=document.getElementById("referralSignupsList");
+ signupBox.textContent="Loading customer/farmer referrals...";
+ const {data:signups,error:signupError}=await db.from("referral_signups")
+  .select("id,referral_code,referrer_type,referred_type,reward_amount,status,created_at")
+  .order("created_at",{ascending:false}).limit(500);
+
+ function addRewardFields(card,table,row){
+  const amountValue=Number(row.reward_amount||0).toFixed(2);
+  if(adminRole!=="owner"){
+   const view=document.createElement("p");
+   view.textContent="Reward: ₹"+amountValue+" · Status: "+row.status+" · Owner manages reward changes.";
+   card.appendChild(view);
+   return;
+  }
+  const amount=document.createElement("input");
+  amount.type="number";amount.min="0";amount.step="0.01";amount.value=amountValue;
+  amount.setAttribute("aria-label","Reward amount");
+  const status=document.createElement("select");
+  [["pending","Pending"],["eligible","Eligible"],["paid","Paid"],["rejected","Rejected"]].forEach(([value,label])=>{
+   const option=document.createElement("option");option.value=value;option.textContent=label;status.appendChild(option);
+  });
+  status.value=row.status||"pending";
+  const save=document.createElement("button");
+  save.type="button";save.textContent="Save Reward";
+  save.onclick=async()=>{
+   const value=Number(amount.value);
+   if(!Number.isFinite(value)||value<0){alert("Enter a valid reward amount.");return;}
+   save.disabled=true;
+   const {error:updateError}=await db.from(table).update({reward_amount:value,status:status.value}).eq("id",row.id);
+   save.disabled=false;
+   if(updateError){alert("Could not update reward: "+updateError.message);return;}
+   save.textContent="Saved ✓";
+  };
+  card.append(amount,status,save);
+ }
+
  signupBox.replaceChildren();
  if(signupError){signupBox.textContent="Could not load customer/farmer referrals: "+signupError.message;}
  else if(!signups?.length){signupBox.textContent="No customer/farmer referrals yet.";}
@@ -966,12 +1003,9 @@ async function loadReferralRewards(){
   const card=document.createElement("div");card.className="farmer-card";
   const title=document.createElement("h3");title.textContent=row.referrer_type+" referred "+row.referred_type;
   const meta=document.createElement("p");meta.textContent="Code: "+row.referral_code+" · "+new Date(row.created_at).toLocaleString();
-  const amount=document.createElement("input");amount.type="number";amount.min="0";amount.step="0.01";amount.value=Number(row.reward_amount||0).toFixed(2);
-  const status=document.createElement("select");
-  [["pending","Pending"],["eligible","Eligible"],["paid","Paid"],["rejected","Rejected"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;status.appendChild(o);});status.value=row.status;
-  const save=document.createElement("button");save.type="button";save.textContent="Save Reward";
-  save.onclick=async()=>{const value=Number(amount.value);if(!Number.isFinite(value)||value<0){alert("Enter a valid reward amount.");return;}save.disabled=true;const {error:updateError}=await db.from("referral_signups").update({reward_amount:value,status:status.value}).eq("id",row.id);save.disabled=false;if(updateError){alert("Could not update reward: "+updateError.message);return;}save.textContent="Saved ✓";};
-  card.append(title,meta,amount,status,save);signupBox.appendChild(card);
+  card.append(title,meta);
+  addRewardFields(card,"referral_signups",row);
+  signupBox.appendChild(card);
  });
 
  if(error){box.textContent="Could not load referral rewards: "+error.message;return;}
@@ -981,12 +1015,9 @@ async function loadReferralRewards(){
   const card=document.createElement("div");card.className="farmer-card";
   const title=document.createElement("h3");title.textContent=(row.partner_id?"Delivery Partner #"+row.partner_id:"Transport Company #"+row.company_id);
   const meta=document.createElement("p");meta.textContent="Code: "+row.referral_code+" · Booking: "+(row.qualifying_booking_id||"Not yet qualified")+" · "+new Date(row.created_at).toLocaleString();
-  const amount=document.createElement("input");amount.type="number";amount.min="0";amount.step="0.01";amount.value=Number(row.reward_amount||0).toFixed(2);amount.setAttribute("aria-label","Reward amount");
-  const status=document.createElement("select");
-  [["pending","Pending"],["eligible","Eligible"],["paid","Paid"],["rejected","Rejected"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;status.appendChild(o);});status.value=row.status;
-  const save=document.createElement("button");save.type="button";save.textContent="Save Reward";
-  save.onclick=async()=>{const value=Number(amount.value);if(!Number.isFinite(value)||value<0){alert("Enter a valid reward amount.");return;}save.disabled=true;const {error:updateError}=await db.from("referral_rewards").update({reward_amount:value,status:status.value}).eq("id",row.id);save.disabled=false;if(updateError){alert("Could not update reward: "+updateError.message);return;}save.textContent="Saved ✓";};
-  card.append(title,meta,amount,status,save);box.appendChild(card);
+  card.append(title,meta);
+  addRewardFields(card,"referral_rewards",row);
+  box.appendChild(card);
  });
 }
 async function loadReviews(){
