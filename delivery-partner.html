@@ -240,14 +240,13 @@ async function loadPartnerPortal(uid){
    action.textContent=next==="accepted"?"Accept Job / வேலையை ஏற்க":next==="picked_up"?"Confirm Pickup / பொருளைப் பெற்றேன்":"Confirm Delivery / வழங்கிவிட்டேன்";
    action.onclick=async()=>{
     if(!confirm("Update job to "+next+"?"))return;
-    if(next==="accepted"){
-     const {error}=await db.from("delivery_jobs").update({status:"accepted",accepted_at:new Date().toISOString()}).eq("id",job.id);
-     if(error){alert("Update failed: "+error.message);return;}
-    }else{
-     $("portalStatus").textContent="Pickup and delivery confirmation will be enabled in Stage 3.";
-     return;
-    }
-    job.status=next;renderDetails();setAction();alert("Job updated.");if(next==="accepted"||next==="picked_up")location.reload();
+    const now=new Date().toISOString();
+    const update=next==="accepted"?{status:"accepted",accepted_at:now}:next==="picked_up"?{status:"picked_up",pickup_at:now}:{status:"delivered",delivered_at:now};
+    const {error}=await db.from("delivery_jobs").update(update).eq("id",job.id);
+    if(error){alert("Update failed: "+error.message);return;}
+    job.status=next;
+    if(next==="picked_up"||next==="delivered")location.reload();
+    else{renderDetails();setAction();alert("Job accepted.");}
    };
   };
   setAction();card.appendChild(action);
