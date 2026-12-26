@@ -897,9 +897,35 @@ function exportBookingReport(){
   const rows=getBookingExportRows();
   if(rows.length<=1)return alert("No booking data to export.");
   if(!window.XLSX){exportBookingCsv();return alert("Excel library unavailable. CSV downloaded instead.");}
-  const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
-  ws["!cols"]=[14,12,22,16,16,16,20,16,18,18].map(w=>({wch:w}));
-  XLSX.utils.book_append_sheet(wb,ws,"Bookings");
+  const selected=getAdminReportRows();
+  const totals=selected.reduce((a,x)=>({
+    gross:a.gross+Number(x.total_amount||0),
+    advance:a.advance+Number(x.advance_amount||0),
+    balance:a.balance+Number(x.balance_amount||0),
+    platform:a.platform+Number(x.platform_amount||0),
+    farmer:a.farmer+Number(x.product_base_amount||0)
+  }),{gross:0,advance:0,balance:0,platform:0,farmer:0});
+  const period=document.getElementById("adminReportPeriod")?.selectedOptions?.[0]?.textContent||"All Time";
+  const summary=[
+    ["Jinna Farms · Booking Report"],
+    ["Report period",period],
+    ["Generated at",new Date().toLocaleString()],
+    ["Booking count",selected.length],
+    ["Gross booking value (₹)",totals.gross.toFixed(2)],
+    ["Advance recorded (₹)",totals.advance.toFixed(2)],
+    ["Balance recorded (₹)",totals.balance.toFixed(2)],
+    ["Platform margin recorded (₹)",totals.platform.toFixed(2)],
+    ["Farmer base value (₹)",totals.farmer.toFixed(2)],
+    [],
+    ["Note","Operational booking records only; not a bank reconciliation, payout or tax statement."]
+  ];
+  const wb=XLSX.utils.book_new();
+  const summarySheet=XLSX.utils.aoa_to_sheet(summary);
+  summarySheet["!cols"]=[{wch:38},{wch:75}];
+  const bookingSheet=XLSX.utils.aoa_to_sheet(rows);
+  bookingSheet["!cols"]=[14,12,22,16,16,16,20,16,18,18].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,summarySheet,"Summary");
+  XLSX.utils.book_append_sheet(wb,bookingSheet,"Bookings");
   XLSX.writeFile(wb,"jinna-farms-booking-report.xlsx");
 }
 function exportBookingCsv(){
