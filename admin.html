@@ -638,7 +638,7 @@ list.textContent="Loading... / ஏற்றப்படுகிறது...";
 
 const {data,error}=await db
 .from("Farmer")
-.select("id, farmer_name, mobile, address, status, profile_photo_url, created_at")
+.select("id, farmer_name, mobile, address, district, village, pincode, status, profile_photo_url, created_at")
 .order("created_at",{ascending:false});
 
 if(error){
@@ -699,6 +699,12 @@ details.className="profile-details";
 details.textContent=
 "Mobile / கைபேசி: "+(farmer.mobile||"-")+
 "\nAddress / முகவரி: "+(farmer.address||"-")+
+"
+Village / கிராமம்: "+(farmer.village||"-")+
+"
+District / மாவட்டம்: "+(farmer.district||"-")+
+"
+PIN Code / அஞ்சல் குறியீடு: "+(farmer.pincode||"-")+
 "\nStatus / நிலை: "+(farmer.status||"-")+
 "\nRegistration ID / பதிவு எண்: "+farmer.id;
 
@@ -731,7 +737,7 @@ return;
 alert("Farmer status updated / விவசாயி நிலை மாற்றப்பட்டது.");
 await loadFarmers();
 const {data}=await db.from("Farmer")
-.select("id, farmer_name, mobile, address, status, profile_photo_url, created_at")
+.select("id, farmer_name, mobile, address, district, village, pincode, status, profile_photo_url, created_at")
 .eq("id",id).maybeSingle();
 if(data)openFarmerProfile(data);
 else showPanel("farmersPanel");
