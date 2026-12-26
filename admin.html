@@ -154,8 +154,8 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <p>Jinna Farms Management</p>
 <input id="email" type="email" placeholder="Email / மின்னஞ்சல்">
 <input id="password" type="password" placeholder="Password / கடவுச்சொல்">
-<button id="loginBtn" type="button" onclick="login()" onpointerdown="document.getElementById('message').textContent='Button tapped / பொத்தான் அழுத்தப்பட்டது';" style="width:100%">Login / உள்நுழை</button>
-<p id="message" class="message"></p>
+<button id="loginBtn" type="button" style="width:100%">Login / உள்நுழை</button>
+<p id="message" class="message" role="status" aria-live="polite"></p>
 <div class="login-nav"><button type="button" onclick="window.location.href='index.html'">⌂ Home / முகப்பு</button><button type="button" onclick="if(history.length>1){history.back()}else{window.location.href='index.html'}">← Back / பின்செல்</button></div>
 </div>
 
@@ -510,6 +510,7 @@ new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timed out
 }
 
 let adminRole = "";
+let adminLoginInProgress = false;
 let selectedFarmer = null;
 let selectedDeliveryPartner = null;
 let detailBackPanel = "homePanel";
@@ -584,7 +585,8 @@ showPanel(target,false);
 async function login(){
 const message=document.getElementById("message");
 const loginBtn=document.getElementById("loginBtn");
-if(loginBtn.disabled)return;
+if(adminLoginInProgress)return;
+adminLoginInProgress=true;
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 if(!email||!password){
@@ -627,6 +629,7 @@ const detail=error&&error.message?error.message:"Please try again.";
 message.textContent="Login error / உள்நுழைவு பிழை: "+detail;
 }finally{
 loginBtn.disabled=false;
+adminLoginInProgress=false;
 }
 }
 
@@ -1763,7 +1766,7 @@ document.getElementById("message").textContent="Session error / அமர்வ�
 }
 }
 window.login=login;
-window.addEventListener("DOMContentLoaded",()=>{const loginButton=document.getElementById("loginBtn");if(loginButton){loginButton.addEventListener("click",event=>{event.preventDefault();document.getElementById("message").textContent="Login started / உள்நுழைவு தொடங்கியது";login();});}restoreAdminSession();});
+window.addEventListener("DOMContentLoaded",()=>{const loginButton=document.getElementById("loginBtn");if(loginButton){loginButton.addEventListener("click",event=>{event.preventDefault();login();});}restoreAdminSession();});
 
 async function logout(){
 await db.auth.signOut();
