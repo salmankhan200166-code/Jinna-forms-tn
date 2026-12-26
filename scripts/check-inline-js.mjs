@@ -65,7 +65,9 @@ if (!farmerRegister.includes('id="pincode"') || !farmerRegister.includes('pincod
 const deliveryPartnerPage = fs.readFileSync(path.join(root, "delivery-partner.html"), "utf8");
 const trackingPage = fs.readFileSync(path.join(root, "track-booking.html"), "utf8");
 if (!deliveryPartnerPage.includes("estimated_delivery_at") || !deliveryPartnerPage.includes("Save ETA")
-    || !trackingPage.includes("job.estimated_delivery_at")) {
+    || !trackingPage.includes("job.estimated_delivery_at")
+    || !deliveryPartnerPage.includes("Save Working Hours") || !deliveryPartnerPage.includes("availability.start_time")
+    || !adminPage.includes("partner.availability?.start_time")) {
   failed = true;
   console.error("FAIL delivery ETA: partner update or customer tracking display is incomplete.");
 }
