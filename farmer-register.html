@@ -113,6 +113,11 @@ Join Jinna Farms and sell your farm products directly to customers.
 </div>
 
 <div class="group">
+<label for="pincode">PIN Code / அஞ்சல் குறியீடு *</label>
+<input type="text" id="pincode" name="pincode" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" placeholder="6-digit PIN code" required>
+</div>
+
+<div class="group">
 <label for="address">முகவரி / Farm Address *</label>
 <textarea id="address" name="address" rows="3" required></textarea>
 <div class="group"><label for="referredByCode">Referral Code (Optional) / பரிந்துரை குறியீடு (விருப்பம்)</label><input id="referredByCode" name="referredByCode" maxlength="24" autocomplete="off"></div>
@@ -309,7 +314,9 @@ farmerForm.addEventListener("submit", async function(e) {
       address:
         document.getElementById("address").value.trim() +
         ", " + document.getElementById("village").value.trim() +
-        ", " + document.getElementById("district").value,
+        ", " + document.getElementById("district").value +
+        ", PIN " + document.getElementById("pincode").value.trim(),
+      pincode: document.getElementById("pincode").value.trim(),
       profile_photo_url: publicUrlData.publicUrl,
       district: document.getElementById("district").value,
       village: document.getElementById("village").value.trim(),
