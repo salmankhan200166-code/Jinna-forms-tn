@@ -4,11 +4,11 @@
 <meta name="theme-color" content="#123d27"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jinna Farms | Delivery Registration</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.write('<script src=&quot;https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js&quot;><\\/script>')"></script>
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f3f8ef;margin:0;padding:16px;color:#203326}.box{max-width:650px;margin:18px auto;background:white;padding:22px;border-radius:16px;box-shadow:0 5px 20px #173d2712}h2,h3{color:#174d2b}input,textarea,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd7c9;border-radius:8px;font-size:15px}button{background:#28743b;color:white;border:0;font-weight:bold;cursor:pointer}.secondary{background:#e5f2df;color:#174d2b}.note{background:#eef7e9;padding:12px;border-radius:9px;line-height:1.6}.form-section{border-top:1px solid #e3eadf;margin-top:22px;padding-top:12px}.district-wrap{position:relative;margin:8px 0}.district-trigger{background:#f7faf5;color:#203326;border:1px solid #ccd7c9;text-align:left}.district-list{display:none;border:1px solid #cbd8c7;border-radius:9px;padding:10px;max-height:230px;overflow:auto;background:#fff}.district-list.open{display:block}.district-list label{display:flex;gap:9px;align-items:center;padding:6px}.district-list input{width:auto;margin:0}.otp-row{display:flex;gap:8px;align-items:center}.otp-row input{flex:1;min-width:0}.otp-row button{width:auto;min-width:115px}.status{font-size:13px;color:#526454}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f3f8ef;margin:0;padding:16px;color:#203326}.box{max-width:650px;margin:18px auto;background:white;padding:22px;border-radius:16px;box-shadow:0 5px 20px #173d2712}h2,h3{color:#174d2b}input,textarea,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd7c9;border-radius:8px;font-size:15px}button{background:#28743b;color:white;border:0;font-weight:bold;cursor:pointer}.secondary{background:#e5f2df;color:#174d2b}.note{background:#eef7e9;padding:12px;border-radius:9px;line-height:1.6}.form-section{border-top:1px solid #e3eadf;margin-top:22px;padding-top:12px}.district-wrap{position:relative;margin:8px 0}.district-trigger{background:#f7faf5;color:#203326;border:1px solid #ccd7c9;text-align:left}.district-list{display:none;border:1px solid #cbd8c7;border-radius:9px;padding:10px;max-height:230px;overflow:auto;background:#fff}.district-list.open{display:block}.district-list label{display:flex;gap:9px;align-items:center;padding:6px}.district-list input{width:auto;margin:0}.form-row{display:flex;gap:8px;align-items:center}.form-row input{flex:1;min-width:0}.status{font-size:13px;color:#526454}
 </style></head><body><main class="box">
 <div style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 48 48" width="42" height="42"><path d="M6 38h36M10 32l7-8 6 5 8-13 7 7" fill="none" stroke="#28743b" stroke-width="3.5" stroke-linecap="round"/><path d="M24 16C24 7 34 5 39 6c-1 9-6 14-15 13M23 18C22 9 13 7 7 9c1 9 7 13 16 12" fill="#28743b"/></svg><h2 style="font-family:Georgia,serif">Jinna Farms</h2></div>
-<p class="note">பதிவு செய்த பிறகு Jinna Farms நிர்வாகம் ஆவணங்களைச் சரிபார்த்து அனுமதி வழங்கும். Mobile OTP சரிபார்ப்புக்கு SMS சேவை இயக்கப்பட்டிருக்க வேண்டும்.</p>
-<section class="form-section"><h3>Delivery Partner & Transport Company</h3><p class="note">Registration and login are paused in Stage 1. They will return in Stage 3 with Phone OTP.</p></section>
+<p class="note">Partner and transport company registration and portal access are not available in Stage 1.</p>
+<section class="form-section"><h3>Delivery Partner & Transport Company</h3><p class="note">Registration and login are paused in Stage 1.</p></section>
 <section class="form-section" id="portalDashboard" hidden>
 <h3 id="portalName">Partner Dashboard</h3>
 <p id="portalStatus" class="status"></p>
@@ -18,7 +18,7 @@
 <form id="vehicleForm">
 <input id="vehicleType" placeholder="Vehicle type / வாகன வகை" required>
 <input id="vehicleNumber" placeholder="Vehicle registration number / வாகன எண்" required maxlength="20">
-<div class="otp-row"><input id="vehicleCapacity" type="number" min="0.1" step="0.1" placeholder="Capacity" required><select id="vehicleCapacityUnit"><option value="kg">kg</option><option value="tonne">tonne</option><option value="piece">items</option></select></div>
+<div class="form-row"><input id="vehicleCapacity" type="number" min="0.1" step="0.1" placeholder="Capacity" required><select id="vehicleCapacityUnit"><option value="kg">kg</option><option value="tonne">tonne</option><option value="piece">items</option></select></div>
 <input id="vehicleDistricts" placeholder="Service districts, comma separated / மாவட்டங்கள்" required>
 <label>Driving Licence / ஓட்டுநர் உரிமம்</label><input id="vehicleDl" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required>
 <label>RC Book / வாகனப் பதிவு சான்று</label><input id="vehicleRc" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required>
@@ -36,7 +36,7 @@
 <script>
 const db=supabase.createClient("https://kjjhvpcpkswrrsfgtifp.supabase.co","sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM");
 const districts=["Ariyalur","Chengalpattu","Chennai","Coimbatore","Cuddalore","Dharmapuri","Dindigul","Erode","Kallakurichi","Kancheepuram","Kanniyakumari","Karur","Krishnagiri","Madurai","Mayiladuthurai","Nagapattinam","Namakkal","Nilgiris","Perambalur","Pudukkottai","Ramanathapuram","Ranipet","Salem","Sivaganga","Tenkasi","Thanjavur","Theni","Thoothukudi","Tiruchirappalli","Tirunelveli","Tirupathur","Tiruppur","Tiruvallur","Tiruvannamalai","Tiruvarur","Vellore","Viluppuram","Virudhunagar"];const $=id=>document.getElementById(id);
-const selections={partner:new Set(),company:new Set()};const verified={partner:false,company:false};
+const selections={partner:new Set(),company:new Set()};
 function setupDistricts(kind){const list=$(kind+"DistrictList");districts.forEach(name=>{const label=document.createElement("label");const cb=document.createElement("input");cb.type="checkbox";cb.value=name;cb.onchange=()=>{if(cb.checked)selections[kind].add(name);else selections[kind].delete(name);$(kind+"DistrictSummary").textContent=selections[kind].size?[...selections[kind]].join(", "):"மாவட்டங்கள் தேர்வு செய்யப்படவில்லை";};label.append(cb,document.createTextNode(name));list.append(label);});$(kind+"DistrictTrigger").onclick=()=>list.classList.toggle("open");}
 
 
@@ -76,7 +76,6 @@ $("vehicleForm").onsubmit=async e=>{
   $("vehicleForm").reset();await loadPortalVehicles();
  }catch(error){message.textContent="Submission failed: "+error.message;}
 };
-async function portalSendOtp(){ $("portalMessage").textContent="Partner login will be enabled in Stage 3."; }
 async function loadReferralInfo(){
  const {data:entity,error}=await (portalEntityType==="partner"
   ?db.from("delivery_partners").select("referral_code").eq("id",portalEntityId).single()
@@ -100,176 +99,6 @@ async function loadReferralInfo(){
  history.replaceChildren();
  rows.forEach(row=>{const p=document.createElement("p");p.textContent=row.kind+" · ₹"+Number(row.reward_amount||0).toFixed(2)+" · "+row.status+" · "+new Date(row.created_at).toLocaleDateString();history.appendChild(p);});
 }
-async function portalVerifyOtp(){
- const mobile=$("portalMobile").value.trim(),token=$("portalOtp").value.trim();
- if(!token){$("portalMessage").textContent="Enter the OTP.";return;}
- $("portalMessage").textContent="Partner login will be enabled in Stage 3."; return;
- if(error){$("portalMessage").textContent="Verification failed: "+error.message;return;}
- const uid=data.user.id;
- let type="partner",recordResult=await db.from("delivery_partners").select("id,full_name,status,online,availability,service_districts,referral_code").eq("auth_user_id",uid).maybeSingle();
- if(!recordResult.data){type="company";recordResult=await db.from("transport_companies").select("id,company_name,status,service_districts,referral_code").eq("auth_user_id",uid).maybeSingle();}
- if(recordResult.error||!recordResult.data){$("portalMessage").textContent="No linked partner/company application found. Please contact Jinna Farms admin.";return;}
- const record=recordResult.data;
- portalEntityType=type;portalEntityId=record.id;portalUserId=uid;
- $("portalLogin").hidden=true;$("portalDashboard").hidden=false;
- $("portalName").textContent=type==="partner"?record.full_name:record.company_name;
- await loadReferralInfo();
- $("portalStatus").textContent="Account status: "+record.status+" · Service districts: "+(record.service_districts||[]).join(", ");
- if(type==="partner"){
-  const online=document.createElement("button");online.type="button";online.className="secondary";online.textContent=record.online?"Go Offline":"Go Online";
-  online.onclick=async()=>{const next=!record.online;const {error}=await db.from("delivery_partners").update({online:next}).eq("id",record.id);if(error){alert(error.message);return;}record.online=next;online.textContent=next?"Go Offline":"Go Online";};
-  $("portalDashboard").insertBefore(online,$("portalJobs"));
-  const availability=record.availability&&typeof record.availability==="object"?record.availability:{};
-  const hours=document.createElement("section");hours.className="form-section";hours.style.cssText="background:#fff;padding:14px;border-radius:12px;margin:12px 0";
-  const heading=document.createElement("h3");heading.textContent="Working Hours / வேலை நேரம்";
-  const note=document.createElement("p");note.className="note";note.textContent="Set your usual delivery availability in India Standard Time (IST). You can still use Go Online / Go Offline separately.";
-  const timeRow=document.createElement("div");timeRow.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:10px";
-  const startWrap=document.createElement("label");startWrap.textContent="From / தொடக்கம்";
-  const start=document.createElement("input");start.type="time";start.value=availability.start_time||"";startWrap.appendChild(start);
-  const endWrap=document.createElement("label");endWrap.textContent="Until / முடிவு";
-  const end=document.createElement("input");end.type="time";end.value=availability.end_time||"";endWrap.appendChild(end);
-  timeRow.append(startWrap,endWrap);
-  const daysWrap=document.createElement("div");daysWrap.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0";
-  const selectedDays=Array.isArray(availability.days)?availability.days:[];
-  [["mon","Mon"],["tue","Tue"],["wed","Wed"],["thu","Thu"],["fri","Fri"],["sat","Sat"],["sun","Sun"]].forEach(([value,label])=>{
-   const tag=document.createElement("label");tag.style.cssText="display:flex;align-items:center;gap:4px;padding:6px 9px;background:#eef6eb;border-radius:8px";
-   const check=document.createElement("input");check.type="checkbox";check.value=value;check.checked=selectedDays.includes(value);check.style.width="auto";
-   tag.append(check,document.createTextNode(label));daysWrap.appendChild(tag);
-  });
-  const saveHours=document.createElement("button");saveHours.type="button";saveHours.className="secondary";saveHours.textContent="Save Working Hours / வேலை நேரத்தைச் சேமி";
-  saveHours.onclick=async()=>{
-   const days=[...daysWrap.querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);
-   if(!start.value||!end.value||start.value>=end.value||!days.length){alert("Choose a valid start time, end time and at least one working day.");return;}
-   const nextAvailability={...availability,start_time:start.value,end_time:end.value,days};
-   saveHours.disabled=true;
-   const {error}=await db.from("delivery_partners").update({availability:nextAvailability}).eq("id",record.id);
-   saveHours.disabled=false;
-   if(error){alert("Working hours update failed: "+error.message);return;}
-   record.availability=nextAvailability;note.textContent="Working hours saved ✓ / வேலை நேரம் சேமிக்கப்பட்டது.";
-  };
-  hours.append(heading,note,timeRow,daysWrap,saveHours);
-  $("portalDashboard").insertBefore(hours,$("portalJobs"));
- }
-
- const query=type==="partner"?db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason,estimated_delivery_at").eq("partner_id",record.id):db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason,estimated_delivery_at").eq("company_id",record.id);
- const jobs=await query.order("created_at",{ascending:false}).limit(100);
- const jobRows=jobs.data||[];
- const jobDetailsResult=jobRows.length?await db.rpc("get_delivery_job_booking_details",{p_job_ids:jobRows.map(j=>j.id)}):{data:[]};
- const jobDetails=new Map((jobDetailsResult.data||[]).map(d=>[String(d.job_id),d]));
- const bookingIds=[...new Set(jobRows.map(j=>j.booking_id))];
- const feeQuotesResult=bookingIds.length?await db.from("fee_negotiations").select("id,booking_id,proposed_amount,status,note,created_at").eq("proposed_by","partner").in("booking_id",bookingIds).order("created_at",{ascending:false}):{data:[]};
- const feeQuoteMap=new Map();
- (feeQuotesResult.data||[]).forEach(q=>{if(!feeQuoteMap.has(String(q.booking_id)))feeQuoteMap.set(String(q.booking_id),q);});
- const completedJobs=jobRows.filter(j=>j.status==="delivered");
- const recordedFees=completedJobs.reduce((sum,j)=>sum+Number(j.agreed_fee||0),0);
- const pendingFees=completedJobs.filter(j=>j.fee_status!=="paid").reduce((sum,j)=>sum+Number(j.agreed_fee||0),0);
- let ratingText="Ratings: not available";
- if(type==="partner"){
-  const {data:reviews}=await db.from("reviews").select("rating").eq("partner_id",record.id).eq("status","visible");
-  if(reviews?.length){const avg=reviews.reduce((sum,r)=>sum+Number(r.rating||0),0)/reviews.length;ratingText="Partner rating: "+avg.toFixed(1)+"/5 ("+reviews.length+" reviews)";}
- }
- const stats=document.createElement("div");stats.className="status";stats.style.cssText="padding:12px;margin:10px 0;background:#f1f7ef;border-radius:10px;color:#203b29";
- stats.textContent="Jobs: "+jobRows.length+" · Delivered: "+completedJobs.length+" · Recorded delivery fees: ₹"+recordedFees.toFixed(2)+" · Fee marked unpaid: ₹"+pendingFees.toFixed(2)+" · "+ratingText;
- $("portalDashboard").insertBefore(stats,$("portalJobs"));
- await loadPortalVehicles();
- const box=$("portalJobs");box.replaceChildren();
- if(jobs.error){box.textContent="Could not load jobs: "+jobs.error.message;return;}
- if(!jobs.data?.length){box.textContent="No delivery jobs assigned yet / டெலிவரி வேலைகள் இன்னும் ஒதுக்கப்படவில்லை.";return;}
- jobs.data.forEach(job=>{
-  const card=document.createElement("div");card.className="status";card.style.cssText="padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:10px";
-  const details=document.createElement("p");
-  const renderDetails=()=>{const booking=jobDetails.get(String(job.id));details.textContent="Job #"+job.id+" · Booking #"+job.booking_id+" · "+job.status+" · Fee: ₹"+Number(job.agreed_fee||0).toFixed(2)+" · "+(job.fee_status||"")+" · ETA: "+(job.estimated_delivery_at?new Date(job.estimated_delivery_at).toLocaleString("en-IN"):"Not set")+(booking?" · "+(booking.product_name||"Product")+" · "+(booking.customer_name||"")+" · "+[booking.delivery_mobile,booking.delivery_address,booking.delivery_village,booking.delivery_district,booking.delivery_pincode].filter(Boolean).join(", "):"");};
-  renderDetails();card.appendChild(details);
-  const proofType=job.status==="accepted"?"pickup":job.status==="picked_up"?"delivery":null;
-  if(proofType){
-   const proofBox=document.createElement("div");proofBox.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0";
-   const proofInput=document.createElement("input");proofInput.type="file";proofInput.accept="image/jpeg,image/png,image/webp";proofInput.setAttribute("capture","environment");
-   const proofButton=document.createElement("button");proofButton.type="button";proofButton.className="secondary";proofButton.textContent=proofType==="pickup"?"Upload Pickup Proof / எடுத்துச் செல்லும் புகைப்படம்":"Upload Delivery Proof / ஒப்படைப்பு புகைப்படம்";
-   proofButton.onclick=async()=>{
-    const file=proofInput.files?.[0];if(!file)return alert("Choose a proof photo first.");
-    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>15*1024*1024)return alert("Use a JPG, PNG or WebP image up to 15 MB.");
-    const {data:userData}=await db.auth.getUser();const userId=userData?.user?.id;if(!userId)return alert("Please sign in again.");
-    const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
-    const path=userId+"/"+job.booking_id+"/"+proofType+"-"+Date.now()+"."+ext;
-    const {data:uploaded,error:uploadError}=await db.storage.from("delivery_proofs").upload(path,file,{contentType:file.type,upsert:false});
-    if(uploadError)return alert("Photo upload failed: "+uploadError.message);
-    const {error:saveError}=await db.rpc("partner_set_delivery_proof",{p_booking_id:job.booking_id,p_type:proofType,p_path:uploaded.path});
-    if(saveError)return alert("Photo saved, but proof link failed: "+saveError.message);
-    proofButton.disabled=true;proofButton.textContent="Proof Uploaded / புகைப்படம் பதிவேற்றப்பட்டது";
-    alert("Proof photo uploaded. Pickup/delivery confirmation will be enabled in Stage 3.");
-   };
-   proofBox.append(proofInput,proofButton);card.appendChild(proofBox);
-  }
-  if(["accepted","picked_up"].includes(String(job.status||"").toLowerCase())){
-   const etaBox=document.createElement("div");etaBox.style.cssText="display:grid;gap:6px;margin:10px 0;padding:10px;background:#f4f8f1;border-radius:9px";
-   const etaLabel=document.createElement("label");etaLabel.textContent="Estimated delivery time / எதிர்பார்க்கப்படும் டெலிவரி நேரம்";
-   const etaInput=document.createElement("input");etaInput.type="datetime-local";etaInput.style.width="100%";
-   const now=new Date();etaInput.min=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
-   if(job.estimated_delivery_at){const saved=new Date(job.estimated_delivery_at);etaInput.value=new Date(saved.getTime()-saved.getTimezoneOffset()*60000).toISOString().slice(0,16);}
-   const etaButton=document.createElement("button");etaButton.type="button";etaButton.className="secondary";etaButton.textContent="Save ETA / நேரத்தைச் சேமி";
-   etaButton.onclick=async()=>{
-    if(!etaInput.value){alert("Choose an estimated delivery time.");return;}
-    const eta=new Date(etaInput.value);
-    if(!Number.isFinite(eta.getTime())||eta.getTime()<=Date.now()){alert("ETA must be in the future.");return;}
-    etaButton.disabled=true;
-    const {error}=await db.from("delivery_jobs").update({estimated_delivery_at:eta.toISOString()}).eq("id",job.id);
-    etaButton.disabled=false;
-    if(error){alert("ETA update failed: "+error.message);return;}
-    job.estimated_delivery_at=eta.toISOString();renderDetails();etaButton.textContent="ETA Saved ✓";
-   };
-   etaBox.append(etaLabel,etaInput,etaButton);card.appendChild(etaBox);
-  }
-  const quote=feeQuoteMap.get(String(job.booking_id));
-  if(quote){const quoteInfo=document.createElement("p");quoteInfo.textContent="Delivery fee quote: ₹"+Number(quote.proposed_amount||0).toFixed(2)+" · "+quote.status;card.appendChild(quoteInfo);}
-  if(job.fee_status==="negotiating"&&(!quote||quote.status==="rejected")){
-   const quoteButton=document.createElement("button");quoteButton.type="button";quoteButton.className="secondary";quoteButton.textContent="Propose Delivery Fee / டெலிவரி கட்டணம் முன்மொழி";
-   quoteButton.onclick=async()=>{
-    const amount=Number(prompt("Enter proposed delivery fee (₹):",""));if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid fee amount.");return;}
-    const note=prompt("Optional note:","")||null;
-    const {error}=await db.from("fee_negotiations").insert({booking_id:job.booking_id,proposed_by:"partner",proposed_amount:amount,note,status:"pending"});
-    if(error){alert("Quote submission failed: "+error.message);return;}
-    quoteButton.disabled=true;quoteButton.textContent="Quote Sent for Admin Approval";
-    alert("Delivery fee quote sent to owner for approval.");
-   };
-   card.appendChild(quoteButton);
-  }
-  const action=document.createElement("button");action.type="button";action.className="secondary";
-  const setAction=()=>{
-   const next=job.status==="offered"||job.status==="assigned"||job.status==="pending"?"accepted":job.status==="accepted"?"picked_up":job.status==="picked_up"?"delivered":null;
-   if(!next){action.remove();return;}
-   action.textContent=next==="accepted"?"Accept Job / வேலையை ஏற்க":next==="picked_up"?"Confirm Pickup / பொருளைப் பெற்றேன்":"Confirm Delivery / வழங்கிவிட்டேன்";
-   action.onclick=async()=>{
-    if(!confirm("Update job to "+next+"?"))return;
-    if(next==="accepted"){
-     const {error}=await db.from("delivery_jobs").update({status:"accepted",accepted_at:new Date().toISOString()}).eq("id",job.id);
-     if(error){alert("Update failed: "+error.message);return;}
-    }else{
-     $("portalStatus").textContent="Pickup and delivery confirmation will be enabled in Stage 3 with Phone OTP.";
-     return;
-    }
-    job.status=next;renderDetails();setAction();alert("Job updated.");if(next==="accepted"||next==="picked_up")location.reload();
-   };
-  };
-  setAction();card.appendChild(action);
-  if(!["delivered","cancelled"].includes(String(job.status||"").toLowerCase())){
-   const locationButton=document.createElement("button");locationButton.type="button";locationButton.className="secondary";locationButton.style.marginTop="8px";locationButton.textContent="Start Live Location / இருப்பிடத்தைப் பகிர்";
-   let watchId=null;
-   locationButton.onclick=()=>{
-    if(!navigator.geolocation){alert("Location sharing is not supported on this device.");return;}
-    if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;locationButton.textContent="Start Live Location / இருப்பிடத்தைப் பகிர்";return;}
-    locationButton.textContent="Stop Location / நிறுத்து";
-    watchId=navigator.geolocation.watchPosition(async position=>{
-     const {latitude,longitude}=position.coords;
-     const {error}=await db.from("delivery_jobs").update({last_latitude:latitude,last_longitude:longitude,last_location_at:new Date().toISOString()}).eq("id",job.id);
-     if(error){navigator.geolocation.clearWatch(watchId);watchId=null;locationButton.textContent="Start Live Location / இருப்பிடத்தைப் பகிர்";alert("Location update failed: "+error.message);}
-    },error=>{navigator.geolocation.clearWatch(watchId);watchId=null;locationButton.textContent="Start Live Location / இருப்பிடத்தைப் பகிர்";alert("Location permission/error: "+error.message);},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
-   };
-   card.appendChild(locationButton);
-  }
-  box.appendChild(card);
- });;
-}
-
 $("portalLogout").onclick=async()=>{await db.auth.signOut();$("portalDashboard").hidden=true;$("portalLogin").hidden=false;$("portalMessage").textContent="Logged out.";};
 // Partner/company registration handlers will be restored in Stage 3.
 </script><style id="jf-theme-style">
@@ -322,8 +151,8 @@ html[data-jf-theme="dark"] #jf-language-toggle{background:#19271e;color:#f1d99c}
  const KEY="jinna-farms-language-v2";
  let language=localStorage.getItem(KEY)===null?"en":(localStorage.getItem(KEY)==="ta"?"ta":"en");
  const textOriginals=new WeakMap(),attrOriginals=new WeakMap();
- const taToEn={"வாடிக்கையாளர் கணக்கு":"Customer Account","விவசாயியிடமிருந்து நேரடியாக உங்களுக்கு":"Direct from farmers to you","வாடிக்கையாளர் Dashboard":"Customer Dashboard","Email மூலம் உள்நுழைவு":"Sign in with Email","கைபேசி OTP மூலம் உள்நுழைவு":"Sign in with Mobile OTP","முழுப் பெயர்":"Full Name","10 இலக்க கைபேசி எண்":"10-digit mobile number","கணக்கை உருவாக்கு":"Create Account","பின்னால்":"Back","OTP அனுப்பு":"Send OTP","OTP சரிபார்":"Verify OTP","கைபேசி எண்":"Mobile Number","மின்னஞ்சல்":"Email","முகவரி":"Address","நிறுவன முகவரி":"Company Address","நிறுவனத்தின் பெயர்":"Company Name","நிறுவன கைபேசி எண்":"Company Mobile Number","முகப்புப் பக்கம்":"Home","பொருட்களை வாங்க":"Shop Products","முன்பதிவை Track செய்ய":"Track Booking","எனது சுயவிவரம்":"My Profile","எனது முகவரிகள்":"My Addresses","முகவரி பெயர்":"Address Label","பெறுபவர் பெயர்":"Recipient Name","முழு முகவரி":"Full Address","கிராமம்":"Village","மாவட்டம்":"District","முகவரியைச் சேமி":"Save Address","விருப்பப் பொருட்கள்":"Wishlist","உதவி மையம்":"Support Centre","உதவி கோரிக்கை அனுப்பு":"Send Support Request","கணக்கு விவரம் ஏற்றப்படுகிறது...":"Loading account details...","ஏற்றப்படுகிறது...":"Loading...","விவசாயிகளுக்கான பதிவு பக்கம்":"Farmer Registration Page","விவசாயி பதிவு":"Farmer Registration","Jinna Farms-ல் இணைந்து உங்கள் விளைபொருட்களை வாடிக்கையாளர்களிடம் கொண்டு செல்லுங்கள்.":"Join Jinna Farms and bring your farm products to customers.","புகைப்படம் 15 MB-க்கு குறைவாக இருக்க வேண்டும்.":"Photo must be smaller than 15 MB.","பதிவு செய்த பிறகு Jinna Farms நிர்வாகம் ஆவணங்களைச் சரிபார்த்து அனுமதி வழங்கும். Mobile OTP சரிபார்ப்புக்கு SMS சேவை இயக்கப்பட்டிருக்க வேண்டும்.":"After registration, Jinna Farms admin will verify your documents and approve. SMS service must be enabled for mobile OTP verification.","தனிநபர் Delivery Partner பதிவு":"Individual Delivery Partner Registration","Transport Company பதிவு":"Transport Company Registration","சேவை மாவட்டங்களைத் தேர்வு செய்யவும்":"Select service districts","மாவட்டங்கள் தேர்வு செய்யப்படவில்லை":"No districts selected","பதிவைச் சமர்ப்பிக்கவும்":"Submit Registration","நிறுவனப் பதிவைச் சமர்ப்பிக்கவும்":"Submit Company Registration","எனது வாகனங்கள்":"My Vehicles","வாகனங்கள் இல்லை.":"No vehicles registered yet.","விவசாயி உள்நுழைவு":"Farmer Login","உங்கள் Farmer Registration-ல் கொடுத்த அதே email பயன்படுத்தவும். Email verification தேவைப்பட்டால் inbox-ஐப் பார்க்கவும்.":"Use the same email you provided during Farmer Registration. Check your inbox if email verification is required.","வாடிக்கையாளர் ஆர்டர்கள்":"Customer Orders","விற்பனை மற்றும் வருமான அறிக்கை":"Sales & Earnings Report","எனது பண்ணை Dashboard":"My Farm Dashboard","பொருள் பதிவு":"Product Upload","நீங்கள் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும். உங்கள் அடிப்படை விலையிலிருந்து பிடித்தம் செய்யப்படாது.":"10% is added to your base price. Nothing is deducted from your base price.","எந்தப் பகுதியை நிர்வகிக்க விரும்புகிறீர்களோ அதைத் தேர்வு செய்யுங்கள்.":"Select the section you want to manage.","பொருட்களின் இருப்பு விவரம்":"Product stock details","வாடிக்கையாளர் முன்பதிவுகள்":"Customer bookings","விவசாயி பதிவுகள்":"Farmer registrations","பொருள் அனுமதிகள்":"Product approvals","டெலிவரி பங்குதாரர் பதிவுகள்":"Delivery partner registrations","வாகனச் சரிபார்ப்பு":"Vehicle verification","விற்பனை மற்றும் அறிக்கைகள்":"Sales and reports","மதிப்பீடுகள்":"Reviews","வாடிக்கையாளர் உதவி கோரிக்கைகள்":"Customer support tickets","வாடிக்கையாளர்கள்":"Customers","போக்குவரத்து நிறுவனங்கள்":"Transport companies","முகப்பு":"Home","நிர்வாக உறுதிப்படுத்தல் நிலுவையில்":"Awaiting admin confirmation","உறுதி செய்யப்பட்டது":"Confirmed","நிராகரிக்கப்பட்டது":"Rejected","ரத்து செய்யப்பட்டது":"Cancelled","நிறைவு பெற்றது":"Completed","வழங்கப்பட்டது":"Delivered","உங்கள் பதிவு Jinna Farms குழுவால் சரிபார்க்கப்படும்.":"Your registration will be reviewed by the Jinna Farms team.","சரிபார்ப்பு முடிந்த பிறகே பதிவு உறுதி செய்யப்படும்.":"Registration is confirmed only after verification."};
- const enToTa={"Customer Account":"வாடிக்கையாளர் கணக்கு","Direct from farmers to you":"விவசாயியிடமிருந்து நேரடியாக உங்களுக்கு","Customer Dashboard":"வாடிக்கையாளர் Dashboard","Sign in with Email":"Email மூலம் உள்நுழைவு","Sign in with Mobile OTP":"கைபேசி OTP மூலம் உள்நுழைவு","Full Name":"முழுப் பெயர்","10-digit mobile number":"10 இலக்க கைபேசி எண்","Create Account":"கணக்கை உருவாக்கு","Back":"பின்னால்","Send OTP":"OTP அனுப்பு","Verify OTP":"OTP சரிபார்","Mobile Number":"கைபேசி எண்","Address":"முகவரி","Home":"முகப்பு","Shop Products":"பொருட்களை வாங்க","Track Booking":"முன்பதிவை Track செய்ய","My Profile":"எனது சுயவிவரம்","My Addresses":"எனது முகவரிகள்","Address Label":"முகவரி பெயர்","Recipient Name":"பெறுபவர் பெயர்","Full Address":"முழு முகவரி","Village":"கிராமம்","District":"மாவட்டம்","Save Address":"முகவரியைச் சேமி","Wishlist":"விருப்பப் பொருட்கள்","Support Centre":"உதவி மையம்","Send Support Request":"உதவி கோரிக்கை அனுப்பு","Loading account details...":"கணக்கு விவரம் ஏற்றப்படுகிறது...","Loading...":"ஏற்றப்படுகிறது...","Farmer Registration Page":"விவசாயிகளுக்கான பதிவு பக்கம்","Farmer Registration":"விவசாயி பதிவு","Individual Delivery Partner Registration":"தனிநபர் Delivery Partner பதிவு","Transport Company Registration":"Transport Company பதிவு","Select service districts":"சேவை மாவட்டங்களைத் தேர்வு செய்யவும்","No districts selected":"மாவட்டங்கள் தேர்வு செய்யப்படவில்லை","Submit Registration":"பதிவைச் சமர்ப்பிக்கவும்","Submit Company Registration":"நிறுவனப் பதிவைச் சமர்ப்பிக்கவும்","My Vehicles":"எனது வாகனங்கள்","Farmer Login":"விவசாயி உள்நுழைவு","Customer Orders":"வாடிக்கையாளர் ஆர்டர்கள்","Sales & Earnings Report":"விற்பனை மற்றும் வருமான அறிக்கை","My Farm Dashboard":"எனது பண்ணை Dashboard","Product Upload":"பொருள் பதிவு","Product stock details":"பொருட்களின் இருப்பு விவரம்","Customer bookings":"வாடிக்கையாளர் முன்பதிவுகள்","Farmer registrations":"விவசாயி பதிவுகள்","Product approvals":"பொருள் அனுமதிகள்","Vehicle verification":"வாகனச் சரிபார்ப்பு","Sales and reports":"விற்பனை மற்றும் அறிக்கைகள்","Reviews":"மதிப்பீடுகள்","Customers":"வாடிக்கையாளர்கள்","Transport companies":"போக்குவரத்து நிறுவனங்கள்","Confirmed":"உறுதி செய்யப்பட்டது","Rejected":"நிராகரிக்கப்பட்டது","Cancelled":"ரத்து செய்யப்பட்டது","Completed":"நிறைவு பெற்றது","Delivered":"வழங்கப்பட்டது"};
+ const taToEn={"வாடிக்கையாளர் கணக்கு":"Customer Account","விவசாயியிடமிருந்து நேரடியாக உங்களுக்கு":"Direct from farmers to you","வாடிக்கையாளர் Dashboard":"Customer Dashboard","Email மூலம் உள்நுழைவு":"Sign in with Email","முழுப் பெயர்":"Full Name","10 இலக்க கைபேசி எண்":"10-digit mobile number","கணக்கை உருவாக்கு":"Create Account","பின்னால்":"Back","கைபேசி எண்":"Mobile Number","மின்னஞ்சல்":"Email","முகவரி":"Address","நிறுவன முகவரி":"Company Address","நிறுவனத்தின் பெயர்":"Company Name","நிறுவன கைபேசி எண்":"Company Mobile Number","முகப்புப் பக்கம்":"Home","பொருட்களை வாங்க":"Shop Products","முன்பதிவை Track செய்ய":"Track Booking","எனது சுயவிவரம்":"My Profile","எனது முகவரிகள்":"My Addresses","முகவரி பெயர்":"Address Label","பெறுபவர் பெயர்":"Recipient Name","முழு முகவரி":"Full Address","கிராமம்":"Village","மாவட்டம்":"District","முகவரியைச் சேமி":"Save Address","விருப்பப் பொருட்கள்":"Wishlist","உதவி மையம்":"Support Centre","உதவி கோரிக்கை அனுப்பு":"Send Support Request","கணக்கு விவரம் ஏற்றப்படுகிறது...":"Loading account details...","ஏற்றப்படுகிறது...":"Loading...","விவசாயிகளுக்கான பதிவு பக்கம்":"Farmer Registration Page","விவசாயி பதிவு":"Farmer Registration","Jinna Farms-ல் இணைந்து உங்கள் விளைபொருட்களை வாடிக்கையாளர்களிடம் கொண்டு செல்லுங்கள்.":"Join Jinna Farms and bring your farm products to customers.","புகைப்படம் 15 MB-க்கு குறைவாக இருக்க வேண்டும்.":"Photo must be smaller than 15 MB.","தனிநபர் Delivery Partner பதிவு":"Individual Delivery Partner Registration","Transport Company பதிவு":"Transport Company Registration","சேவை மாவட்டங்களைத் தேர்வு செய்யவும்":"Select service districts","மாவட்டங்கள் தேர்வு செய்யப்படவில்லை":"No districts selected","பதிவைச் சமர்ப்பிக்கவும்":"Submit Registration","நிறுவனப் பதிவைச் சமர்ப்பிக்கவும்":"Submit Company Registration","எனது வாகனங்கள்":"My Vehicles","வாகனங்கள் இல்லை.":"No vehicles registered yet.","விவசாயி உள்நுழைவு":"Farmer Login","உங்கள் Farmer Registration-ல் கொடுத்த அதே email பயன்படுத்தவும். Email verification தேவைப்பட்டால் inbox-ஐப் பார்க்கவும்.":"Use the same email you provided during Farmer Registration. Check your inbox if email verification is required.","வாடிக்கையாளர் ஆர்டர்கள்":"Customer Orders","விற்பனை மற்றும் வருமான அறிக்கை":"Sales & Earnings Report","எனது பண்ணை Dashboard":"My Farm Dashboard","பொருள் பதிவு":"Product Upload","நீங்கள் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும். உங்கள் அடிப்படை விலையிலிருந்து பிடித்தம் செய்யப்படாது.":"10% is added to your base price. Nothing is deducted from your base price.","எந்தப் பகுதியை நிர்வகிக்க விரும்புகிறீர்களோ அதைத் தேர்வு செய்யுங்கள்.":"Select the section you want to manage.","பொருட்களின் இருப்பு விவரம்":"Product stock details","வாடிக்கையாளர் முன்பதிவுகள்":"Customer bookings","விவசாயி பதிவுகள்":"Farmer registrations","பொருள் அனுமதிகள்":"Product approvals","டெலிவரி பங்குதாரர் பதிவுகள்":"Delivery partner registrations","வாகனச் சரிபார்ப்பு":"Vehicle verification","விற்பனை மற்றும் அறிக்கைகள்":"Sales and reports","மதிப்பீடுகள்":"Reviews","வாடிக்கையாளர் உதவி கோரிக்கைகள்":"Customer support tickets","வாடிக்கையாளர்கள்":"Customers","போக்குவரத்து நிறுவனங்கள்":"Transport companies","முகப்பு":"Home","நிர்வாக உறுதிப்படுத்தல் நிலுவையில்":"Awaiting admin confirmation","உறுதி செய்யப்பட்டது":"Confirmed","நிராகரிக்கப்பட்டது":"Rejected","ரத்து செய்யப்பட்டது":"Cancelled","நிறைவு பெற்றது":"Completed","வழங்கப்பட்டது":"Delivered","உங்கள் பதிவு Jinna Farms குழுவால் சரிபார்க்கப்படும்.":"Your registration will be reviewed by the Jinna Farms team.","சரிபார்ப்பு முடிந்த பிறகே பதிவு உறுதி செய்யப்படும்.":"Registration is confirmed only after verification."};
+ const enToTa={"Customer Account":"வாடிக்கையாளர் கணக்கு","Direct from farmers to you":"விவசாயியிடமிருந்து நேரடியாக உங்களுக்கு","Customer Dashboard":"வாடிக்கையாளர் Dashboard","Sign in with Email":"Email மூலம் உள்நுழைவு","Full Name":"முழுப் பெயர்","10-digit mobile number":"10 இலக்க கைபேசி எண்","Create Account":"கணக்கை உருவாக்கு","Back":"பின்னால்","Mobile Number":"கைபேசி எண்","Address":"முகவரி","Home":"முகப்பு","Shop Products":"பொருட்களை வாங்க","Track Booking":"முன்பதிவை Track செய்ய","My Profile":"எனது சுயவிவரம்","My Addresses":"எனது முகவரிகள்","Address Label":"முகவரி பெயர்","Recipient Name":"பெறுபவர் பெயர்","Full Address":"முழு முகவரி","Village":"கிராமம்","District":"மாவட்டம்","Save Address":"முகவரியைச் சேமி","Wishlist":"விருப்பப் பொருட்கள்","Support Centre":"உதவி மையம்","Send Support Request":"உதவி கோரிக்கை அனுப்பு","Loading account details...":"கணக்கு விவரம் ஏற்றப்படுகிறது...","Loading...":"ஏற்றப்படுகிறது...","Farmer Registration Page":"விவசாயிகளுக்கான பதிவு பக்கம்","Farmer Registration":"விவசாயி பதிவு","Individual Delivery Partner Registration":"தனிநபர் Delivery Partner பதிவு","Transport Company Registration":"Transport Company பதிவு","Select service districts":"சேவை மாவட்டங்களைத் தேர்வு செய்யவும்","No districts selected":"மாவட்டங்கள் தேர்வு செய்யப்படவில்லை","Submit Registration":"பதிவைச் சமர்ப்பிக்கவும்","Submit Company Registration":"நிறுவனப் பதிவைச் சமர்ப்பிக்கவும்","My Vehicles":"எனது வாகனங்கள்","Farmer Login":"விவசாயி உள்நுழைவு","Customer Orders":"வாடிக்கையாளர் ஆர்டர்கள்","Sales & Earnings Report":"விற்பனை மற்றும் வருமான அறிக்கை","My Farm Dashboard":"எனது பண்ணை Dashboard","Product Upload":"பொருள் பதிவு","Product stock details":"பொருட்களின் இருப்பு விவரம்","Customer bookings":"வாடிக்கையாளர் முன்பதிவுகள்","Farmer registrations":"விவசாயி பதிவுகள்","Product approvals":"பொருள் அனுமதிகள்","Vehicle verification":"வாகனச் சரிபார்ப்பு","Sales and reports":"விற்பனை மற்றும் அறிக்கைகள்","Reviews":"மதிப்பீடுகள்","Customers":"வாடிக்கையாளர்கள்","Transport companies":"போக்குவரத்து நிறுவனங்கள்","Confirmed":"உறுதி செய்யப்பட்டது","Rejected":"நிராகரிக்கப்பட்டது","Cancelled":"ரத்து செய்யப்பட்டது","Completed":"நிறைவு பெற்றது","Delivered":"வழங்கப்பட்டது"};
  Object.assign(taToEn,{
  "அனைத்து சாதனங்களிலிருந்தும் வெளியேறு":"Log out from all devices",
  "சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடுங்கள்.":"Enter a valid 10-digit mobile number.",
@@ -331,9 +160,9 @@ html[data-jf-theme="dark"] #jf-language-toggle{background:#19271e;color:#f1d99c}
  "Login session கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.":"Login session was not found. Please try again.",
  "கணக்கு உருவாக்கப்படுகிறது...":"Creating account...",
  "Verification email அனுப்பப்பட்டுள்ளது. Email verify செய்த பிறகு Login செய்யுங்கள்.":"Verification email sent. Verify your email before logging in.",
- "OTP அனுப்பப்படுகிறது...":"Sending OTP...",
- "OTP அனுப்பப்பட்டது. 6 இலக்க எண்ணை உள்ளிடுங்கள்.":"OTP sent. Enter the 6-digit code.",
- "OTP சரிபார்க்கப்படுகிறது...":"Verifying OTP...",
+ 
+ 
+ 
  "உள்நுழைகிறது...":"Signing in...",
  "புதிய கணக்கிற்கு முழுப் பெயர் தேவை.":"A full name is required for a new account.",
  "JPG, PNG, WEBP மட்டும். அதிகபட்சம் 15 MB.":"JPG, PNG or WEBP only. Maximum 15 MB.",
@@ -349,9 +178,9 @@ html[data-jf-theme="dark"] #jf-language-toggle{background:#19271e;color:#f1d99c}
  "Enter your full name.":"முழுப் பெயரை உள்ளிடுங்கள்.",
  "Login session was not found. Please try again.":"Login session கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.",
  "Creating account...":"கணக்கு உருவாக்கப்படுகிறது...",
- "Sending OTP...":"OTP அனுப்பப்படுகிறது...",
- "OTP sent. Enter the 6-digit code.":"OTP அனுப்பப்பட்டது. 6 இலக்க எண்ணை உள்ளிடுங்கள்.",
- "Verifying OTP...":"OTP சரிபார்க்கப்படுகிறது...",
+ 
+ 
+ 
  "Signing in...":"உள்நுழைகிறது...",
  "A full name is required for a new account.":"புதிய கணக்கிற்கு முழுப் பெயர் தேவை.",
  "Loading products...":"பொருட்கள் ஏற்றப்படுகின்றன..."
