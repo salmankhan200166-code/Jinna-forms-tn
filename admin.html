@@ -1430,6 +1430,7 @@ function partnerWithinWorkingHours(partner,deliveryDate){
  const weekdayParts=new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",weekday:"short"}).formatToParts(targetDate);
  const day=(weekdayParts.find(part=>part.type==="weekday")?.value||"").slice(0,3).toLowerCase();
  if(!a.days.includes(day))return false;
+ if(targetKey<todayKey)return false;
  if(targetKey!==todayKey)return true;
  const timeParts=new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now);
  const hour=timeParts.find(part=>part.type==="hour")?.value||"00";
