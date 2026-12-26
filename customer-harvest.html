@@ -139,9 +139,39 @@ const publicDb = window.supabase.createClient(
 );
 
 let manualFarmArea="";
+let manualFarmCoordinates=null;
+let manualGeocodeLastRequestAt=0;
+const manualGeocodeCache=new Map();
 let customerLocationConsent=false;
-function enableNearbyFarmLocation(){customerLocationConsent=true;manualFarmArea="";document.getElementById("manualFarmArea").value="";loadProducts();}
-function applyManualFarmArea(){manualFarmArea=(document.getElementById("manualFarmArea")?.value||"").trim();loadProducts();}
+function enableNearbyFarmLocation(){customerLocationConsent=true;manualFarmArea="";manualFarmCoordinates=null;document.getElementById("manualFarmArea").value="";loadProducts();}
+async function geocodeManualFarmArea(area){
+  const key=area.trim().toLowerCase();
+  if(!key)return null;
+  if(manualGeocodeCache.has(key))return manualGeocodeCache.get(key);
+  const wait=Math.max(0,1100-(Date.now()-manualGeocodeLastRequestAt));
+  if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+  manualGeocodeLastRequestAt=Date.now();
+  try{
+    const url="https://nominatim.openstreetmap.org/search?format=jsonv2&country=India&limit=1&q="+encodeURIComponent(area);
+    const response=await fetch(url,{headers:{Accept:"application/json"}});
+    if(!response.ok)throw new Error("Location lookup unavailable");
+    const results=await response.json();
+    const first=Array.isArray(results)?results[0]:null;
+    const coordinates=first?{latitude:Number(first.lat),longitude:Number(first.lon)}:null;
+    const valid=coordinates&&Number.isFinite(coordinates.latitude)&&Number.isFinite(coordinates.longitude)&&Math.abs(coordinates.latitude)<=90&&Math.abs(coordinates.longitude)<=180?coordinates:null;
+    manualGeocodeCache.set(key,valid);
+    return valid;
+  }catch(error){
+    console.warn("Town/PIN map lookup unavailable; using saved-address matching.",error);
+    return null;
+  }
+}
+async function applyManualFarmArea(){
+  manualFarmArea=(document.getElementById("manualFarmArea")?.value||"").trim();
+  customerLocationConsent=false;
+  manualFarmCoordinates=manualFarmArea?await geocodeManualFarmArea(manualFarmArea):null;
+  loadProducts();
+}
 function getCustomerCoordinates(){
   if(!navigator.geolocation)return null;
   return new Promise(resolve=>navigator.geolocation.getCurrentPosition(
@@ -157,9 +187,9 @@ function distanceKm(a,b){
 }
 async function loadProducts() {
   const container = document.getElementById("products");
-  const customerLocation = manualFarmArea || !customerLocationConsent ? null : await getCustomerCoordinates();
+  const customerLocation = manualFarmArea ? manualFarmCoordinates : (!customerLocationConsent ? null : await getCustomerCoordinates());
   const locationNote=document.getElementById("locationNote");
-  if(locationNote)locationNote.textContent=customerLocation?"Showing farms within 30 km first, then farther farms as you scroll / முதலில் 30 கி.மீ.க்குள் உள்ள பண்ணைகள், கீழே தொலைவில் உள்ளவை. Your device location is not saved / சாதன இருப்பிடம் சேமிக்கப்படாது.":manualFarmArea?"Showing farmers whose saved address matches: "+manualFarmArea+".":customerLocationConsent?"Location permission unavailable. Enter your town/PIN below; all approved products remain visible.":"Tap “Use my location” to sort nearby farms / அருகிலுள்ள பண்ணைகளை வரிசைப்படுத்த இருப்பிடத்தைப் பயன்படுத்து, or enter your town/PIN / ஊர் அல்லது PIN உள்ளிடவும். All approved products remain visible / அங்கீகரிக்கப்பட்ட பொருட்கள் அனைத்தும் தெரியும்.";
+  if(locationNote)locationNote.textContent=customerLocation?(manualFarmArea?"Using approximate town/PIN location for "+manualFarmArea+". Farms within 30 km are shown first; your search location is not saved. Map data © OpenStreetMap contributors. / "+manualFarmArea+" ஊர் அல்லது PIN-ன் தோராயமான இருப்பிடத்தைப் பயன்படுத்துகிறோம். 30 கி.மீ.க்குள் உள்ள பண்ணைகள் முதலில் காட்டப்படும்; உங்கள் தேடல் இருப்பிடம் சேமிக்கப்படாது. வரைபடத் தரவு © OpenStreetMap பங்களிப்பாளர்கள்.":"Showing farms within 30 km first, then farther farms as you scroll / முதலில் 30 கி.மீ.க்குள் உள்ள பண்ணைகள், கீழே தொலைவில் உள்ளவை. Your device location is not saved / சாதன இருப்பிடம் சேமிக்கப்படாது.") :manualFarmArea?"Could not map this town/PIN. Showing farmers whose saved address matches: "+manualFarmArea+". All other approved products remain visible. / இந்த ஊர் அல்லது PIN-ஐ வரைபடத்தில் கண்டறிய முடியவில்லை. பொருந்தும் முகவரியுள்ள பண்ணைகள் முதலில் காட்டப்படும்; மற்ற அங்கீகரிக்கப்பட்ட பொருட்களும் தெரியும்.":customerLocationConsent?"Location permission unavailable. Enter your town/PIN below; all approved products remain visible.":"Tap “Use my location” to sort nearby farms / அருகிலுள்ள பண்ணைகளை வரிசைப்படுத்த இருப்பிடத்தைப் பயன்படுத்து, or enter your town/PIN / ஊர் அல்லது PIN உள்ளிடவும். All approved products remain visible / அங்கீகரிக்கப்பட்ட பொருட்கள் அனைத்தும் தெரியும்.";
 
   container.innerHTML =
     "<p class='message'>Loading products... / பொருட்கள் ஏற்றப்படுகின்றன...</p>";
