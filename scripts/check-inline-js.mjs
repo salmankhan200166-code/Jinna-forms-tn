@@ -9,11 +9,11 @@ let failed = false;
 
 for (const file of htmlFiles) {
   const source = fs.readFileSync(path.join(root, file), "utf8");
-  const scripts = [...source.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  const scripts = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   let inlineIndex = 0;
   let pageFailed = false;
   for (const match of scripts) {
-    if (/\\bsrc\\s*=/.test(match[1])) continue;
+    if (/\bsrc\s*=/.test(match[1])) continue;
     const code = match[2].trim();
     if (!code) continue;
     inlineIndex += 1;
