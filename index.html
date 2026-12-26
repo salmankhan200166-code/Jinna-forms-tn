@@ -148,7 +148,7 @@
 const SUPABASE_URL="https://kjjhvpcpkswrrsfgtifp.supabase.co";
 const SUPABASE_KEY="sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let isTamil=localStorage.getItem("jinna-farms-language")==="ta",slideIndex=0;
+let isTamil=localStorage.getItem("jinna-farms-language-v2")==="ta",slideIndex=0;
 const slides=[...document.querySelectorAll(".hero-slide")],dots=[...document.querySelectorAll(".dot")];
 function showSlide(i){slideIndex=i;slides.forEach((s,n)=>s.classList.toggle("active",n===i));dots.forEach((d,n)=>d.classList.toggle("active",n===i));}
 async function loadHomeSiteSettings(){
@@ -234,7 +234,7 @@ function applySlashLanguage(){
  }
 }
 function setLanguage(){document.documentElement.lang=isTamil?"ta":"en";document.getElementById("langButton").textContent=isTamil?"English":"தமிழ்";Object.entries(translations).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v[isTamil?0:1];});document.querySelectorAll("[data-ta][data-en]").forEach(el=>el.textContent=el.dataset[isTamil?"ta":"en"]);applySlashLanguage();}
-document.getElementById("langButton").addEventListener("click",()=>{isTamil=!isTamil;localStorage.setItem("jinna-farms-language",isTamil?"ta":"en");setLanguage();
+document.getElementById("langButton").addEventListener("click",()=>{isTamil=!isTamil;localStorage.setItem("jinna-farms-language-v2",isTamil?"ta":"en");setLanguage();
 loadHomeSiteSettings();
 loadHomeOffers();
 loadHomeReviews();});
