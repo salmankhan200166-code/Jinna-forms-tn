@@ -148,7 +148,7 @@ function distanceKm(a,b){
 }
 async function loadProducts() {
   const container = document.getElementById("products");
-  const customerLocation = await getCustomerCoordinates();
+  const customerLocation = manualFarmArea ? null : await getCustomerCoordinates();
   const locationNote=document.getElementById("locationNote");
   if(locationNote)locationNote.textContent=customerLocation?"Showing farms within 30 km first, then farther farms as you scroll.":manualFarmArea?"Showing farmers whose saved address matches: "+manualFarmArea+".":"Enable location or enter your town/PIN to find matching farms. All approved products are still shown.";
 
