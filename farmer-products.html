@@ -269,6 +269,24 @@ html[data-jf-theme="dark"] #jf-theme-toggle{background:#d8bd78;color:#172b20}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addToggle);else addToggle();
 })();
 </script>
+<style id="jf-mobile-floating-controls-fix">
+@media(max-width:600px){
+ body{padding-bottom:125px!important}
+ #jf-language-toggle,#jf-theme-toggle{
+  display:inline-flex!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:calc(100vw - 24px)!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+  left:auto!important;
+  right:12px!important;
+ }
+ #jf-language-toggle{bottom:68px!important;padding:8px 14px!important}
+ #jf-theme-toggle{bottom:12px!important;padding:9px 14px!important}
+}
+</style>
 <style id="jf-language-style">
 #jf-language-toggle{position:fixed;right:16px;bottom:68px;z-index:99999;border:1px solid #d8bd78;border-radius:999px;background:#fffdf5;color:#123d27;padding:9px 14px;font:700 13px Arial,sans-serif;box-shadow:0 5px 20px #0002;cursor:pointer}
 html[data-jf-theme="dark"] #jf-language-toggle{background:#19271e;color:#f1d99c}
