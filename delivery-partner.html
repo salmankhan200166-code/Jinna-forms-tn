@@ -288,7 +288,7 @@ async function submitPortalApplication(kind,form){
 $("partnerRegisterForm").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await submitPortalApplication("partner",e.currentTarget);}catch(x){$("portalMessage").textContent="Registration failed: "+x.message;}finally{b.disabled=false;}};
 $("companyRegisterForm").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await submitPortalApplication("company",e.currentTarget);}catch(x){$("portalMessage").textContent="Registration failed: "+x.message;}finally{b.disabled=false;}};
 $("portalLoginForm").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const r=await db.auth.signInWithPassword({email:$("portalEmail").value.trim().toLowerCase(),password:$("portalPassword").value});if(r.error)throw r.error;await loadPartnerPortal(r.data.user.id);}catch(x){$("portalMessage").textContent="Login failed: "+x.message;}finally{b.disabled=false;}};
-const {data:sessionData}=await db.auth.getSession();if(sessionData?.session)await loadPartnerPortal(sessionData.session.user.id);
+db.auth.getSession().then(({data})=>{if(data?.session)return loadPartnerPortal(data.session.user.id);}).catch(error=>{$("portalMessage").textContent="Could not restore your session: "+error.message;});
 
 </script><style id="jf-theme-style">
 html[data-jf-theme="dark"]{color-scheme:dark}
