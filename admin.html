@@ -1436,7 +1436,7 @@ function partnerWithinWorkingHours(partner,deliveryDate){
  const hour=timeParts.find(part=>part.type==="hour")?.value||"00";
  const minute=timeParts.find(part=>part.type==="minute")?.value||"00";
  const current=hour+":"+minute;
- return current>=a.start_time&&current<=a.end_time;
+ return current<=a.end_time;
 }
 
 async function addDeliveryAssignmentUI(item,booking){
