@@ -51,6 +51,14 @@ if (referralSignupIndex < 0 || emailSignupIndex < 0 || referralSignupIndex > ema
   console.error("FAIL customer-login.html: email signup must save the entered referral code before creating the account.");
 }
 
+const customerDashboard = fs.readFileSync(path.join(root, "customer-dashboard.html"), "utf8");
+if (!customerLogin.includes('sessionStorage.setItem("jinna-new-device-login","1")')
+    || !customerDashboard.includes('id="newDeviceAlert"')
+    || !customerDashboard.includes('sessionStorage.getItem("jinna-new-device-login")')) {
+  failed = true;
+  console.error("FAIL customer sign-in security: new-device sign-in warning is incomplete.");
+}
+
 const serviceWorker = fs.readFileSync(path.join(root, "service-worker.js"), "utf8");
 for (const file of htmlFiles) {
   if (!serviceWorker.includes('"./' + file + '"')) {
