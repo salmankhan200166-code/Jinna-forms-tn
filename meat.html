@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123d27">
+<title>Meat | Jinna Farms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--green:#123d27;--cream:#f7f7ef;--gold:#d8bd78;--ink:#172b20;--muted:#68776c;--line:#e6e9df}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:"DM Sans","Noto Sans Tamil",sans-serif;line-height:1.6}
+header{background:#fffdf8;border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+.brand{font:800 23px Georgia,serif;color:var(--green);text-decoration:none}.actions{display:flex;gap:9px;align-items:center}button{border:1px solid #dfe5d9;background:#fff;border-radius:10px;padding:9px 12px;color:var(--green);font-weight:700;cursor:pointer}a{color:inherit}
+main{max-width:1100px;margin:auto;padding:35px 20px 60px}.back{color:var(--green);font-weight:700;text-decoration:none;font-size:13px}.intro{text-align:center;margin:25px 0 28px}.intro .kicker{color:#9b8244;font-size:11px;font-weight:800;letter-spacing:1.7px}.intro h1{font:800 clamp(30px,5vw,42px) Georgia,"Noto Sans Tamil",serif;color:var(--green);margin:8px 0}.intro p{color:var(--muted);margin:0;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.tile{min-height:205px;border-radius:19px;position:relative;overflow:hidden;display:flex;align-items:end;padding:22px;text-decoration:none;color:white;box-shadow:0 14px 40px #102d1d12}.tile:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#092519e8,transparent 88%)}.tile .emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:83px;text-shadow:0 8px 20px #0004}.tile .label{position:relative;z-index:1;font-size:23px;font-weight:800}.tile small{display:block;font-size:12px;font-weight:500;color:#e0e7d8}
+.chicken{background:linear-gradient(135deg,#9a552b,#e2ad66)}.mutton{background:linear-gradient(135deg,#633329,#bd7755)}.beef{background:linear-gradient(135deg,#5c2525,#a94a3c)}.sea{background:linear-gradient(135deg,#14546b,#58a6b0)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:600px){header{padding:11px 13px}.brand{font-size:19px}main{padding:25px 13px 45px}.grid{gap:11px}.tile{min-height:155px;padding:14px;border-radius:14px}.tile .emoji{font-size:62px}.tile .label{font-size:18px}.tile small{font-size:10px}.intro{margin:20px 0}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">🌿 Jinna Farms</a><div class="actions"><button id="langButton" type="button">தமிழ்</button><a href="cart.html" aria-label="Cart">🛒</a></div></header>
+<main>
+<a class="back" href="index.html" data-ta="← முகப்புக்குத் திரும்பு" data-en="← Back to Home">← Back to Home</a>
+<div class="intro"><div class="kicker" data-ta="ஜின்னா ஃபார்ம்ஸ்" data-en="JINNA FARMS">JINNA FARMS</div><h1 data-ta="இறைச்சி வகைகள்" data-en="Choose Meat Type">Choose Meat Type</h1><p data-ta="உங்களுக்குத் தேவையான இறைச்சி வகையைத் தேர்வு செய்யுங்கள்." data-en="Choose the type of meat you want to buy.">Choose the type of meat you want to buy.</p></div>
+<div class="grid">
+<a class="tile chicken" href="customer-harvest.html?category=Chicken"><span class="emoji">🍗</span><span class="label" data-ta="கோழி" data-en="Chicken">Chicken<small data-ta="கோழி இறைச்சி" data-en="Chicken meat">Chicken meat</small></span></a>
+<a class="tile mutton" href="customer-harvest.html?category=Mutton"><span class="emoji">🥩</span><span class="label" data-ta="ஆட்டிறைச்சி" data-en="Mutton">Mutton<small data-ta="ஆட்டிறைச்சி வகைகள்" data-en="Mutton cuts">Mutton cuts</small></span></a>
+<a class="tile beef" href="customer-harvest.html?category=Beef"><span class="emoji">🥩</span><span class="label" data-ta="மாட்டிறைச்சி" data-en="Beef">Beef<small data-ta="மாட்டிறைச்சி வகைகள்" data-en="Beef cuts">Beef cuts</small></span></a>
+<a class="tile sea" href="customer-harvest.html?category=Sea%20Meat"><span class="emoji">🐟</span><span class="label" data-ta="கடல் உணவுகள்" data-en="Sea Meat">Sea Meat<small data-ta="மீன் மற்றும் கடல் உணவுகள்" data-en="Fish and seafood">Fish and seafood</small></span></a>
+</div>
+</main><footer>© 2026 Jinna Farms</footer>
+<script>
+let isTamil=localStorage.getItem("jinna-farms-language-v2")==="ta";
+function paintLanguage(){document.documentElement.lang=isTamil?"ta":"en";document.getElementById("langButton").textContent=isTamil?"English":"தமிழ்";document.querySelectorAll("[data-ta][data-en]").forEach(el=>{const key=isTamil?"ta":"en";const value=el.dataset[key];const small=el.querySelector("small");if(small){const text=Array.from(el.childNodes).find(n=>n.nodeType===Node.TEXT_NODE);if(text)text.nodeValue=value;small.textContent=small.dataset[key]||small.textContent;}else el.textContent=value;});}
+document.getElementById("langButton").addEventListener("click",()=>{isTamil=!isTamil;localStorage.setItem("jinna-farms-language-v2",isTamil?"ta":"en");paintLanguage();});paintLanguage();
+</script>
+</body></html>
