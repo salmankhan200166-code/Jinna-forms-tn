@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 
 const root = process.cwd();
 const htmlFiles = fs.readdirSync(root).filter(name => name.endsWith(".html"));
@@ -15,7 +16,7 @@ for (const file of htmlFiles) {
     if (!code) continue;
     inlineIndex += 1;
     try {
-      new Function(code);
+      new vm.Script(code, { filename: `${file}:inline-${inlineIndex}` });
     } catch (error) {
       failed = true;
       console.error(`FAIL ${file} inline script ${inlineIndex}: ${error.message}`);
