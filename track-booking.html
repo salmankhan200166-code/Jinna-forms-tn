@@ -194,7 +194,14 @@ async function trackBooking() {
       result.appendChild(map);
       const time=document.createElement("p");time.textContent="Last location update: "+(job.last_location_at?new Date(job.last_location_at).toLocaleString("en-IN"):"-");result.appendChild(time);
     }else{
-      const waiting=document.createElement("p");waiting.textContent="Live location not shared yet / நேரடி இருப்பிடம் இன்னும் பகிரப்படவில்லை.";result.appendChild(waiting);
+      const waiting=document.createElement("p");
+      waiting.textContent="Live location is shown only after the delivery partner shares it and when you are signed in with the customer account used for this booking. / டெலிவரி பங்குதாரர் இருப்பிடத்தைப் பகிர்ந்த பிறகும், இந்த முன்பதிவுக்குப் பயன்படுத்திய வாடிக்கையாளர் கணக்கில் உள்நுழைந்திருந்தாலும்தான் நேரடி இருப்பிடத்தைப் பார்க்க முடியும்.";
+      result.appendChild(waiting);
+      const login=document.createElement("a");
+      login.href="customer-login.html";
+      login.textContent="Customer Sign In / வாடிக்கையாளர் உள்நுழைவு";
+      login.style.display="inline-block";login.style.marginTop="8px";
+      result.appendChild(login);
     }
   }
 }
