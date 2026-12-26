@@ -208,6 +208,7 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <strong>Customers</strong>
 <small>வாடிக்கையாளர்கள்</small>
 </button>
+<button class="menu-card" onclick="showPanel('customerLoginAlertsPanel')"><span class="menu-icon">🔐</span><strong>Customer Login Alerts</strong><small>புதிய சாதன உள்நுழைவுகள்</small></button>
 
 <button class="menu-card" onclick="showPanel('transportCompaniesPanel')">
 <span class="menu-icon">🚛</span>
@@ -314,6 +315,8 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <div id="customersList">Loading... / ஏற்றப்படுகிறது...</div>
 <button class="refresh-btn" onclick="loadCustomers()">Refresh Customers / புதுப்பி</button>
 </div>
+
+<div id="customerLoginAlertsPanel" class="panel" hidden><div class="panel-top"><h2>🔐 Customer Login Alerts / வாடிக்கையாளர் புதிய சாதன உள்நுழைவுகள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div><p class="notice">Recent sign-ins marked as a new device or browser. This is an admin review list, not a real-time push notification. / புதிய சாதனம் அல்லது உலாவியிலிருந்து நடந்த உள்நுழைவுகள். இது நிர்வாகச் சரிபார்ப்புப் பட்டியல்; உடனடி அறிவிப்பு அல்ல.</p><div id="customerLoginAlerts">Loading...</div><button class="refresh-btn" onclick="loadCustomerLoginAlerts()">Refresh Login Alerts / புதுப்பி</button></div>
 
 <div id="transportCompaniesPanel" class="panel" hidden>
 <div class="panel-top">
@@ -448,7 +451,7 @@ showPanel("recordDetailPanel");
 }
 
 function showPanel(panelId,addHistory=true){
-["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","productChangeRequestsPanel","offersPanel","siteSettingsPanel","auditLogsPanel","feeNegotiationsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","recordDetailPanel","referralsPanel"].forEach(id=>{
+["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","productChangeRequestsPanel","offersPanel","siteSettingsPanel","auditLogsPanel","feeNegotiationsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","customerLoginAlertsPanel","recordDetailPanel","referralsPanel"].forEach(id=>{
 document.getElementById(id).hidden=(id!==panelId);
 });
 if(addHistory){
@@ -464,7 +467,8 @@ const panelLoaders={
 "siteSettingsPanel":loadSiteSettings,
 "auditLogsPanel":loadAuditLogs,
 "feeNegotiationsPanel":loadFeeNegotiations,
-"referralsPanel":loadReferralRewards
+"referralsPanel":loadReferralRewards,
+"customerLoginAlertsPanel":loadCustomerLoginAlerts
 };
 if(panelLoaders[panelId])panelLoaders[panelId]();
 window.scrollTo({top:0,behavior:"smooth"});
@@ -1071,6 +1075,35 @@ async function loadCustomers(){
    const date=document.createElement("div");date.className="farmer-card-status";date.textContent="Joined: "+(customer.created_at?new Date(customer.created_at).toLocaleDateString("en-IN"):"-");
    card.append(name,detail,date);list.appendChild(card);
  });
+}
+
+async function loadCustomerLoginAlerts(){
+ const list=document.getElementById("customerLoginAlerts");
+ if(!list)return;
+ list.textContent="Loading login alerts... / உள்நுழைவு பதிவுகள் ஏற்றப்படுகின்றன...";
+ const {data,error}=await db.from("customer_login_history")
+  .select("user_id,device_info,is_new_device,login_at")
+  .eq("is_new_device",true)
+  .order("login_at",{ascending:false})
+  .limit(100);
+ if(error){list.textContent="Could not load login alerts / ஏற்ற முடியவில்லை: "+error.message;return;}
+ list.replaceChildren();
+ if(!data?.length){list.textContent="No new-device sign-ins recorded / புதிய சாதன உள்நுழைவுகள் இல்லை.";return;}
+ const userIds=[...new Set(data.map(row=>row.user_id).filter(Boolean))];
+ const {data:customers,error:customerError}=userIds.length
+  ?await db.from("customers").select("auth_user_id,full_name,mobile,email").in("auth_user_id",userIds)
+  :{data:[],error:null};
+ const customerMap=new Map((customers||[]).map(customer=>[String(customer.auth_user_id),customer]));
+ data.forEach(entry=>{
+  const customer=customerMap.get(String(entry.user_id));
+  const card=document.createElement("div");card.className="farmer-card";
+  const name=document.createElement("div");name.className="farmer-card-name";name.textContent=customer?.full_name||"Customer account";
+  const contact=document.createElement("div");contact.className="farmer-card-status";contact.textContent=(customer?.mobile||"-")+" · "+(customer?.email||"-");
+  const when=document.createElement("div");when.className="farmer-card-status";when.textContent="New device sign-in / புதிய சாதன உள்நுழைவு: "+(entry.login_at?new Date(entry.login_at).toLocaleString("en-IN"):"-");
+  const device=document.createElement("div");device.className="farmer-card-status";device.textContent=entry.device_info||"Device details unavailable";
+  card.append(name,contact,when,device);list.appendChild(card);
+ });
+ if(customerError)console.warn("Customer names could not be loaded for login alerts:",customerError);
 }
 
 async function loadTransportCompanies(){
