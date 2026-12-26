@@ -218,6 +218,7 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <button class="menu-card" onclick="showPanel('offersPanel')"><span class="menu-icon">🏷️</span><strong>Offers & Coupons</strong><small>சலுகைகள் மற்றும் கூப்பன்கள்</small></button>
 <button class="menu-card" onclick="showPanel('referralsPanel')"><span class="menu-icon">🎁</span><strong>Referral Rewards</strong><small>பரிந்துரை வெகுமதிகள்</small></button>
 <button class="menu-card" onclick="showPanel('siteSettingsPanel')"><span class="menu-icon">⚙️</span><strong>Site Settings</strong><small>Website அமைப்புகள்</small></button>
+<button class="menu-card" onclick="showPanel('helpVideosPanel')"><span class="menu-icon">🎬</span><strong>Help Videos</strong><small>உதவி வீடியோக்கள்</small></button>
 <button class="menu-card" onclick="showPanel('auditLogsPanel')"><span class="menu-icon">📜</span><strong>Audit Logs</strong><small>நிர்வாக செயல்பாட்டு பதிவுகள்</small></button>
 <button class="menu-card" onclick="showPanel('feeNegotiationsPanel')"><span class="menu-icon">🚚</span><strong>Delivery Fee Quotes</strong><small>டெலிவரி கட்டண முன்மொழிவுகள்</small></button>
 </div>
@@ -392,6 +393,20 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 </form>
 <p id="siteSettingsMessage" class="notice" aria-live="polite"></p>
 </div>
+<div id="helpVideosPanel" class="panel" hidden>
+<div class="panel-top"><h2>🎬 Help Videos / உதவி வீடியோக்கள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
+<p class="notice">Add YouTube tutorial links for the Help page. Owner can add, activate, deactivate or remove videos. Assistant admin can view the list only.</p>
+<form id="helpVideoForm" class="profile-form" onsubmit="saveHelpVideo(event)">
+<label>Video Title / வீடியோ தலைப்பு</label><input id="helpVideoTitle" maxlength="120" required>
+<label>Description / விளக்கம்</label><textarea id="helpVideoDescription" rows="2" maxlength="500"></textarea>
+<label>YouTube URL / வீடியோ இணைப்பு</label><input id="helpVideoUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." required>
+<label>Language / மொழி</label><select id="helpVideoLanguage"><option value="both">Tamil + English / தமிழ் + ஆங்கிலம்</option><option value="ta">Tamil / தமிழ்</option><option value="en">English / ஆங்கிலம்</option></select>
+<label>Display Order / வரிசை</label><input id="helpVideoOrder" type="number" min="0" step="1" value="0">
+<button type="submit">Add Video / வீடியோ சேர்க்க</button>
+</form>
+<div id="helpVideoList">Loading videos...</div>
+<button class="refresh-btn" onclick="loadHelpVideosAdmin()">Refresh Videos / புதுப்பி</button>
+</div>
 <div id="auditLogsPanel" class="panel" hidden>
 <div class="panel-top"><h2>📜 Audit Logs / நிர்வாக செயல்பாட்டு பதிவுகள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
 <p class="notice">Owner and assistant admin changes are logged. Sensitive values are not stored in the log; only changed field names and status transitions are recorded.</p>
@@ -451,7 +466,7 @@ showPanel("recordDetailPanel");
 }
 
 function showPanel(panelId,addHistory=true){
-["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","productChangeRequestsPanel","offersPanel","siteSettingsPanel","auditLogsPanel","feeNegotiationsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","customerLoginAlertsPanel","recordDetailPanel","referralsPanel"].forEach(id=>{
+["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","productChangeRequestsPanel","offersPanel","siteSettingsPanel","helpVideosPanel","auditLogsPanel","feeNegotiationsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","customerLoginAlertsPanel","recordDetailPanel","referralsPanel"].forEach(id=>{
 document.getElementById(id).hidden=(id!==panelId);
 });
 if(addHistory){
@@ -465,6 +480,7 @@ const panelLoaders={
 "productChangeRequestsPanel":loadProductChangeRequests,
 "offersPanel":loadOffers,
 "siteSettingsPanel":loadSiteSettings,
+"helpVideosPanel":loadHelpVideosAdmin,
 "auditLogsPanel":loadAuditLogs,
 "feeNegotiationsPanel":loadFeeNegotiations,
 "referralsPanel":loadReferralRewards,
@@ -1260,6 +1276,54 @@ async function saveOffer(event){
  const payload={title,description:document.getElementById("offerDescription").value.trim()||null,offer_type:document.getElementById("offerType").value,coupon_code:code||null,discount_type:document.getElementById("offerDiscountType").value,discount_value:value,min_order_amount:Number(document.getElementById("offerMinOrder").value)||0,applicable_category:document.getElementById("offerCategory").value.trim()||null,product_id:productId?Number(productId):null,farmer_id:document.getElementById("offerFarmerId").value?Number(document.getElementById("offerFarmerId").value):null,max_redemptions:document.getElementById("offerMaxRedemptions").value?Number(document.getElementById("offerMaxRedemptions").value):null,starts_at:new Date(starts).toISOString(),ends_at:ends?new Date(ends).toISOString():null,is_active:true};
  const {error}=await db.from("offers").insert(payload);if(error){alert("Offer save failed: "+error.message);return;}
  document.getElementById("offerForm").reset();await loadOffers();alert("Offer created. Coupon redemption will be enabled in the Payment stage.");
+}
+function extractYouTubeVideoId(raw){
+ try{
+  const url=new URL(String(raw||"").trim());
+  const host=url.hostname.toLowerCase().replace(/^www\\./,"");
+  let id="";
+  if(host==="youtu.be")id=url.pathname.split("/").filter(Boolean)[0]||"";
+  else if(["youtube.com","m.youtube.com","youtube-nocookie.com"].includes(host)){
+   id=url.searchParams.get("v")||((url.pathname.match(/^\\/(?:embed|shorts|live)\\/([A-Za-z0-9_-]{11})/)||[])[1]||"");
+  }
+  return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
+ }catch(error){return null;}
+}
+async function saveHelpVideo(event){
+ event.preventDefault();
+ if(adminRole!=="owner"){alert("Only the owner can add help videos.");return;}
+ const title=document.getElementById("helpVideoTitle").value.trim();
+ const videoId=extractYouTubeVideoId(document.getElementById("helpVideoUrl").value);
+ if(!title||!videoId){alert("Enter a title and a valid YouTube video URL.");return;}
+ const payload={title,description:document.getElementById("helpVideoDescription").value.trim()||null,youtube_video_id:videoId,language:document.getElementById("helpVideoLanguage").value,display_order:Math.max(0,Number(document.getElementById("helpVideoOrder").value)||0)};
+ const {error}=await db.from("help_videos").insert(payload);
+ if(error){alert("Video could not be added: "+error.message);return;}
+ document.getElementById("helpVideoForm").reset();document.getElementById("helpVideoOrder").value="0";
+ await loadHelpVideosAdmin();alert("Help video added. / உதவி வீடியோ சேர்க்கப்பட்டது.");
+}
+async function loadHelpVideosAdmin(){
+ const list=document.getElementById("helpVideoList");if(!list)return;
+ document.getElementById("helpVideoForm").hidden=adminRole!=="owner";
+ list.textContent="Loading videos... / வீடியோக்கள் ஏற்றப்படுகின்றன...";
+ const {data,error}=await db.from("help_videos").select("id,title,description,youtube_video_id,language,display_order,active,created_at").order("display_order",{ascending:true}).order("created_at",{ascending:false}).limit(100);
+ if(error){list.textContent="Could not load videos: "+error.message;return;}
+ list.replaceChildren();
+ if(!data?.length){list.textContent="No help videos added yet. / உதவி வீடியோக்கள் இன்னும் சேர்க்கப்படவில்லை.";return;}
+ data.forEach(video=>{
+  const card=document.createElement("div");card.className="farmer-card";
+  const title=document.createElement("div");title.className="farmer-card-name";title.textContent=video.title;
+  const detail=document.createElement("p");detail.className="farmer-card-status";detail.textContent="Language: "+video.language+" · "+(video.active?"Active":"Inactive")+" · Order: "+video.display_order;
+  const link=document.createElement("a");link.href="https://www.youtube.com/watch?v="+encodeURIComponent(video.youtube_video_id);link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open YouTube Video";
+  card.append(title,detail,link);
+  if(adminRole==="owner"){
+   const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";toggle.textContent=video.active?"Deactivate":"Activate";
+   toggle.onclick=async()=>{const {error}=await db.from("help_videos").update({active:!video.active}).eq("id",video.id);if(error){alert(error.message);return;}loadHelpVideosAdmin();};
+   const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Delete";
+   remove.onclick=async()=>{if(!confirm("Delete this help video?"))return;const {error}=await db.from("help_videos").delete().eq("id",video.id);if(error){alert(error.message);return;}loadHelpVideosAdmin();};
+   card.append(toggle,remove);
+  }
+  list.appendChild(card);
+ });
 }
 async function loadSiteSettings(){
  const form=document.getElementById("siteSettingsForm");if(!form)return;
