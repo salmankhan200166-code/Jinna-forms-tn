@@ -8,6 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jinna Farms Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f2f6ef;color:#203326;line-height:1.6}
@@ -274,7 +275,8 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <select id="adminReportPeriod"><option value="all">All Time / அனைத்தும்</option><option value="daily">Today / இன்று</option><option value="weekly">Last 7 Days / கடந்த 7 நாட்கள்</option><option value="monthly">Last 30 Days / கடந்த 30 நாட்கள்</option></select>
 <div id="reportSummary">Loading...</div>
 <button class="refresh-btn" onclick="loadReports()">Refresh Reports / புதுப்பி</button>
-<button class="refresh-btn" onclick="exportBookingReport()">Download CSV / CSV பதிவிறக்கம்</button>
+<button class="refresh-btn" onclick="exportBookingReport()">Download Excel / Excel பதிவிறக்கம்</button>
+<button class="refresh-btn" onclick="exportBookingCsv()">Download CSV / CSV பதிவிறக்கம்</button>
 <button class="refresh-btn" onclick="window.print()">Print / Save PDF</button>
 <div id="monthlyReport"></div>
 </div><div id="reviewsPanel" class="panel" hidden>
@@ -878,12 +880,24 @@ async function loadReports(){
  reportRows=data||[];renderAdminReports();
 }
 document.getElementById("adminReportPeriod").onchange=renderAdminReports;
+function getBookingExportRows(){
+  const rowsData=getAdminReportRows();
+  return [["Booking ID","Product ID","Created At","Total Amount","Advance Amount","Balance Amount","Product Base Amount","Platform Margin","Booking Status","Payment Status"],...rowsData.map(x=>[x.id,x.product_id,x.created_at,x.total_amount,x.advance_amount,x.balance_amount,x.product_base_amount,x.platform_amount,x.booking_status,x.payment_status])];
+}
 function exportBookingReport(){
- const rowsData=getAdminReportRows();
- if(!rowsData.length)return alert("No booking data to export.");
- const rows=[["Booking ID","Product ID","Created At","Total Amount","Advance Amount","Balance Amount","Product Base Amount","Platform Margin","Booking Status","Payment Status"],...rowsData.map(x=>[x.id,x.product_id,x.created_at,x.total_amount,x.advance_amount,x.balance_amount,x.product_base_amount,x.platform_amount,x.booking_status,x.payment_status])];
- const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
- const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="jinna-farms-booking-report.csv";a.click();URL.revokeObjectURL(url);
+  const rows=getBookingExportRows();
+  if(rows.length<=1)return alert("No booking data to export.");
+  if(!window.XLSX){exportBookingCsv();return alert("Excel library unavailable. CSV downloaded instead.");}
+  const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
+  ws["!cols"]=[14,12,22,16,16,16,20,16,18,18].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,ws,"Bookings");
+  XLSX.writeFile(wb,"jinna-farms-booking-report.xlsx");
+}
+function exportBookingCsv(){
+  const rows=getBookingExportRows();
+  if(rows.length<=1)return alert("No booking data to export.");
+  const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="jinna-farms-booking-report.csv";a.click();URL.revokeObjectURL(url);
 }
 async function loadReviews(){
  const list=document.getElementById("reviewsList");if(!list)return;
