@@ -108,8 +108,8 @@ Fresh Products & Upcoming Harvest / புதிய விளைபொருட�
   <a href="cart.html">🛒 Cart / கூடை</a>
 </div>
 
-<p id="locationNote" class="location-note">Choose whether to share your device location to sort nearby farms. Your customer location is used in this browser only and is not saved by Jinna Farms.</p>
-<div class="location-fallback"><button type="button" id="enableNearbyLocation" onclick="enableNearbyFarmLocation()">Use my location to find nearby farms</button><label for="manualFarmArea">If location is off, enter your town or PIN code / இருப்பிட அனுமதி இல்லையெனில் ஊர் அல்லது PIN குறியீட்டை உள்ளிடவும்</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="manualFarmArea" type="text" maxlength="80" placeholder="Town / PIN code" style="flex:1;min-width:180px;padding:10px;border:1px solid #bbb;border-radius:8px"><button type="button" onclick="applyManualFarmArea()">Find farms</button></div><small>Manual search matches the farmer's saved address; it does not calculate a 30 km radius.</small></div>
+<p id="locationNote" class="location-note">Choose whether to share your device location to sort nearby farms / அருகிலுள்ள பண்ணைகளை வரிசைப்படுத்த சாதன இருப்பிடத்தைப் பகிர விருப்பம் தேர்வு செய்யலாம். Your location is used in this browser only and is not saved by Jinna Farms / உங்கள் இருப்பிடம் உலாவியில் மட்டுமே பயன்படுத்தப்படும்; Jinna Farms சேமிக்காது.</p>
+<div class="location-fallback"><button type="button" id="enableNearbyLocation" onclick="enableNearbyFarmLocation()">Use my location to find nearby farms / அருகிலுள்ள பண்ணைகளைக் காண இருப்பிடத்தைப் பயன்படுத்து</button><label for="manualFarmArea">If location is off, enter your town or PIN code / இருப்பிட அனுமதி இல்லையெனில் ஊர் அல்லது PIN குறியீட்டை உள்ளிடவும்</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="manualFarmArea" type="text" maxlength="80" placeholder="Town / PIN code" style="flex:1;min-width:180px;padding:10px;border:1px solid #bbb;border-radius:8px"><button type="button" onclick="applyManualFarmArea()">Find farms</button></div><small>Manual search matches the farmer's saved address; it does not calculate a 30 km radius.</small></div>
 <div id="products">
   <p class="message">Loading products... / பொருட்கள் ஏற்றப்படுகின்றன...</p>
 </div>
@@ -152,7 +152,7 @@ async function loadProducts() {
   const container = document.getElementById("products");
   const customerLocation = manualFarmArea || !customerLocationConsent ? null : await getCustomerCoordinates();
   const locationNote=document.getElementById("locationNote");
-  if(locationNote)locationNote.textContent=customerLocation?"Showing farms within 30 km first, then farther farms as you scroll. Your device location is not saved.":manualFarmArea?"Showing farmers whose saved address matches: "+manualFarmArea+".":customerLocationConsent?"Location permission unavailable. Enter your town/PIN below; all approved products remain visible.":"Tap “Use my location” to sort nearby farms, or enter your town/PIN. All approved products remain visible.";
+  if(locationNote)locationNote.textContent=customerLocation?"Showing farms within 30 km first, then farther farms as you scroll / முதலில் 30 கி.மீ.க்குள் உள்ள பண்ணைகள், கீழே தொலைவில் உள்ளவை. Your device location is not saved / சாதன இருப்பிடம் சேமிக்கப்படாது.":manualFarmArea?"Showing farmers whose saved address matches: "+manualFarmArea+".":customerLocationConsent?"Location permission unavailable. Enter your town/PIN below; all approved products remain visible.":"Tap “Use my location” to sort nearby farms / அருகிலுள்ள பண்ணைகளை வரிசைப்படுத்த இருப்பிடத்தைப் பயன்படுத்து, or enter your town/PIN / ஊர் அல்லது PIN உள்ளிடவும். All approved products remain visible / அங்கீகரிக்கப்பட்ட பொருட்கள் அனைத்தும் தெரியும்.";
 
   container.innerHTML =
     "<p class='message'>Loading products... / பொருட்கள் ஏற்றப்படுகின்றன...</p>";
