@@ -1442,7 +1442,7 @@ async function addDeliveryAssignmentUI(item,booking){
  partnerRows.forEach(p=>{const o=document.createElement("option");o.value="partner:"+p.id;const a=p.availability||{};const hours=a.start_time&&a.end_time?a.start_time+"–"+a.end_time:"Hours not set";o.textContent="Partner · "+p.full_name+" · "+p.mobile+" · "+hours;select.appendChild(o);});
  companyRows.forEach(p=>{const o=document.createElement("option");o.value="company:"+p.id;o.textContent="Company · "+p.company_name+" · "+p.mobile;select.appendChild(o);});
  const note=document.createElement("p");note.className="muted";note.textContent=district?"Matching service district: "+district:"No delivery district saved; showing all online approved partners.";
- if(!partnerRows.length&&!companyRows.length){note.textContent="No approved delivery partner/company serves "+(district||"this booking")+" yet.";}
+ if(!partnerRows.length&&!companyRows.length){note.textContent="No online partner within working hours or approved company serves "+(district||"this booking")+" yet. / இந்தப் பகுதியில் வேலை நேரத்திற்குள் ஆன்லைனில் உள்ள பங்குதாரர் அல்லது அங்கீகரிக்கப்பட்ட நிறுவனம் இல்லை.";}
  const assign=document.createElement("button");assign.textContent="Assign Delivery / ஒதுக்கு";
  assign.disabled=!partnerRows.length&&!companyRows.length;
  assign.onclick=async()=>{
