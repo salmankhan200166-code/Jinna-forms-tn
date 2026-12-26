@@ -62,6 +62,8 @@ const URL="https://kjjhvpcpkswrrsfgtifp.supabase.co",KEY="sb_publishable_xmU4kT-
 const db=window.supabase.createClient(URL,KEY);
 let farmerId=null,farmer=null;
 const $=id=>document.getElementById(id);
+function withFarmerTimeout(promise,label,ms=15000){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timed out. Please try again.")),ms);})]).finally(()=>clearTimeout(timer));}
+let farmerLoginBusy=false;
 const today=new Date();$("readyDate").min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
 function pricePreview(){const p=Number($("price").value)||0;$("pricePreview").textContent="Customer price: ₹"+(p*1.1).toFixed(2)+" / "+$("priceUnit").value+" (includes 10% Jinna Farms)";}
 $("price").addEventListener("input",pricePreview);$("priceUnit").addEventListener("change",pricePreview);
@@ -94,8 +96,18 @@ async function loadFarmerReferralInfo(){
  const history=document.createElement("p");history.textContent=rowsError?"Referral history unavailable.":!rows?.length?"No referrals yet. Share your code with other farmers and customers.":rows.map(x=>x.referred_type+" · ₹"+Number(x.reward_amount||0).toFixed(2)+" · "+x.status).join(" | ");
  box.append(title,copy,history);
 }
-async function linkFarmer(){const {data,error}=await db.rpc("link_farmer_account");if(error)throw error;farmerId=data;const q=await db.from("Farmer").select("farmer_name,status,referred_by_code,pincode").eq("id",farmerId).single();if(q.error)throw q.error;farmer=q.data;$("farmPincode").value=farmer.pincode||"";if(farmer.status!=="approved")throw new Error("Farmer approval is required before uploading products.");if(farmer.referred_by_code){try{await db.rpc("apply_referral_code",{p_code:farmer.referred_by_code,p_referred_type:"farmer"});}catch(e){console.warn("Referral code was not applied",e);}}$("farmerWelcome").textContent="Welcome, "+farmer.farmer_name;$("authPanel").classList.add("hidden");$("dashPanel").classList.remove("hidden");await loadFarmerReferralInfo();await loadMyProducts();await loadFarmerStats();await loadFarmerReport();await loadFarmerOrders();}
-async function login(){const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await linkFarmer();}
+async function linkFarmer(){
+ const {data,error}=await withFarmerTimeout(db.rpc("link_farmer_account"),"Farmer account link");if(error)throw error;
+ farmerId=data;
+ const q=await withFarmerTimeout(db.from("Farmer").select("farmer_name,status,referred_by_code,pincode").eq("id",farmerId).single(),"Farmer profile lookup");if(q.error)throw q.error;
+ farmer=q.data;$("farmPincode").value=farmer.pincode||"";
+ if(farmer.status!=="approved")throw new Error("Farmer approval is required before uploading products.");
+ if(farmer.referred_by_code){try{const referral=await withFarmerTimeout(db.rpc("apply_referral_code",{p_code:farmer.referred_by_code,p_referred_type:"farmer"}),"Referral processing",5000);if(referral.error)console.warn("Referral code was not applied",referral.error);}catch(e){console.warn("Referral processing skipped",e.message);}}
+ $("farmerWelcome").textContent="Welcome, "+farmer.farmer_name;$("authPanel").classList.add("hidden");$("dashPanel").classList.remove("hidden");
+ const tasks=[["referral",loadFarmerReferralInfo],["products",loadMyProducts],["stats",loadFarmerStats],["report",loadFarmerReport],["orders",loadFarmerOrders]];
+ await Promise.allSettled(tasks.map(async([name,fn])=>{try{await withFarmerTimeout(Promise.resolve().then(fn),name+" loading",12000);}catch(e){console.error("Farmer "+name+" load failed:",e);const target=name==="products"?$("myProducts"):name==="orders"?$("farmerOrders"):name==="report"?$("farmerReportList"):name==="stats"?$("statsNote"): $("farmReferralInfo");if(target)target.textContent=name+" could not be loaded. Refresh to retry.";}}));
+}
+async function login(){if(farmerLoginBusy)return;farmerLoginBusy=true;const button=$("loginBtn");button.disabled=true;$("authMsg").textContent="Checking login...";try{const {error}=await withFarmerTimeout(db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value}),"Password login",18000);if(error)throw error;await linkFarmer();}finally{farmerLoginBusy=false;button.disabled=false;}}
 $("resetPasswordBtn").addEventListener("click",async()=>{
  try{
   const email=$("email").value.trim();
@@ -123,7 +135,7 @@ $("saveNewPasswordBtn").onclick=async()=>{
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="PASSWORD_RECOVERY"&&session){$("resetPanel").classList.remove("hidden");$("authMsg").textContent="புதிய password அமைக்கவும்.";}
 });
-$("loginBtn").onclick=async()=>{try{$("authMsg").textContent="Signing in...";await login();}catch(e){$("authMsg").textContent=e.message;}};
+$("loginBtn").onclick=async()=>{try{$("authMsg").textContent="Signing in...";await login();}catch(e){$("authMsg").textContent=e.message||"Login failed. Please try again.";}};
 $("signupBtn").onclick=async()=>{try{const {data,error}=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value});if(error)throw error;$("authMsg").textContent=data.session?"Account created. Linking farmer...":"Account created. Email verification link sent. Verify, then login.";if(data.session)await linkFarmer();}catch(e){$("authMsg").textContent=e.message;}};
 async function loadFarmerOrders(){
  const panel=$("farmerOrdersPanel");panel.hidden=false;
