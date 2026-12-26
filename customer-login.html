@@ -43,25 +43,25 @@
 const db=supabase.createClient("https://kjjhvpcpkswrrsfgtifp.supabase.co","sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM");
 const $=id=>document.getElementById(id);
 function msg(t){$("msg").textContent=t}
+function withTimeout(promise,label,ms=15000){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timed out. Please try again.")),ms);})]).finally(()=>clearTimeout(timer));}
+let customerActionBusy=false;
+function setCustomerBusy(busy){customerActionBusy=busy;["login","signup"].forEach(id=>{const button=$(id);if(button)button.disabled=busy;});}
 function phone10(v){return /^[6-9][0-9]{9}$/.test(v)}
 async function saveProfile(extraName="",extraMobile=""){
- const {data,error}=await db.auth.getSession();if(error)throw error;
+ const {data,error}=await withTimeout(db.auth.getSession(),"Session check");if(error)throw error;
  const user=data.session&&data.session.user;if(!user)throw new Error("Login session கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.");
- const old=await db.from("customers").select("full_name,mobile,email,referred_by_code").eq("auth_user_id",user.id).maybeSingle();
+ const old=await withTimeout(db.from("customers").select("full_name,mobile,email,referred_by_code").eq("auth_user_id",user.id).maybeSingle(),"Customer profile lookup");
  if(old.error)throw old.error;
  const fullName=extraName.trim()||old.data?.full_name||user.email||user.phone||"Customer";
  const mobile=extraMobile||old.data?.mobile||user.phone||"";
  const pendingReferral=localStorage.getItem("jinna-pending-referral")||"";
  const referredBy=pendingReferral.trim().toUpperCase()||old.data?.referred_by_code||null;
- const {error:saveError}=await db.from("customers").upsert({auth_user_id:user.id,full_name:fullName,mobile,email:user.email||null,referred_by_code:referredBy},{onConflict:"auth_user_id"});
+ const {error:saveError}=await withTimeout(db.from("customers").upsert({auth_user_id:user.id,full_name:fullName,mobile,email:user.email||null,referred_by_code:referredBy},{onConflict:"auth_user_id"}),"Customer profile save");
  if(saveError)throw saveError;
- if(pendingReferral){const referralResult=await db.rpc("apply_referral_code",{p_code:pendingReferral.trim().toUpperCase(),p_referred_type:"customer"});if(!referralResult.error)localStorage.removeItem("jinna-pending-referral");else console.warn("Referral code not applied:",referralResult.error.message);}
+ if(pendingReferral){try{const referralResult=await withTimeout(db.rpc("apply_referral_code",{p_code:pendingReferral.trim().toUpperCase(),p_referred_type:"customer"}),"Referral processing",7000);if(!referralResult.error)localStorage.removeItem("jinna-pending-referral");else console.warn("Referral code not applied:",referralResult.error.message);}catch(referralError){console.warn("Referral processing deferred:",referralError.message);}}
  if(saveError)throw saveError;
  const deviceInfo=((navigator.platform||"Device")+" · "+(navigator.userAgent||"Unknown browser")).slice(0,500);
- const known=await db.from("customer_login_history").select("id").eq("user_id",user.id).eq("device_info",deviceInfo).limit(1);
- const loginLog=await db.from("customer_login_history").insert({user_id:user.id,device_info:deviceInfo,is_new_device:!known.data?.length});
- if(known.error||loginLog.error)console.warn("Login history could not be saved",known.error||loginLog.error);
- else if(!known.data?.length)sessionStorage.setItem("jinna-new-device-login","1");
+ try{const known=await withTimeout(db.from("customer_login_history").select("id").eq("user_id",user.id).eq("device_info",deviceInfo).limit(1),"Login history lookup",5000);if(known.error)throw known.error;const loginLog=await withTimeout(db.from("customer_login_history").insert({user_id:user.id,device_info:deviceInfo,is_new_device:!known.data?.length}),"Login history save",5000);if(loginLog.error)throw loginLog.error;if(!known.data?.length)sessionStorage.setItem("jinna-new-device-login","1");}catch(historyError){console.warn("Login history skipped:",historyError.message);}
  const requested=new URLSearchParams(location.search).get("returnTo");
  const safeReturn=requested&&requested.startsWith("/")&&!requested.startsWith("//")?requested:"customer-dashboard.html";
  location.href=safeReturn;
@@ -70,17 +70,17 @@ $("emailLoginChoice").onclick=()=>{$("emailChoice").classList.add("hidden");$("e
 $("emailSignupChoice").onclick=()=>{$("emailChoice").classList.add("hidden");$("emailSignup").classList.remove("hidden")};
 $("emailBackSignup").onclick=()=>{$("emailSignup").classList.add("hidden");$("emailChoice").classList.remove("hidden")};
 $("emailBackLogin").onclick=()=>{$("emailLogin").classList.add("hidden");$("emailChoice").classList.remove("hidden")};
-$("signup").onclick=async()=>{try{
+$("signup").onclick=async()=>{if(customerActionBusy)return;setCustomerBusy(true);try{
  const name=$("name").value.trim(),mobile=$("mobile").value.trim(),email=$("signupEmail").value.trim(),password=$("signupPassword").value;
  if(!name)throw new Error("முழுப் பெயரை உள்ளிடுங்கள்.");if(!phone10(mobile))throw new Error("சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடுங்கள்.");if(password.length<8)throw new Error("Password குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்.");if(!email)throw new Error("Email உள்ளிடுங்கள்.");
  msg("கணக்கு உருவாக்கப்படுகிறது...");
  const referralCode=$("referralCode").value.trim().toUpperCase();
  if(referralCode)localStorage.setItem("jinna-pending-referral",referralCode);else localStorage.removeItem("jinna-pending-referral");
- const {data,error}=await db.auth.signUp({email,password});if(error)throw error;
+ const {data,error}=await withTimeout(db.auth.signUp({email,password}),"Account creation");if(error)throw error;
  if(data.session)await saveProfile(name,mobile);else msg("Verification email அனுப்பப்பட்டுள்ளது. Email verify செய்த பிறகு Login செய்யுங்கள்.");
- }catch(e){msg(e.message)}};
-$("login").onclick=async()=>{try{if($("referralCode").value.trim())localStorage.setItem("jinna-pending-referral",$("referralCode").value.trim().toUpperCase());msg("உள்நுழைகிறது...");const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await saveProfile()}catch(e){msg(e.message)}};
-(async()=>{const {data}=await db.auth.getSession();if(data.session)msg("ஏற்கனவே Login செய்துள்ளீர்கள். Dashboard-க்கு செல்கிறது...");if(data.session)location.href="customer-dashboard.html";})();
+ }catch(e){msg(e.message||"Account creation failed.");}finally{setCustomerBusy(false);}};
+$("login").onclick=async()=>{if(customerActionBusy)return;setCustomerBusy(true);try{if($("referralCode").value.trim())localStorage.setItem("jinna-pending-referral",$("referralCode").value.trim().toUpperCase());msg("உள்நுழைகிறது...");const {error}=await withTimeout(db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value}),"Password login");if(error)throw error;await saveProfile()}catch(e){msg(e.message||"Login failed. Please try again.");}finally{setCustomerBusy(false);}};
+(async()=>{try{const {data}=await withTimeout(db.auth.getSession(),"Session check",8000);if(data.session){msg("ஏற்கனவே Login செய்துள்ளீர்கள். Dashboard-க்கு செல்கிறது...");location.href="customer-dashboard.html";}}catch(e){console.warn("Session restore skipped:",e.message);}})();
 </script>
 <style id="jf-theme-style">
 html[data-jf-theme="dark"]{color-scheme:dark}
