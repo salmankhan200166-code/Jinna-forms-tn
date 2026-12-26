@@ -43,31 +43,33 @@ for (const file of htmlFiles) {
 }
 
 const customerLogin = fs.readFileSync(path.join(root, "customer-login.html"), "utf8");
-const customerSignup = customerLogin.match(/\\$\\("signup"\\)\\.onclick[\\s\\S]*?\\n\\$\\("login"\\)\\.onclick/);
-if (!customerSignup || !customerSignup[0].includes('localStorage.setItem("jinna-pending-referral",referralCode)')) {
+const referralSave = 'localStorage.setItem("jinna-pending-referral",referralCode)';
+const referralSignupIndex = customerLogin.indexOf(referralSave);
+const emailSignupIndex = customerLogin.indexOf('db.auth.signUp({email,password})');
+if (referralSignupIndex < 0 || emailSignupIndex < 0 || referralSave.length === 0 || referralSignupIndex > emailSignupIndex) {
   failed = true;
-  console.error("FAIL customer-login.html: email signup must preserve an entered referral code.");
+  console.error("FAIL customer-login.html: email signup must save the entered referral code before creating the account.");
 }
 
 const serviceWorker = fs.readFileSync(path.join(root, "service-worker.js"), "utf8");
 for (const file of htmlFiles) {
-  if (!serviceWorker.includes(`"./${file}"`)) {
+  if (!serviceWorker.includes(\`"./\${file}"\`)) {
     failed = true;
-    console.error(`FAIL service-worker.js: ${file} is missing from the offline app shell.`);
+    console.error(\`FAIL service-worker.js: \${file} is missing from the offline app shell.\`);
   }
 }
 
 for (const [file, source] of htmlFiles.map(name => [name, fs.readFileSync(path.join(root, name), "utf8")])) {
-  const tags = [...source.matchAll(/<(?:a|script|link|form|img|iframe)\\b[^>]*>/gi)];
+  const tags = [...source.matchAll(/<(?:a|script|link|form|img|iframe)\b[^>]*>/gi)];
   for (const match of tags) {
-    const attribute = match[0].match(/\\b(?:href|src|action)\\s*=\\s*["']([^"']+)["']/i);
+    const attribute = match[0].match(/\b(?:href|src|action)\s*=\s*["']([^"']+)["']/i);
     if (!attribute) continue;
     const target = attribute[1].split(/[?#]/)[0].trim();
-    if (!target || /^(?:https?:|mailto:|tel:|data:|blob:|javascript:|#|\\/\\/)/i.test(target)) continue;
+    if (!target || /^(?:https?:|mailto:|tel:|data:|blob:|javascript:|#|\/\/)/i.test(target)) continue;
     const resolved = path.resolve(root, path.dirname(file), target);
     if (!fs.existsSync(resolved)) {
       failed = true;
-      console.error(`FAIL ${file}: local asset or page does not exist: ${target}`);
+      console.error(\`FAIL \${file}: local asset or page does not exist: \${target}\`);
     }
   }
 }
