@@ -13,7 +13,7 @@ for (const file of htmlFiles) {
   const scripts = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   let inlineIndex = 0;
   let pageFailed = false;
-  if (!/<html\\b[^>]*lang=["']ta["']/i.test(source)) {
+  if (!/<html\b[^>]*lang=["']ta["']/i.test(source)) {
     failed = true;
     pageFailed = true;
     console.error(`FAIL ${file}: document must default to Tamil (lang="ta").`);
