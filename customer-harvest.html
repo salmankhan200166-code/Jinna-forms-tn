@@ -24,10 +24,9 @@ h2 {
   color: #28743b;
 }
 
-#products {
-  max-width: 600px;
-  margin: auto;
-}
+#products {max-width:900px;margin:auto}
+.distance-heading{font-weight:800;color:#174d2b;margin:24px 0 10px;padding:10px 13px;background:#e5efdf;border-radius:10px}
+.location-note{max-width:900px;margin:10px auto;padding:10px 13px;background:#fff;border:1px solid #dce7d8;border-radius:10px;font-size:13px;color:#526454}
 
 .product {
   background: white;
@@ -109,6 +108,7 @@ Fresh Products & Upcoming Harvest / புதிய விளைபொருட�
   <a href="cart.html">🛒 Cart / கூடை</a>
 </div>
 
+<p id="locationNote" class="location-note">Nearby farms appear first when location is available.</p>
 <div id="products">
   <p class="message">Loading products... / பொருட்கள் ஏற்றப்படுகின்றன...</p>
 </div>
@@ -228,7 +228,10 @@ async function loadProducts() {
   container.innerHTML = "";
 
   data.forEach(product => {
-    const originalQuantity = Number(product.quantity_kg) || 0;
+    if(customerLocation&&product._distanceKm===null&&!unknownSectionAdded){
+       const heading=document.createElement("div");heading.className="distance-heading";heading.textContent="Other farms · Location not shared";container.appendChild(heading);unknownSectionAdded=true;
+     }
+     const originalQuantity = Number(product.quantity_kg) || 0;
 
     const reservedQuantity =
       reservedMap[String(product.id)] || 0;
