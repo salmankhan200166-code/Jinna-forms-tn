@@ -109,7 +109,7 @@ $("signup").onclick=async()=>{try{
  if(data.session)await saveProfile(name,mobile);else msg("Verification email அனுப்பப்பட்டுள்ளது. Email verify செய்த பிறகு Login செய்யுங்கள்.");
  }catch(e){msg(e.message)}};
 $("login").onclick=async()=>{try{msg("உள்நுழைகிறது...");const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await saveProfile()}catch(e){msg(e.message)}};
-$("sendOtp").onclick=async()=>{try{
+$("sendOtp").onclick=async()=>{try{localStorage.setItem("jinna-pending-referral",$("referralCode").value.trim().toUpperCase());
  const m=$("otpMobile").value.trim();if(!phone10(m))throw new Error("சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடுங்கள்.");
  otpPhone=e164(m);otpFullName=$("otpName").value.trim();msg("OTP அனுப்பப்படுகிறது...");
  const {error}=await db.auth.signInWithOtp({phone:otpPhone});if(error)throw error;
