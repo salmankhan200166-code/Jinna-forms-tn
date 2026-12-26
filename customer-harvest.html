@@ -151,7 +151,7 @@ let manualFarmArea="";
 let customerLocationConsent=false;
 function enableNearbyFarmLocation(){customerLocationConsent=true;manualFarmArea="";document.getElementById("manualFarmArea").value="";loadProducts();}
 function applyManualFarmArea(){manualFarmArea=(document.getElementById("manualFarmArea")?.value||"").trim();loadProducts();}
-function applyReadyDateFilter(){loadProducts();}
+function applyReadyDateFilter(){const el=document.getElementById("readyDateFilter");const today=localDateString(new Date());if(el){el.min=today;if(el.value&&el.value<today){el.value="";alert("Past dates cannot be selected. / கடந்த தேதியைத் தேர்வு செய்ய முடியாது.");}}loadProducts();}
 function clearReadyDateFilter(){const el=document.getElementById("readyDateFilter");if(el)el.value="";loadProducts();}
 function localDateString(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");}
 function prebookingOpenDate(readyDate){if(!readyDate)return localDateString(new Date());const d=new Date(readyDate+"T00:00:00");if(!Number.isFinite(d.getTime()))return localDateString(new Date());d.setDate(d.getDate()-2);return localDateString(d);}
@@ -169,6 +169,7 @@ function distanceKm(a,b){
   return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
 }
 async function loadProducts() {
+  const dateFilterControl=document.getElementById("readyDateFilter");if(dateFilterControl)dateFilterControl.min=localDateString(new Date());
   const container = document.getElementById("products");
   let customerLocation = manualFarmArea || !customerLocationConsent ? null : await getCustomerCoordinates();
   const locationNote=document.getElementById("locationNote");
