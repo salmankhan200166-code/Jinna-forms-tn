@@ -211,7 +211,7 @@ async function loadProducts() {
   let farmerMap=new Map(),ratingMap=new Map();
   if(farmerIds.length){
     const [farmersResult,reviewsResult]=await Promise.all([
-      publicDb.from("approved_farmers").select("id,farmer_name,address,profile_photo_url,farm_latitude,farm_longitude").in("id",farmerIds),
+      publicDb.from("approved_farmers").select("id,farmer_name,address,profile_photo_url,farm_latitude,farm_longitude,village,district,pincode").in("id",farmerIds),
       publicDb.from("reviews").select("farmer_id,rating").eq("status","visible").in("farmer_id",farmerIds)
     ]);
     if(!farmersResult.error)farmerMap=new Map((farmersResult.data||[]).map(f=>[String(f.id),f]));
@@ -231,7 +231,8 @@ async function loadProducts() {
     data.sort((a,b)=>(a._distanceKm??Infinity)-(b._distanceKm??Infinity));
   }else if(manualFarmArea){
     const needle=manualFarmArea.toLowerCase();
-    data.forEach(p=>{const f=farmerMap.get(String(p.farmer_id));p._manualMatch=!!(f?.address&&f.address.toLowerCase().includes(needle));});
+    const pinNeedle=manualFarmArea.replace(/\D/g,"");
+    data.forEach(p=>{const f=farmerMap.get(String(p.farmer_id));const textMatch=[f?.address,f?.village,f?.district].some(value=>value&&String(value).toLowerCase().includes(needle));const pinMatch=pinNeedle.length===6&&String(f?.pincode||"")===pinNeedle;p._manualMatch=!!(textMatch||pinMatch);});
     data.sort((a,b)=>Number(b._manualMatch)-Number(a._manualMatch));
   }
   const reservedMap = {};
