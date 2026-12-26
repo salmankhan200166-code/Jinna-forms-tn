@@ -157,9 +157,8 @@ function distanceKm(a,b){
 }
 async function loadProducts() {
   const container = document.getElementById("products");
-  const customerLocation = manualFarmArea || !customerLocationConsent ? null : await getCustomerCoordinates();
+  let customerLocation = manualFarmArea || !customerLocationConsent ? null : await getCustomerCoordinates();
   const locationNote=document.getElementById("locationNote");
-  if(locationNote)locationNote.textContent=customerLocation?"Showing farms within 30 km first, then farther farms as you scroll / முதலில் 30 கி.மீ.க்குள் உள்ள பண்ணைகள், கீழே தொலைவில் உள்ளவை. Your device location is not saved / சாதன இருப்பிடம் சேமிக்கப்படாது.":manualFarmArea?"Showing farms matching this town, village, district or PIN first: "+manualFarmArea+". Other approved farms remain below. / இந்த ஊர், கிராமம், மாவட்டம் அல்லது PIN-க்கு பொருந்தும் பண்ணைகள் முதலில்; மற்ற அங்கீகரிக்கப்பட்ட பண்ணைகள் கீழே.":customerLocationConsent?"Location permission unavailable. Enter your town/PIN below; all approved products remain visible.":"Tap “Use my location” to sort nearby farms / அருகிலுள்ள பண்ணைகளை வரிசைப்படுத்த இருப்பிடத்தைப் பயன்படுத்து, or enter your town/PIN / ஊர் அல்லது PIN உள்ளிடவும். All approved products remain visible / அங்கீகரிக்கப்பட்ட பொருட்கள் அனைத்தும் தெரியும்.";
 
   container.innerHTML =
     "<p class='message'>Loading products... / பொருட்கள் ஏற்றப்படுகின்றன...</p>";
@@ -222,13 +221,41 @@ async function loadProducts() {
     }
   }
 
+  let manualLocationFromFarmCluster=false;
+  const manualMatchedFarmerIds=new Set();
+  if(manualFarmArea){
+    const needle=manualFarmArea.toLowerCase();
+    const pinNeedle=manualFarmArea.replace(/\D/g,"");
+    let candidates=[];
+    if(pinNeedle.length===6)candidates=[...farmerMap.values()].filter(f=>String(f.pincode||"")===pinNeedle);
+    if(!candidates.length)candidates=[...farmerMap.values()].filter(f=>f.village&&String(f.village).toLowerCase().includes(needle));
+    if(!candidates.length)candidates=[...farmerMap.values()].filter(f=>f.address&&String(f.address).toLowerCase().includes(needle)&&!(f.district&&String(f.district).toLowerCase().includes(needle)));
+    candidates.forEach(f=>manualMatchedFarmerIds.add(String(f.id)));
+    const located=candidates.filter(f=>f.farm_latitude!==null&&f.farm_latitude!==undefined&&f.farm_longitude!==null&&f.farm_longitude!==undefined&&Number.isFinite(Number(f.farm_latitude))&&Number.isFinite(Number(f.farm_longitude)));
+    if(located.length){
+      customerLocation={
+        latitude:located.reduce((sum,f)=>sum+Number(f.farm_latitude),0)/located.length,
+        longitude:located.reduce((sum,f)=>sum+Number(f.farm_longitude),0)/located.length
+      };
+      manualLocationFromFarmCluster=true;
+    }
+  }
+  if(locationNote)locationNote.textContent=customerLocation?(manualLocationFromFarmCluster?"Using an approximate center from farms registered in this town/PIN. Farms within 30 km are shown first; your search is not saved. / இந்த ஊர் அல்லது PIN-ல் பதிவு செய்த பண்ணைகளின் தோராய மையத்தைப் பயன்படுத்துகிறோம். 30 கி.மீ.க்குள் உள்ளவை முதலில் காட்டப்படும்; உங்கள் தேடல் சேமிக்கப்படாது.":"Showing farms within 30 km first, then farther farms as you scroll / முதலில் 30 கி.மீ.க்குள் உள்ள பண்ணைகள், கீழே தொலைவில் உள்ளவை. Your device location is not saved / சாதன இருப்பிடம் சேமிக்கப்படாது.") :manualFarmArea?"Showing farms matching this town, village, district or PIN first: "+manualFarmArea+". Other approved farms remain below. / இந்த ஊர், கிராமம், மாவட்டம் அல்லது PIN-க்கு பொருந்தும் பண்ணைகள் முதலில்; மற்ற அங்கீகரிக்கப்பட்ட பண்ணைகள் கீழே.":customerLocationConsent?"Location permission unavailable. Enter your town/PIN below; all approved products remain visible.":"Tap “Use my location” to sort nearby farms / அருகிலுள்ள பண்ணைகளை வரிசைப்படுத்த இருப்பிடத்தைப் பயன்படுத்து, or enter your town/PIN / ஊர் அல்லது PIN உள்ளிடவும். All approved products remain visible / அங்கீகரிக்கப்பட்ட பொருட்கள் அனைத்தும் தெரியும்.";
+
   if(customerLocation){
     data.forEach(p=>{
       const f=farmerMap.get(String(p.farmer_id));
       p._distanceKm=f&&f.farm_latitude!==null&&f.farm_latitude!==undefined&&f.farm_longitude!==null&&f.farm_longitude!==undefined&&Number.isFinite(Number(f.farm_latitude))&&Number.isFinite(Number(f.farm_longitude))
         ?distanceKm(customerLocation,{latitude:Number(f.farm_latitude),longitude:Number(f.farm_longitude)}):null;
+      if(manualLocationFromFarmCluster)p._manualMatch=manualMatchedFarmerIds.has(String(p.farmer_id));
     });
-    data.sort((a,b)=>(a._distanceKm??Infinity)-(b._distanceKm??Infinity));
+    data.sort((a,b)=>{
+      const aGroup=(a._distanceKm??Infinity)<=30?0:1;
+      const bGroup=(b._distanceKm??Infinity)<=30?0:1;
+      if(aGroup!==bGroup)return aGroup-bGroup;
+      if(manualLocationFromFarmCluster&&a._manualMatch!==b._manualMatch)return Number(b._manualMatch)-Number(a._manualMatch);
+      return (a._distanceKm??Infinity)-(b._distanceKm??Infinity);
+    });
   }else if(manualFarmArea){
     const needle=manualFarmArea.toLowerCase();
     const pinNeedle=manualFarmArea.replace(/\D/g,"");
