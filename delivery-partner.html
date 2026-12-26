@@ -137,6 +137,7 @@ async function portalVerifyOtp(){
  portalEntityType=type;portalEntityId=record.id;portalUserId=uid;
  $("portalLogin").hidden=true;$("portalDashboard").hidden=false;
  $("portalName").textContent=type==="partner"?record.full_name:record.company_name;
+ await loadReferralInfo();
  $("portalStatus").textContent="Account status: "+record.status+" · Service districts: "+(record.service_districts||[]).join(", ");
  if(type==="partner"){
   const online=document.createElement("button");online.type="button";online.className="secondary";online.textContent=record.online?"Go Offline":"Go Online";
