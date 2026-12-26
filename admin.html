@@ -203,6 +203,7 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <small>போக்குவரத்து நிறுவனங்கள்</small>
 </button>
 <button class="menu-card" onclick="showPanel('offersPanel')"><span class="menu-icon">🏷️</span><strong>Offers & Coupons</strong><small>சலுகைகள் மற்றும் கூப்பன்கள்</small></button>
+<button class="menu-card" onclick="showPanel('referralsPanel')"><span class="menu-icon">🎁</span><strong>Referral Rewards</strong><small>பரிந்துரை வெகுமதிகள்</small></button>
 <button class="menu-card" onclick="showPanel('siteSettingsPanel')"><span class="menu-icon">⚙️</span><strong>Site Settings</strong><small>Website அமைப்புகள்</small></button>
 <button class="menu-card" onclick="showPanel('auditLogsPanel')"><span class="menu-icon">📜</span><strong>Audit Logs</strong><small>நிர்வாக செயல்பாட்டு பதிவுகள்</small></button>
 <button class="menu-card" onclick="showPanel('feeNegotiationsPanel')"><span class="menu-icon">🚚</span><strong>Delivery Fee Quotes</strong><small>டெலிவரி கட்டண முன்மொழிவுகள்</small></button>
@@ -268,7 +269,12 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <div id="vehiclesPanel" class="panel" hidden>
 <div class="panel-top"><h2>🚐 Vehicle Verification / வாகனச் சரிபார்ப்பு</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
 <div id="vehiclesList">Loading...</div><button class="refresh-btn" onclick="loadVehicles()">Refresh Vehicles / புதுப்பி</button>
-</div><div id="reportsPanel" class="panel" hidden>
+</div><div id="referralsPanel" class="panel" hidden>
+<div class="panel-top"><h2>🎁 Referral Rewards / பரிந்துரை வெகுமதிகள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
+<p class="notice">Referral rewards for delivery partners and transport companies. Reward amounts are set manually by Admin; zero means no amount has been assigned yet.</p>
+<div id="referralRewardsList">Loading...</div><button class="refresh-btn" onclick="loadReferralRewards()">Refresh Referrals / புதுப்பி</button>
+</div>
+<div id="reportsPanel" class="panel" hidden>
 <div class="panel-top"><h2>📊 Reports & Analytics / அறிக்கைகள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
 <p class="notice">Booking-based operational report only. It is not a cashflow, tax or payout statement. Payment reconciliation will be added in the Payment stage.</p>
 <label for="adminReportPeriod">Report Period / அறிக்கை காலம்</label>
@@ -428,7 +434,7 @@ showPanel("recordDetailPanel");
 }
 
 function showPanel(panelId,addHistory=true){
-["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","productChangeRequestsPanel","offersPanel","siteSettingsPanel","auditLogsPanel","feeNegotiationsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","recordDetailPanel"].forEach(id=>{
+["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","productChangeRequestsPanel","offersPanel","siteSettingsPanel","auditLogsPanel","feeNegotiationsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","recordDetailPanel","referralsPanel"].forEach(id=>{
 document.getElementById(id).hidden=(id!==panelId);
 });
 if(addHistory){
@@ -443,7 +449,8 @@ const panelLoaders={
 "offersPanel":loadOffers,
 "siteSettingsPanel":loadSiteSettings,
 "auditLogsPanel":loadAuditLogs,
-"feeNegotiationsPanel":loadFeeNegotiations
+"feeNegotiationsPanel":loadFeeNegotiations,
+"referralsPanel":loadReferralRewards
 };
 if(panelLoaders[panelId])panelLoaders[panelId]();
 window.scrollTo({top:0,behavior:"smooth"});
@@ -898,6 +905,24 @@ function exportBookingCsv(){
   if(rows.length<=1)return alert("No booking data to export.");
   const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
   const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="jinna-farms-booking-report.csv";a.click();URL.revokeObjectURL(url);
+}
+async function loadReferralRewards(){
+ const box=document.getElementById("referralRewardsList");box.textContent="Loading referrals...";
+ const {data,error}=await db.from("referral_rewards").select("id,referral_code,partner_id,company_id,reward_amount,status,qualifying_booking_id,created_at").order("created_at",{ascending:false}).limit(500);
+ if(error){box.textContent="Could not load referral rewards: "+error.message;return;}
+ box.replaceChildren();
+ if(!data?.length){box.textContent="No referral records yet. New partner/company signups using a valid referral code will appear here.";return;}
+ data.forEach(row=>{
+  const card=document.createElement("div");card.className="farmer-card";
+  const title=document.createElement("h3");title.textContent=(row.partner_id?"Delivery Partner #"+row.partner_id:"Transport Company #"+row.company_id);
+  const meta=document.createElement("p");meta.textContent="Code: "+row.referral_code+" · Booking: "+(row.qualifying_booking_id||"Not yet qualified")+" · "+new Date(row.created_at).toLocaleString();
+  const amount=document.createElement("input");amount.type="number";amount.min="0";amount.step="0.01";amount.value=Number(row.reward_amount||0).toFixed(2);amount.setAttribute("aria-label","Reward amount");
+  const status=document.createElement("select");
+  [["pending","Pending"],["eligible","Eligible"],["paid","Paid"],["rejected","Rejected"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;status.appendChild(o);});status.value=row.status;
+  const save=document.createElement("button");save.type="button";save.textContent="Save Reward";
+  save.onclick=async()=>{const value=Number(amount.value);if(!Number.isFinite(value)||value<0){alert("Enter a valid reward amount.");return;}save.disabled=true;const {error:updateError}=await db.from("referral_rewards").update({reward_amount:value,status:status.value}).eq("id",row.id);save.disabled=false;if(updateError){alert("Could not update reward: "+updateError.message);return;}save.textContent="Saved ✓";};
+  card.append(title,meta,amount,status,save);box.appendChild(card);
+ });
 }
 async function loadReviews(){
  const list=document.getElementById("reviewsList");if(!list)return;
