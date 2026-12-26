@@ -213,7 +213,7 @@ async function loadProducts() {
   if(customerLocation){
     data.forEach(p=>{
       const f=farmerMap.get(String(p.farmer_id));
-      p._distanceKm=f&&Number.isFinite(Number(f.farm_latitude))&&Number.isFinite(Number(f.farm_longitude))
+      p._distanceKm=f&&f.farm_latitude!==null&&f.farm_latitude!==undefined&&f.farm_longitude!==null&&f.farm_longitude!==undefined&&Number.isFinite(Number(f.farm_latitude))&&Number.isFinite(Number(f.farm_longitude))
         ?distanceKm(customerLocation,{latitude:Number(f.farm_latitude),longitude:Number(f.farm_longitude)}):null;
     });
     data.sort((a,b)=>(a._distanceKm??Infinity)-(b._distanceKm??Infinity));
