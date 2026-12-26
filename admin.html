@@ -794,7 +794,8 @@ const rows=[
 ["⌂","Address / முகவரி",partner.address||"-"],
 ["▦","Registration Date / பதிவு தேதி",partner.created_at?new Date(partner.created_at).toLocaleDateString("en-IN"):"-"],
 ["●","Online Status / ஆன்லைன் நிலை",partner.online?"Yes / ஆம்":"No / இல்லை"],
-["＃","Registration ID / பதிவு எண்",partner.id||"-"]
+["＃","Registration ID / பதிவு எண்",partner.id||"-"],
+["!","Rejection Reason / நிராகரிப்பு காரணம்",partner.rejection_reason||"-"]
 ];
 rows.forEach(row=>{
 const line=document.createElement("div");
@@ -844,7 +845,7 @@ else if(status==="approved")update.rejection_reason=null;
 const {error}=await db.from("delivery_partners").update(update).eq("id",id);
 if(error){alert("Status update failed / நிலை மாற்றம் தோல்வி: "+error.message);return;}
 await loadDeliveryPartners();
-const {data}=await db.from("delivery_partners").select("id, full_name, mobile, email, address, service_districts, status, online, rejection_reason, created_at").eq("id",id).maybeSingle();
+const {data}=await db.from("delivery_partners").select("id, full_name, mobile, email, address, service_districts, status, online, rejection_reason, created_at, profile_photo_url").eq("id",id).maybeSingle();
 if(data)openDeliveryPartnerProfile(data);else showPanel("deliveryPartnersPanel");
 }
 
