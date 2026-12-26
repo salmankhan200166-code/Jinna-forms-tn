@@ -1269,7 +1269,7 @@ viewProduct.onclick=()=>openRecordDetails("🌾 "+(product.product_name||"Produc
 ],product.photo_url||null,"productsPanel",adminRole==="owner"?[
 {label:"Approve / அங்கீகரி",onClick:()=>updateProductStatus(product.id,"approved")},
 {label:"Reject / நிராகரி",className:"danger",onClick:()=>updateProductStatus(product.id,"rejected")}
-]:[]]);
+]:[]);
 item.appendChild(viewProduct);
 
 if(product.photo_url){
