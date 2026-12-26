@@ -42,7 +42,7 @@
 <div class="stat"><b id="statEarnings">₹—</b><span>Estimated Farmer Balance / விவசாயிக்கான மதிப்பீட்டுத் தொகை</span></div>
 </div><p class="muted" id="statsNote">Booking totals are based on current booking records. Actual payout/payment is handled in the final payment stage.</p>
 </section>
-<section class="panel hidden" id="dashPanel"><h2>Product Upload / பொருள் பதிவு</h2><p id="farmerWelcome"></p><div class="notice"><b>Farm location / பண்ணை இருப்பிடம்</b><p id="farmLocationNote">Share your approximate location so nearby customers can find your products.</p><button type="button" class="secondary" id="shareFarmLocation">📍 Share Farm Location</button></div>
+<section class="panel hidden" id="dashPanel"><h2>Product Upload / பொருள் பதிவு</h2><p id="farmerWelcome"></p><div class="notice" id="farmReferralInfo">Loading referral details...</div><div class="notice"><b>Farm location / பண்ணை இருப்பிடம்</b><p id="farmLocationNote">Share your approximate location so nearby customers can find your products.</p><button type="button" class="secondary" id="shareFarmLocation">📍 Share Farm Location</button></div>
 <div class="notice">நீங்கள் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும். உங்கள் அடிப்படை விலையிலிருந்து பிடித்தம் செய்யப்படாது.<br>உதாரணம்: ₹1,000 + ₹100 = வாடிக்கையாளர் விலை ₹1,100. வாடிக்கையாளர் முன்பதிவில் ₹100 Jinna Farms-க்கு; மீதி ₹1,000 உங்களுக்கு delivery நேரத்தில்.</div>
 <form id="productForm">
 <label>Product Name / பொருள் பெயர்</label><input id="productName" required maxlength="100">
@@ -74,7 +74,19 @@ $("shareFarmLocation").onclick=()=>{
   $("farmLocationNote").textContent=data?"Farm location saved approximately ✓":"No approved farmer profile was found for this login.";
  },error=>{$("farmLocationNote").textContent="Location not shared: "+error.message;},{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
 };
-async function linkFarmer(){const {data,error}=await db.rpc("link_farmer_account");if(error)throw error;farmerId=data;const q=await db.from("Farmer").select("farmer_name,status").eq("id",farmerId).single();if(q.error)throw q.error;farmer=q.data;if(farmer.status!=="approved")throw new Error("Farmer approval is required before uploading products.");$("farmerWelcome").textContent="Welcome, "+farmer.farmer_name;$("authPanel").classList.add("hidden");$("dashPanel").classList.remove("hidden");await loadMyProducts();await loadFarmerStats();await loadFarmerReport();await loadFarmerOrders();}
+async function loadFarmerReferralInfo(){
+ const box=$("farmReferralInfo");if(!box)return;
+ const {data:code,error}=await db.rpc("get_my_referral_code");
+ if(error){box.textContent="Referral code unavailable: "+error.message;return;}
+ const {data:userData}=await db.auth.getUser();
+ const {data:rows,error:rowsError}=await db.from("referral_signups").select("referred_type,reward_amount,status,created_at").eq("referrer_user_id",userData.user.id).order("created_at",{ascending:false}).limit(30);
+ box.replaceChildren();
+ const title=document.createElement("b");title.textContent="🎁 Your Farmer Referral Code: "+code;
+ const copy=document.createElement("button");copy.type="button";copy.className="secondary";copy.textContent="Copy Code";copy.onclick=async()=>{try{await navigator.clipboard.writeText(code);copy.textContent="Copied ✓";}catch(e){copy.textContent=code;}};
+ const history=document.createElement("p");history.textContent=rowsError?"Referral history unavailable.":!rows?.length?"No referrals yet. Share your code with other farmers and customers.":rows.map(x=>x.referred_type+" · ₹"+Number(x.reward_amount||0).toFixed(2)+" · "+x.status).join(" | ");
+ box.append(title,copy,history);
+}
+async function linkFarmer(){const {data,error}=await db.rpc("link_farmer_account");if(error)throw error;farmerId=data;const q=await db.from("Farmer").select("farmer_name,status,referred_by_code").eq("id",farmerId).single();if(q.error)throw q.error;farmer=q.data;if(farmer.status!=="approved")throw new Error("Farmer approval is required before uploading products.");if(farmer.referred_by_code){try{await db.rpc("apply_referral_code",{p_code:farmer.referred_by_code,p_referred_type:"farmer"});}catch(e){console.warn("Referral code was not applied",e);}}$("farmerWelcome").textContent="Welcome, "+farmer.farmer_name;$("authPanel").classList.add("hidden");$("dashPanel").classList.remove("hidden");await loadFarmerReferralInfo();await loadMyProducts();await loadFarmerStats();await loadFarmerReport();await loadFarmerOrders();}
 async function login(){const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await linkFarmer();}
 $("loginBtn").onclick=async()=>{try{$("authMsg").textContent="Signing in...";await login();}catch(e){$("authMsg").textContent=e.message;}};
 $("signupBtn").onclick=async()=>{try{const {data,error}=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value});if(error)throw error;$("authMsg").textContent=data.session?"Account created. Linking farmer...":"Account created. Email verification link sent. Verify, then login.";if(data.session)await linkFarmer();}catch(e){$("authMsg").textContent=e.message;}};
