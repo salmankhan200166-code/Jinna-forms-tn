@@ -196,7 +196,7 @@ async function portalVerifyOtp(){
     const {error:saveError}=await db.rpc("partner_set_delivery_proof",{p_booking_id:job.booking_id,p_type:proofType,p_path:uploaded.path});
     if(saveError)return alert("Photo saved, but proof link failed: "+saveError.message);
     proofButton.disabled=true;proofButton.textContent="Proof Uploaded / புகைப்படம் பதிவேற்றப்பட்டது";
-    alert("Proof photo uploaded. Customer OTP is still required to complete this stage.");
+    alert("Proof photo uploaded. Pickup/delivery confirmation will be enabled in Stage 3.");
    };
    proofBox.append(proofInput,proofButton);card.appendChild(proofBox);
   }
@@ -246,7 +246,8 @@ async function portalVerifyOtp(){
     }else{
      $("portalStatus").textContent="Pickup and delivery confirmation will be enabled in Stage 3 with Phone OTP.";
      return;
-job.status=next;renderDetails();setAction();alert("Job updated.");if(next==="accepted"||next==="picked_up")location.reload();
+    }
+    job.status=next;renderDetails();setAction();alert("Job updated.");if(next==="accepted"||next==="picked_up")location.reload();
    };
   };
   setAction();card.appendChild(action);
