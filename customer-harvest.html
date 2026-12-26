@@ -131,7 +131,7 @@ const publicDb = window.supabase.createClient(
   {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}
 );
 
-async let manualFarmArea="";
+let manualFarmArea="";
 function applyManualFarmArea(){manualFarmArea=(document.getElementById("manualFarmArea")?.value||"").trim();loadProducts();}
 function getCustomerCoordinates(){
   if(!navigator.geolocation)return null;
