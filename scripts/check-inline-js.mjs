@@ -1,0 +1,28 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const root = process.cwd();
+const htmlFiles = fs.readdirSync(root).filter(name => name.endsWith(".html"));
+let failed = false;
+
+for (const file of htmlFiles) {
+  const source = fs.readFileSync(path.join(root, file), "utf8");
+  const scripts = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  let inlineIndex = 0;
+  for (const match of scripts) {
+    if (/\bsrc\s*=/.test(match[1])) continue;
+    const code = match[2].trim();
+    if (!code) continue;
+    inlineIndex += 1;
+    try {
+      new Function(code);
+    } catch (error) {
+      failed = true;
+      console.error(`FAIL ${file} inline script ${inlineIndex}: ${error.message}`);
+    }
+  }
+  if (!failed) console.log(`OK ${file}`);
+}
+
+if (failed) process.exit(1);
+console.log(`Validated inline JavaScript in ${htmlFiles.length} HTML pages.`);
