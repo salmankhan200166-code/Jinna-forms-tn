@@ -130,8 +130,24 @@ const publicDb = window.supabase.createClient(
   {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}
 );
 
+async function getCustomerCoordinates(){
+  if(!navigator.geolocation)return null;
+  return new Promise(resolve=>navigator.geolocation.getCurrentPosition(
+    p=>resolve({latitude:p.coords.latitude,longitude:p.coords.longitude}),
+    ()=>resolve(null),{enableHighAccuracy:false,timeout:9000,maximumAge:300000}
+  ));
+}
+function distanceKm(a,b){
+  const rad=n=>n*Math.PI/180;
+  const dLat=rad(b.latitude-a.latitude),dLon=rad(b.longitude-a.longitude);
+  const x=Math.sin(dLat/2)**2+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*Math.sin(dLon/2)**2;
+  return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
 async function loadProducts() {
   const container = document.getElementById("products");
+  const customerLocation = await getCustomerCoordinates();
+  const locationNote=document.getElementById("locationNote");
+  if(locationNote)locationNote.textContent=customerLocation?"Showing farms within 30 km first, then farther farms as you scroll.":"Enable location permission to see nearby farms first. All approved products are still shown.";
 
   container.innerHTML =
     "<p class='message'>Loading products... / பொருட்கள் ஏற்றப்படுகின்றன...</p>";
