@@ -272,7 +272,9 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 </div><div id="referralsPanel" class="panel" hidden>
 <div class="panel-top"><h2>🎁 Referral Rewards / பரிந்துரை வெகுமதிகள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
 <p class="notice">Referral rewards for delivery partners and transport companies. Reward amounts are set manually by Admin; zero means no amount has been assigned yet.</p>
-<div id="referralRewardsList">Loading...</div><button class="refresh-btn" onclick="loadReferralRewards()">Refresh Referrals / புதுப்பி</button>
+<h3>Delivery Partner & Transport Company Referrals</h3><div id="referralRewardsList">Loading...</div>
+<h3>Customer & Farmer Referrals</h3><div id="referralSignupsList">Loading...</div>
+<button class="refresh-btn" onclick="loadReferralRewards()">Refresh Referrals / புதுப்பி</button>
 </div>
 <div id="reportsPanel" class="panel" hidden>
 <div class="panel-top"><h2>📊 Reports & Analytics / அறிக்கைகள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
@@ -909,6 +911,23 @@ function exportBookingCsv(){
 async function loadReferralRewards(){
  const box=document.getElementById("referralRewardsList");box.textContent="Loading referrals...";
  const {data,error}=await db.from("referral_rewards").select("id,referral_code,partner_id,company_id,reward_amount,status,qualifying_booking_id,created_at").order("created_at",{ascending:false}).limit(500);
+ const signupBox=document.getElementById("referralSignupsList");signupBox.textContent="Loading customer/farmer referrals...";
+ const {data:signups,error:signupError}=await db.from("referral_signups").select("id,referral_code,referrer_type,referred_type,reward_amount,status,created_at").order("created_at",{ascending:false}).limit(500);
+ signupBox.replaceChildren();
+ if(signupError){signupBox.textContent="Could not load customer/farmer referrals: "+signupError.message;}
+ else if(!signups?.length){signupBox.textContent="No customer/farmer referrals yet.";}
+ else signups.forEach(row=>{
+  const card=document.createElement("div");card.className="farmer-card";
+  const title=document.createElement("h3");title.textContent=row.referrer_type+" referred "+row.referred_type;
+  const meta=document.createElement("p");meta.textContent="Code: "+row.referral_code+" · "+new Date(row.created_at).toLocaleString();
+  const amount=document.createElement("input");amount.type="number";amount.min="0";amount.step="0.01";amount.value=Number(row.reward_amount||0).toFixed(2);
+  const status=document.createElement("select");
+  [["pending","Pending"],["eligible","Eligible"],["paid","Paid"],["rejected","Rejected"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;status.appendChild(o);});status.value=row.status;
+  const save=document.createElement("button");save.type="button";save.textContent="Save Reward";
+  save.onclick=async()=>{const value=Number(amount.value);if(!Number.isFinite(value)||value<0){alert("Enter a valid reward amount.");return;}save.disabled=true;const {error:updateError}=await db.from("referral_signups").update({reward_amount:value,status:status.value}).eq("id",row.id);save.disabled=false;if(updateError){alert("Could not update reward: "+updateError.message);return;}save.textContent="Saved ✓";};
+  card.append(title,meta,amount,status,save);signupBox.appendChild(card);
+ });
+
  if(error){box.textContent="Could not load referral rewards: "+error.message;return;}
  box.replaceChildren();
  if(!data?.length){box.textContent="No referral records yet. New partner/company signups using a valid referral code will appear here.";return;}
