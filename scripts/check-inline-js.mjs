@@ -62,6 +62,14 @@ if (!farmerRegister.includes('id="pincode"') || !farmerRegister.includes('pincod
   console.error("FAIL farm PIN search: registration, farmer update, customer search or admin display is incomplete.");
 }
 
+const deliveryPartnerPage = fs.readFileSync(path.join(root, "delivery-partner.html"), "utf8");
+const trackingPage = fs.readFileSync(path.join(root, "track-booking.html"), "utf8");
+if (!deliveryPartnerPage.includes("estimated_delivery_at") || !deliveryPartnerPage.includes("Save ETA")
+    || !trackingPage.includes("job.estimated_delivery_at")) {
+  failed = true;
+  console.error("FAIL delivery ETA: partner update or customer tracking display is incomplete.");
+}
+
 const customerDashboard = fs.readFileSync(path.join(root, "customer-dashboard.html"), "utf8");
 if (!customerLogin.includes('sessionStorage.setItem("jinna-new-device-login","1")')
     || !customerDashboard.includes('id="newDeviceAlert"')
