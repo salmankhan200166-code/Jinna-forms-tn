@@ -62,6 +62,14 @@ if (!farmerRegister.includes('id="pincode"') || !farmerRegister.includes('pincod
   console.error("FAIL farm PIN search: registration, farmer update, customer search or admin display is incomplete.");
 }
 
+const helpPage = fs.readFileSync(path.join(root, "help.html"), "utf8");
+if (!helpPage.includes('from("help_videos")') || !helpPage.includes("youtube-nocookie.com/embed/")
+    || !helpPage.includes('jf-language-change') || !adminPage.includes('id="helpVideosPanel"')
+    || !adminPage.includes("extractYouTubeVideoId") || !adminPage.includes("loadHelpVideosAdmin")) {
+  failed = true;
+  console.error("FAIL help video library: admin management or bilingual public video display is incomplete.");
+}
+
 const deliveryPartnerPage = fs.readFileSync(path.join(root, "delivery-partner.html"), "utf8");
 const trackingPage = fs.readFileSync(path.join(root, "track-booking.html"), "utf8");
 if (!deliveryPartnerPage.includes("estimated_delivery_at") || !deliveryPartnerPage.includes("Save ETA")
