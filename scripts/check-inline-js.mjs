@@ -23,6 +23,11 @@ for (const file of htmlFiles) {
     pageFailed = true;
     console.error(`FAIL ${file}: missing persistent site language preference key.`);
   }
+  if (!source.includes("jinna-farms-theme") || !/themeToggle|jf-theme-toggle|theme-toggle/i.test(source)) {
+    failed = true;
+    pageFailed = true;
+    console.error(`FAIL ${file}: missing persistent site theme toggle.`);
+  }
   for (const match of scripts) {
     if (/\bsrc\s*=/.test(match[1])) continue;
     const code = match[2].trim();
