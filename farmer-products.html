@@ -6,6 +6,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Farmer Dashboard & Product Upload | Jinna Farms</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:16px;background:#f2f7ee;color:#203326;font-family:Arial,sans-serif}.wrap{max-width:620px;margin:auto}.panel{background:#fff;padding:20px;border-radius:16px;margin:14px 0;box-shadow:0 3px 14px #0001}h1,h2{color:#246b38;text-align:center}label{display:block;font-weight:700;margin:13px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #ccd7c9;border-radius:9px;font-size:16px}button,.link{display:block;width:100%;padding:13px;border:0;border-radius:9px;background:#28743b;color:white;font-weight:bold;margin-top:14px;text-align:center;text-decoration:none}button:disabled{opacity:.6}.muted{color:#667568;font-size:13px}.notice{background:#eef7e9;padding:12px;border-radius:10px;line-height:1.6}.hidden{display:none}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:500px){.row{grid-template-columns:1fr}}
 .stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{background:#f3f8ef;border:1px solid #dce8d8;border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:6px}.stat b{font-size:22px;color:#174d2b}.stat span{font-size:12px;color:#627266}@media(max-width:620px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head><body><main class="wrap">
@@ -27,7 +28,8 @@
 <select id="farmerReportPeriod"><option value="all">All Time / அனைத்தும்</option><option value="daily">Today / இன்று</option><option value="weekly">Last 7 Days / கடந்த 7 நாட்கள்</option><option value="monthly">Last 30 Days / கடந்த 30 நாட்கள்</option></select>
 <div id="farmerReportSummary" class="notice"></div>
 <div id="farmerReportList">Loading...</div>
-<button type="button" class="secondary" id="downloadFarmerReport">Download CSV / அறிக்கை பதிவிறக்கம்</button>
+<button type="button" class="secondary" id="downloadFarmerExcel">Download Excel / Excel பதிவிறக்கம்</button>
+<button type="button" class="secondary" id="downloadFarmerReport">Download CSV / CSV பதிவிறக்கம்</button>
 <button type="button" class="secondary" id="printFarmerReport">Print / Save PDF</button>
 <p class="muted">Amounts shown are booking records, not proof of payment or payout. Final payment tracking will be added in the Payment stage.</p>
 </section>
@@ -121,6 +123,16 @@ async function loadFarmerReport(){
 }
 $("farmerReportPeriod").onchange=renderFarmerReport;
 $("printFarmerReport").onclick=()=>window.print();
+$("downloadFarmerExcel").onclick=()=>{
+ const rowsData=getFarmerReportRows();
+ if(!rowsData.length)return alert("No report data to export.");
+ if(!window.XLSX)return $("downloadFarmerReport").click();
+ const rows=[["Booking ID","Product","Quantity","Total","Advance Recorded","Farmer Balance Estimate","Status","Date"],...rowsData.map(x=>[x.booking_id,x.product_name,x.quantity_kg,x.total_amount,x.advance_amount,x.balance_amount,x.booking_status,x.created_at])];
+ const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
+ ws["!cols"]=[{wch:14},{wch:24},{wch:12},{wch:14},{wch:16},{wch:24},{wch:18},{wch:22}];
+ XLSX.utils.book_append_sheet(wb,ws,"Farmer Report");
+ XLSX.writeFile(wb,"jinna-farms-farmer-report.xlsx");
+};
 $("downloadFarmerReport").onclick=()=>{
  const rowsData=getFarmerReportRows();
  if(!rowsData.length)return alert("No report data available.");
