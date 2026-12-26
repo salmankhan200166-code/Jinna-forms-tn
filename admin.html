@@ -426,20 +426,6 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 
 <div class="footer">Jinna Farms • From Farm to Customer</div>
 
-<script id="jf-admin-touch-diagnostic">
-(function(){
-  function report(event){
-    var button=document.getElementById("loginBtn");
-    var message=document.getElementById("message");
-    if(!button||!message)return;
-    if(event.target===button||button.contains(event.target)){
-      message.textContent=event.type==="pointerdown"?"Touch received / தொடுதல் பெறப்பட்டது":"Click received / கிளிக் பெறப்பட்டது";
-    }
-  }
-  document.addEventListener("pointerdown",report,true);
-  document.addEventListener("click",report,true);
-})();
-</script>
 <script>
 const SUPABASE_URL = "https://kjjhvpcpkswrrsfgtifp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
@@ -1745,24 +1731,27 @@ await loadStockSummary();
 }
 
 async function restoreAdminSession(){
+const message=document.getElementById("message");
 try{
-await ensureAdminDatabase();
-const {data:{session},error:sessionError}=await db.auth.getSession();
+await withAdminTimeout(ensureAdminDatabase(),"Login service connection",15000);
+const sessionResult=await withAdminTimeout(db.auth.getSession(),"Session restore",10000);
+const sessionError=sessionResult.error;
+const session=sessionResult.data&&sessionResult.data.session;
 if(sessionError)throw sessionError;
 if(!session)return;
-const {data:roleData,error}=await db.from("admin_roles").select("role").eq("user_id",session.user.id).maybeSingle();
-if(error)throw error;
-if(!roleData){await db.auth.signOut();return;}
-adminRole=roleData.role;
-document.getElementById("welcome").textContent="Role / பொறுப்பு: "+roleData.role;
-document.getElementById("headerRole").textContent=roleData.role;
+const roleResult=await withAdminTimeout(db.from("admin_roles").select("role").eq("user_id",session.user.id).maybeSingle(),"Admin permission restore",12000);
+if(roleResult.error)throw roleResult.error;
+if(!roleResult.data){await withAdminTimeout(db.auth.signOut(),"Session cleanup",7000);return;}
+adminRole=roleResult.data.role;
+document.getElementById("welcome").textContent="Role / பொறுப்பு: "+roleResult.data.role;
+document.getElementById("headerRole").textContent=roleResult.data.role;
 document.getElementById("loginArea").hidden=true;
 document.getElementById("dashboard").hidden=false;
 document.getElementById("headerLogout").hidden=false;
 showPanel("homePanel",false);
 }catch(error){
 console.error("Admin session restore failed:",error);
-document.getElementById("message").textContent="Session error / அமர்வு பிழை: "+(error.message||"Please log in again.");
+message.textContent="Session restore issue / அமர்வு பிழை: "+(error.message||"Please log in again.")+" You can still try Login.";
 }
 }
 window.login=login;
