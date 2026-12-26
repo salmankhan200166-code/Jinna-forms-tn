@@ -67,7 +67,7 @@ const trackingPage = fs.readFileSync(path.join(root, "track-booking.html"), "utf
 if (!deliveryPartnerPage.includes("estimated_delivery_at") || !deliveryPartnerPage.includes("Save ETA")
     || !trackingPage.includes("job.estimated_delivery_at")
     || !deliveryPartnerPage.includes("Save Working Hours") || !deliveryPartnerPage.includes("availability.start_time")
-    || !adminPage.includes("partner.availability?.start_time")) {
+    || !adminPage.includes("partner.availability?.start_time") || !adminPage.includes("partnerWithinWorkingHours(p)")) {
   failed = true;
   console.error("FAIL delivery ETA: partner update or customer tracking display is incomplete.");
 }
