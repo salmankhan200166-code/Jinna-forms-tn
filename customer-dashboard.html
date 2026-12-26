@@ -366,7 +366,7 @@ html[data-jf-theme="dark"] #jf-language-toggle{background:#19271e;color:#f1d99c}
   });
   document.documentElement.lang=language;
   const button=document.getElementById("jf-language-toggle");
-  if(button)button.textContent=language==="ta"?"English":"தமிழ்";
+  if(button){const label=language==="ta"?"English":"தமிழ்";if(button.textContent!==label)button.textContent=label;}
  }
  function init(){
   if(!document.getElementById("jf-language-toggle")){
