@@ -104,6 +104,17 @@ if (!deliveryPartnerPage.includes('id="partnerRegisterForm"')
   console.error("FAIL Stage 1 delivery portal: partner/company registration, email login or manual no-OTP delivery workflow is incomplete.");
 }
 
+const harvestPage = fs.readFileSync(path.join(root, "customer-harvest.html"), "utf8");
+if (!harvestPage.includes('id="readyDateFilter"')
+    || !harvestPage.includes("applyReadyDateFilter")
+    || !harvestPage.includes("prebookingOpenDate")
+    || !harvestPage.includes("d.setDate(d.getDate()-2)")
+    || !harvestPage.includes("dateInput.min = harvestDate > today ? harvestDate : today")
+    || !harvestPage.includes("Please inspect the goods at pickup / handover")) {
+  failed = true;
+  console.error("FAIL harvest pre-booking: ready-date filter, 2-day pre-booking window, past-date guard or customer inspection notice is incomplete.");
+}
+
 const customerDashboard = fs.readFileSync(path.join(root, "customer-dashboard.html"), "utf8");
 if (!customerLogin.includes('sessionStorage.setItem("jinna-new-device-login","1")')
     || !customerDashboard.includes('id="newDeviceAlert"')
