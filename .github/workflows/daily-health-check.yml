@@ -1,0 +1,33 @@
+name: Daily site and Supabase health check
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check published website
+        run: |
+          curl --fail --silent --show-error --location --retry 2 --retry-delay 5 --max-time 20 \
+            "https://salmankhan200166-code.github.io/Jinna-forms-tn/" \
+            --output /dev/null
+          echo "Jinna Farms website is reachable."
+
+      - name: Check Supabase public API
+        env:
+          SUPABASE_URL: https://kjjhvpcpkswrrsfgtifp.supabase.co
+          SUPABASE_PUBLIC_KEY: sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM
+        run: |
+          curl --fail --silent --show-error --location --retry 2 --retry-delay 5 --max-time 20 \
+            --header "apikey: ${SUPABASE_PUBLIC_KEY}" \
+            --header "Authorization: Bearer ${SUPABASE_PUBLIC_KEY}" \
+            "${SUPABASE_URL}/rest/v1/approved_farmers?select=id&limit=1" \
+            --output /dev/null
+          echo "Jinna Farms Supabase API is reachable."
