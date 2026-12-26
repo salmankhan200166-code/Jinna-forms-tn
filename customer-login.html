@@ -16,11 +16,11 @@
  <div class="brand"><h1>🌿 Jinna Farms</h1><p>விவசாயியிடமிருந்து நேரடியாக உங்களுக்கு</p></div>
  <div class="card">
   <h2>வாடிக்கையாளர் கணக்கு</h2>
-  <label for="referralCode" class="small">Referral Code (Optional) / பரிந்துரை குறியீடு (விருப்பம்)</label><input id="referralCode" maxlength="24" autocomplete="off" placeholder="Enter referral code if you have one">
    <section id="emailPanel">
    <h3>Email மூலம் உள்நுழைவு</h3>
    <div id="emailChoice"><button class="primary" id="emailLoginChoice">Login / உள்நுழைவு</button><button class="primary back" id="emailSignupChoice">Create Account / புதிய கணக்கு</button></div>
    <div id="emailSignup" class="hidden">
+    <label for="referralCode" class="small">Referral Code (Optional)</label><input id="referralCode" maxlength="24" autocomplete="off" placeholder="Enter referral code if you have one">
     <input id="name" placeholder="முழுப் பெயர்" autocomplete="name">
     <input id="mobile" placeholder="10 இலக்க கைபேசி எண்" maxlength="10" inputmode="numeric">
     <input id="signupEmail" type="email" placeholder="Email / மின்னஞ்சல்">
@@ -101,7 +101,7 @@ $("signup").onclick=async()=>{if(customerActionBusy)return;setCustomerBusy(true)
  const {data,error}=await withTimeout(db.auth.signUp({email,password}),"Account creation");if(error)throw error;
  if(data.session)await saveProfile(name,mobile);else msg("Verification email அனுப்பப்பட்டுள்ளது. Email verify செய்த பிறகு Login செய்யுங்கள்.");
  }catch(e){msg(e.message||"Account creation failed.");}finally{setCustomerBusy(false);}};
-$("login").onclick=async()=>{if(customerActionBusy)return;setCustomerBusy(true);try{if($("referralCode").value.trim())localStorage.setItem("jinna-pending-referral",$("referralCode").value.trim().toUpperCase());msg("உள்நுழைகிறது...");const {error}=await withTimeout(db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value}),"Password login");if(error)throw error;await saveProfile()}catch(e){msg(e.message||"Login failed. Please try again.");}finally{setCustomerBusy(false);}};
+$("login").onclick=async()=>{if(customerActionBusy)return;setCustomerBusy(true);try{msg("உள்நுழைகிறது...");const {error}=await withTimeout(db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value}),"Password login");if(error)throw error;await saveProfile()}catch(e){msg(e.message||"Login failed. Please try again.");}finally{setCustomerBusy(false);}};
 (async()=>{try{const {data}=await withTimeout(db.auth.getSession(),"Session check",8000);if(data.session){msg("ஏற்கனவே Login செய்துள்ளீர்கள். Dashboard-க்கு செல்கிறது...");location.href="customer-dashboard.html";}}catch(e){console.warn("Session restore skipped:",e.message);}})();
 
 }catch(initError){console.error("Jinna Farms login initialization failed:",initError);document.getElementById("msg").textContent="Login page could not connect: "+(initError.message||"Please refresh and try again.");}
