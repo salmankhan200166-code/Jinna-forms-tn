@@ -273,21 +273,36 @@ $("portalLogout").onclick=async()=>{await db.auth.signOut();$("portalDashboard")
 function showPortalForm(id){["portalLoginForm","partnerRegisterForm","companyRegisterForm"].forEach(x=>$(x).hidden=x!==id);$("portalMessage").textContent="";}
 $("showPortalLogin").onclick=()=>showPortalForm("portalLoginForm");$("showPartnerRegister").onclick=()=>showPortalForm("partnerRegisterForm");$("showCompanyRegister").onclick=()=>showPortalForm("companyRegisterForm");
 function cleanDistricts(v){return [...new Set(v.split(",").map(x=>x.trim()).filter(Boolean))].slice(0,38);}
+async function finishPendingPortalApplication(uid){
+ const raw=localStorage.getItem("jinna-pending-delivery-application");if(!raw)return false;
+ let pending;try{pending=JSON.parse(raw);}catch(error){localStorage.removeItem("jinna-pending-delivery-application");throw new Error("Saved application data is invalid. Please register again.");}
+ if(!pending||!["delivery_partners","transport_companies"].includes(pending.table)||!pending.row)throw new Error("Saved application data is invalid.");
+ const saved=await db.from(pending.table).insert({...pending.row,auth_user_id:uid});
+ if(saved.error)throw saved.error;
+ localStorage.removeItem("jinna-pending-delivery-application");return true;
+}
 async function submitPortalApplication(kind,form){
  const partner=kind==="partner",email=$(partner?"partnerEmail":"companyEmail").value.trim().toLowerCase(),password=$(partner?"partnerPassword":"companyPassword").value,districts=cleanDistricts($(partner?"partnerDistricts":"companyDistricts").value);
  if(!districts.length)throw new Error("Enter at least one service district.");
  const mobile=$(partner?"partnerMobile":"companyMobile").value.trim();if(!/^[6-9][0-9]{9}$/.test(mobile))throw new Error("Enter a valid 10-digit Indian mobile number.");
  $("portalMessage").textContent="Creating account and submitting application...";
  const result=await db.auth.signUp({email,password,options:{data:{account_type:partner?"delivery_partner":"transport_company"}}});if(result.error)throw result.error;
- const user=result.data?.user;if(!user?.id)throw new Error("Account creation did not return a user.");
- const row=partner?{auth_user_id:user.id,full_name:$("partnerFullName").value.trim(),mobile,email,address:$("partnerAddress").value.trim(),service_districts:districts,status:"pending",online:false}:{auth_user_id:user.id,company_name:$("companyName").value.trim(),contact_name:$("companyContact").value.trim(),mobile,email,address:$("companyAddress").value.trim(),service_districts:districts,status:"pending"};
- const saved=await db.from(partner?"delivery_partners":"transport_companies").insert(row);if(saved.error)throw new Error("Account created but application save failed: "+saved.error.message+". Contact support before creating another account.");
- form.reset();if(result.data.session){$("portalMessage").textContent="Application submitted. Pending admin approval.";await loadPartnerPortal(user.id);}else{$("portalMessage").textContent="Application submitted. Check your email for confirmation, then sign in. Pending admin approval.";showPortalForm("portalLoginForm");}
+ const row=partner?{full_name:$("partnerFullName").value.trim(),mobile,email,address:$("partnerAddress").value.trim(),service_districts:districts,status:"pending",online:false}:{company_name:$("companyName").value.trim(),contact_name:$("companyContact").value.trim(),mobile,email,address:$("companyAddress").value.trim(),service_districts:districts,status:"pending"};
+ localStorage.setItem("jinna-pending-delivery-application",JSON.stringify({table:partner?"delivery_partners":"transport_companies",row}));
+ form.reset();
+ if(result.data.session){
+  await finishPendingPortalApplication(result.data.user.id);
+  $("portalMessage").textContent="Registration submitted. Your application is pending admin approval.";
+  await loadPartnerPortal(result.data.user.id);
+ }else{
+  $("portalMessage").textContent="Account created. Confirm your email, then sign in here to finish submitting your application. Your details are saved on this device.";
+  showPortalForm("portalLoginForm");
+ }
 }
 $("partnerRegisterForm").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await submitPortalApplication("partner",e.currentTarget);}catch(x){$("portalMessage").textContent="Registration failed: "+x.message;}finally{b.disabled=false;}};
 $("companyRegisterForm").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await submitPortalApplication("company",e.currentTarget);}catch(x){$("portalMessage").textContent="Registration failed: "+x.message;}finally{b.disabled=false;}};
-$("portalLoginForm").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const r=await db.auth.signInWithPassword({email:$("portalEmail").value.trim().toLowerCase(),password:$("portalPassword").value});if(r.error)throw r.error;await loadPartnerPortal(r.data.user.id);}catch(x){$("portalMessage").textContent="Login failed: "+x.message;}finally{b.disabled=false;}};
-db.auth.getSession().then(({data})=>{if(data?.session)return loadPartnerPortal(data.session.user.id);}).catch(error=>{$("portalMessage").textContent="Could not restore your session: "+error.message;});
+$("portalLoginForm").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const r=await db.auth.signInWithPassword({email:$("portalEmail").value.trim().toLowerCase(),password:$("portalPassword").value});if(r.error)throw r.error;await finishPendingPortalApplication(r.data.user.id);await loadPartnerPortal(r.data.user.id);}catch(x){$("portalMessage").textContent="Login failed: "+x.message;}finally{b.disabled=false;}};
+db.auth.getSession().then(async({data})=>{if(data?.session){await finishPendingPortalApplication(data.session.user.id);return loadPartnerPortal(data.session.user.id);}}).catch(error=>{$("portalMessage").textContent="Could not restore your session: "+error.message;});
 
 </script><style id="jf-theme-style">
 html[data-jf-theme="dark"]{color-scheme:dark}
