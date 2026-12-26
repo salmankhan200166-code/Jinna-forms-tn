@@ -429,7 +429,22 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <script>
 const SUPABASE_URL = "https://kjjhvpcpkswrrsfgtifp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let db = null;
+async function ensureAdminDatabase(){
+if(db)return db;
+if(!window.supabase||!window.supabase.createClient){
+await new Promise((resolve,reject)=>{
+const fallback=document.createElement("script");
+fallback.src="https://unpkg.com/@supabase/supabase-js@2";
+fallback.onload=resolve;
+fallback.onerror=()=>reject(new Error("Could not load the secure login service. Please check your internet connection and try again."));
+document.head.appendChild(fallback);
+});
+}
+if(!window.supabase||!window.supabase.createClient)throw new Error("Login service is unavailable. Please refresh and try again.");
+db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+return db;
+}
 
 let adminRole = "";
 let selectedFarmer = null;
@@ -510,6 +525,7 @@ message.textContent="Checking login... / உள்நுழைவு சரி�
 loginBtn.disabled=true;
 
 try{
+await ensureAdminDatabase();
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 if(!email||!password){
@@ -1662,6 +1678,7 @@ await loadStockSummary();
 
 async function restoreAdminSession(){
 try{
+await ensureAdminDatabase();
 const {data:{session},error:sessionError}=await db.auth.getSession();
 if(sessionError)throw sessionError;
 if(!session)return;
