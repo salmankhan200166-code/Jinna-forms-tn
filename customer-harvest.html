@@ -183,7 +183,7 @@ async function loadProducts() {
   let farmerMap=new Map(),ratingMap=new Map();
   if(farmerIds.length){
     const [farmersResult,reviewsResult]=await Promise.all([
-      publicDb.from("approved_farmers").select("id,farmer_name,address,profile_photo_url").in("id",farmerIds),
+      publicDb.from("approved_farmers").select("id,farmer_name,address,profile_photo_url,farm_latitude,farm_longitude").in("id",farmerIds),
       publicDb.from("reviews").select("farmer_id,rating").eq("status","visible").in("farmer_id",farmerIds)
     ]);
     if(!farmersResult.error)farmerMap=new Map((farmersResult.data||[]).map(f=>[String(f.id),f]));
@@ -194,6 +194,14 @@ async function loadProducts() {
     }
   }
 
+  if(customerLocation){
+    data.forEach(p=>{
+      const f=farmerMap.get(String(p.farmer_id));
+      p._distanceKm=f&&Number.isFinite(Number(f.farm_latitude))&&Number.isFinite(Number(f.farm_longitude))
+        ?distanceKm(customerLocation,{latitude:Number(f.farm_latitude),longitude:Number(f.farm_longitude)}):null;
+    });
+    data.sort((a,b)=>(a._distanceKm??Infinity)-(b._distanceKm??Infinity));
+  }
   const reservedMap = {};
 
   (reservedData || []).forEach(item => {
@@ -236,6 +244,7 @@ async function loadProducts() {
     const farmerInfo=document.createElement("p");
     farmerInfo.textContent="Farmer / விவசாயி: "+(farmer?.farmer_name||"Verified farmer");
     if(farmer?.address)farmerInfo.textContent+=" · "+farmer.address;
+    if(product._distanceKm!==null&&product._distanceKm!==undefined)farmerInfo.textContent+=" · "+product._distanceKm.toFixed(1)+" km away";
     const rating=ratingMap.get(String(product.farmer_id));
     const ratingInfo=document.createElement("p");
     ratingInfo.textContent=rating?.count?"⭐ "+(rating.sum/rating.count).toFixed(1)+" / 5 ("+rating.count+" reviews)":"No reviews yet / மதிப்பீடுகள் இல்லை";
