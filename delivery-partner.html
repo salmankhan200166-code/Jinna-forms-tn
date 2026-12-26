@@ -147,7 +147,38 @@ async function portalVerifyOtp(){
   const online=document.createElement("button");online.type="button";online.className="secondary";online.textContent=record.online?"Go Offline":"Go Online";
   online.onclick=async()=>{const next=!record.online;const {error}=await db.from("delivery_partners").update({online:next}).eq("id",record.id);if(error){alert(error.message);return;}record.online=next;online.textContent=next?"Go Offline":"Go Online";};
   $("portalDashboard").insertBefore(online,$("portalJobs"));
+  const availability=record.availability&&typeof record.availability==="object"?record.availability:{};
+  const hours=document.createElement("section");hours.className="form-section";hours.style.cssText="background:#fff;padding:14px;border-radius:12px;margin:12px 0";
+  const heading=document.createElement("h3");heading.textContent="Working Hours / வேலை நேரம்";
+  const note=document.createElement("p");note.className="note";note.textContent="Set the days and time when you normally accept delivery jobs. You can still use Go Online / Go Offline separately.";
+  const timeRow=document.createElement("div");timeRow.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:10px";
+  const startWrap=document.createElement("label");startWrap.textContent="From / தொடக்கம்";
+  const start=document.createElement("input");start.type="time";start.value=availability.start_time||"";startWrap.appendChild(start);
+  const endWrap=document.createElement("label");endWrap.textContent="Until / முடிவு";
+  const end=document.createElement("input");end.type="time";end.value=availability.end_time||"";endWrap.appendChild(end);
+  timeRow.append(startWrap,endWrap);
+  const daysWrap=document.createElement("div");daysWrap.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0";
+  const selectedDays=Array.isArray(availability.days)?availability.days:[];
+  [["mon","Mon"],["tue","Tue"],["wed","Wed"],["thu","Thu"],["fri","Fri"],["sat","Sat"],["sun","Sun"]].forEach(([value,label])=>{
+   const tag=document.createElement("label");tag.style.cssText="display:flex;align-items:center;gap:4px;padding:6px 9px;background:#eef6eb;border-radius:8px";
+   const check=document.createElement("input");check.type="checkbox";check.value=value;check.checked=selectedDays.includes(value);check.style.width="auto";
+   tag.append(check,document.createTextNode(label));daysWrap.appendChild(tag);
+  });
+  const saveHours=document.createElement("button");saveHours.type="button";saveHours.className="secondary";saveHours.textContent="Save Working Hours / வேலை நேரத்தைச் சேமி";
+  saveHours.onclick=async()=>{
+   const days=[...daysWrap.querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);
+   if(!start.value||!end.value||start.value>=end.value||!days.length){alert("Choose a valid start time, end time and at least one working day.");return;}
+   const nextAvailability={...availability,start_time:start.value,end_time:end.value,days};
+   saveHours.disabled=true;
+   const {error}=await db.from("delivery_partners").update({availability:nextAvailability}).eq("id",record.id);
+   saveHours.disabled=false;
+   if(error){alert("Working hours update failed: "+error.message);return;}
+   record.availability=nextAvailability;note.textContent="Working hours saved ✓ / வேலை நேரம் சேமிக்கப்பட்டது.";
+  };
+  hours.append(heading,note,timeRow,daysWrap,saveHours);
+  $("portalDashboard").insertBefore(hours,$("portalJobs"));
  }
+
  const query=type==="partner"?db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason,estimated_delivery_at").eq("partner_id",record.id):db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason,estimated_delivery_at").eq("company_id",record.id);
  const jobs=await query.order("created_at",{ascending:false}).limit(100);
  const jobRows=jobs.data||[];
