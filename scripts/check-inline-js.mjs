@@ -86,6 +86,24 @@ if (!deliveryPartnerPage.includes("estimated_delivery_at") || !deliveryPartnerPa
   console.error("FAIL delivery ETA: partner update or customer tracking display is incomplete.");
 }
 
+const otpWorkflowPattern = /\bid=["'][^"']*otp|\b(?:send|verify|confirm|generate)[A-Za-z_]*otp|\botp[_-]?(?:input|code|verify|send|confirm)/i;
+for (const [file, source] of htmlFiles.map(name => [name, fs.readFileSync(path.join(root, name), "utf8")])) {
+  if (otpWorkflowPattern.test(source)) {
+    failed = true;
+    console.error(`FAIL ${file}: OTP UI or workflow must remain deferred until Stage 3.`);
+  }
+}
+if (!deliveryPartnerPage.includes('id="partnerRegisterForm"')
+    || !deliveryPartnerPage.includes('id="companyRegisterForm"')
+    || !deliveryPartnerPage.includes('signUp({email,password')
+    || !deliveryPartnerPage.includes('signInWithPassword')
+    || !deliveryPartnerPage.includes('finishPendingPortalApplication')
+    || !deliveryPartnerPage.includes('status:"picked_up"')
+    || !deliveryPartnerPage.includes('status:"delivered"')) {
+  failed = true;
+  console.error("FAIL Stage 1 delivery portal: partner/company registration, email login or manual no-OTP delivery workflow is incomplete.");
+}
+
 const customerDashboard = fs.readFileSync(path.join(root, "customer-dashboard.html"), "utf8");
 if (!customerLogin.includes('sessionStorage.setItem("jinna-new-device-login","1")')
     || !customerDashboard.includes('id="newDeviceAlert"')
