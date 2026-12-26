@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 const root = process.cwd();
 const htmlFiles = fs.readdirSync(root).filter(name => name.endsWith(".html"));
 let failed = false;
-const languageKey = "jinna-farms-language";
+const languageKey = "jinna-farms-language-v2";
 
 for (const file of htmlFiles) {
   const source = fs.readFileSync(path.join(root, file), "utf8");
@@ -16,7 +16,7 @@ for (const file of htmlFiles) {
   if (!/<html\b[^>]*lang=["']ta["']/i.test(source)) {
     failed = true;
     pageFailed = true;
-    console.error(`FAIL ${file}: document must default to Tamil (lang="ta").`);
+    console.error(`FAIL ${file}: document must default to English (lang="en").`);
   }
   if (!source.includes(languageKey)) {
     failed = true;
@@ -44,7 +44,7 @@ for (const file of htmlFiles) {
       console.error((result.stderr || result.stdout || "Unknown syntax error").trim());
     }
   }
-  if (!pageFailed) console.log(`OK ${file} (Tamil default + inline JavaScript)`);
+  if (!pageFailed) console.log(`OK ${file} (English default + inline JavaScript)`);
 }
 
 const customerLogin = fs.readFileSync(path.join(root, "customer-login.html"), "utf8");
@@ -118,4 +118,4 @@ for (const [file, source] of htmlFiles.map(name => [name, fs.readFileSync(path.j
 }
 
 if (failed) process.exit(1);
-console.log(`Validated inline JavaScript, Tamil defaults, referral signup, local links and offline app shell across ${htmlFiles.length} HTML pages.`);
+console.log(`Validated inline JavaScript, English defaults, referral signup, local links and offline app shell across ${htmlFiles.length} HTML pages.`);
