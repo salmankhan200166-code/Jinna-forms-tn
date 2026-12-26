@@ -288,6 +288,7 @@ async function submitPortalApplication(kind,form){
  const partner=kind==="partner",email=$(partner?"partnerEmail":"companyEmail").value.trim().toLowerCase(),password=$(partner?"partnerPassword":"companyPassword").value,districts=cleanDistricts($(partner?"partnerDistricts":"companyDistricts").value);
  if(!districts.length)throw new Error("Enter at least one service district.");
  const mobile=$(partner?"partnerMobile":"companyMobile").value.trim();if(!/^[6-9][0-9]{9}$/.test(mobile))throw new Error("Enter a valid 10-digit Indian mobile number.");
+ if(localStorage.getItem("jinna-pending-delivery-application"))throw new Error("A previous application is waiting. Sign in with its email address to finish it first.");
  $("portalMessage").textContent="Creating account and submitting application...";
  const result=await db.auth.signUp({email,password,options:{data:{account_type:partner?"delivery_partner":"transport_company"}}});if(result.error)throw result.error;
  const row=partner?{full_name:$("partnerFullName").value.trim(),mobile,email,address:$("partnerAddress").value.trim(),service_districts:districts,status:"pending",online:false}:{company_name:$("companyName").value.trim(),contact_name:$("companyContact").value.trim(),mobile,email,address:$("companyAddress").value.trim(),service_districts:districts,status:"pending"};
