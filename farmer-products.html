@@ -14,7 +14,7 @@
 <section class="panel" id="authPanel"><h2>Farmer Login / விவசாயி உள்நுழைவு</h2>
 <label>Email</label><input id="email" type="email" autocomplete="username" required>
 <label>Password</label><input id="password" type="password" autocomplete="current-password" required>
-<button id="loginBtn">Login / உள்நுழை</button><button id="signupBtn" type="button">Create Account / புதிய கணக்கு</button>
+<button id="loginBtn">Login / உள்நுழை</button><button id="resetPasswordBtn" type="button">Forgot Password? / கடவுச்சொல் மறந்துவிட்டதா?</button><div id="resetPanel" class="notice hidden"><label for="newPassword">New Password / புதிய கடவுச்சொல்</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password"><button id="saveNewPasswordBtn" type="button">Save New Password / புதிய கடவுச்சொல்லை சேமி</button></div><button id="signupBtn" type="button">Create Account / புதிய கணக்கு</button>
 <p class="muted">உங்கள் Farmer Registration-ல் கொடுத்த அதே email பயன்படுத்தவும். Email verification தேவைப்பட்டால் inbox-ஐப் பார்க்கவும்.</p><p id="authMsg" class="notice"></p>
 </section>
 <section class="panel" id="farmerOrdersPanel" hidden>
@@ -96,6 +96,33 @@ async function loadFarmerReferralInfo(){
 }
 async function linkFarmer(){const {data,error}=await db.rpc("link_farmer_account");if(error)throw error;farmerId=data;const q=await db.from("Farmer").select("farmer_name,status,referred_by_code,pincode").eq("id",farmerId).single();if(q.error)throw q.error;farmer=q.data;$("farmPincode").value=farmer.pincode||"";if(farmer.status!=="approved")throw new Error("Farmer approval is required before uploading products.");if(farmer.referred_by_code){try{await db.rpc("apply_referral_code",{p_code:farmer.referred_by_code,p_referred_type:"farmer"});}catch(e){console.warn("Referral code was not applied",e);}}$("farmerWelcome").textContent="Welcome, "+farmer.farmer_name;$("authPanel").classList.add("hidden");$("dashPanel").classList.remove("hidden");await loadFarmerReferralInfo();await loadMyProducts();await loadFarmerStats();await loadFarmerReport();await loadFarmerOrders();}
 async function login(){const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await linkFarmer();}
+$("resetPasswordBtn").onclick=async()=>{
+ try{
+  const email=$("email").value.trim();
+  if(!email){$("authMsg").textContent="முதலில் உங்கள் Farmer Registration email உள்ளிடுங்கள்.";return;}
+  $("resetPasswordBtn").disabled=true;$("authMsg").textContent="Password reset email அனுப்பப்படுகிறது...";
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+  if(error)throw error;
+  $("authMsg").textContent="Password reset link உங்கள் email-க்கு அனுப்பப்பட்டுள்ளது. Inbox / Spam பார்க்கவும்.";
+ }catch(e){$("authMsg").textContent="Password reset அனுப்ப முடியவில்லை: "+e.message;}
+ finally{$("resetPasswordBtn").disabled=false;}
+};
+$("saveNewPasswordBtn").onclick=async()=>{
+ try{
+  const password=$("newPassword").value;
+  if(password.length<8){$("authMsg").textContent="குறைந்தது 8 எழுத்துகள் கொண்ட புதிய password உள்ளிடுங்கள்.";return;}
+  $("saveNewPasswordBtn").disabled=true;
+  const {error}=await db.auth.updateUser({password});
+  if(error)throw error;
+  $("resetPanel").classList.add("hidden");$("authMsg").textContent="Password மாற்றப்பட்டது. இப்போது புதிய password மூலம் login செய்யலாம்.";
+  $("password").value=password;
+ }catch(e){$("authMsg").textContent="Password மாற்ற முடியவில்லை: "+e.message;}
+ finally{$("saveNewPasswordBtn").disabled=false;}
+};
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"&&session){$("resetPanel").classList.remove("hidden");$("authMsg").textContent="புதிய password அமைக்கவும்.";}
+});
 $("loginBtn").onclick=async()=>{try{$("authMsg").textContent="Signing in...";await login();}catch(e){$("authMsg").textContent=e.message;}};
 $("signupBtn").onclick=async()=>{try{const {data,error}=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value});if(error)throw error;$("authMsg").textContent=data.session?"Account created. Linking farmer...":"Account created. Email verification link sent. Verify, then login.";if(data.session)await linkFarmer();}catch(e){$("authMsg").textContent=e.message;}};
 async function loadFarmerOrders(){
