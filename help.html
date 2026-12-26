@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123d27"><link rel="manifest" href="./manifest.webmanifest">
 <title>Help & FAQs | Jinna Farms</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7ef;color:#203b29;font-family:Arial,sans-serif;line-height:1.65}.top{background:#123d27;color:#fff;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:20px;font-weight:800}.actions{display:flex;gap:8px}.actions button,.back{border:1px solid #d8bd78;border-radius:20px;padding:8px 12px;background:#fff;color:#123d27;font-weight:700;cursor:pointer}.wrap{max-width:900px;margin:26px auto;padding:0 16px 40px}.panel{background:#fff;border:1px solid #e0e8dc;border-radius:16px;padding:24px;box-shadow:0 4px 18px #183b2710}.panel h1{color:#123d27;margin-top:0}.panel h2{font-size:19px;margin:24px 0 8px;color:#225437}.panel p,.panel li{color:#45584a}.back{display:inline-block;text-decoration:none;margin-bottom:16px}.search{width:100%;padding:12px;border:1px solid #cbd8ca;border-radius:10px;margin:10px 0 18px;font-size:16px}.faq{border:1px solid #e1e8df;border-radius:12px;margin:10px 0;padding:14px}.faq summary{font-weight:700;cursor:pointer;color:#174d2b}.faq p{margin-bottom:0}.note{background:#fff4d7;border-left:4px solid #c5a24e;padding:12px;border-radius:8px;color:#5a4b26}.footer{text-align:center;padding:20px;color:#657565;font-size:13px}html[data-theme=dark] body{background:#101a14;color:#e7eee8}html[data-theme=dark] .panel,html[data-theme=dark] .faq{background:#19271e;color:#e7eee8;border-color:#34483a}html[data-theme=dark] .panel p,html[data-theme=dark] .panel li{color:#d3ded5}html[data-theme=dark] .panel h1,html[data-theme=dark] .panel h2,html[data-theme=dark] .faq summary{color:#d8bd78}html[data-theme=dark] .search{background:#101a14;color:#fff;border-color:#526456}
 </style>
@@ -27,8 +28,32 @@
 <div class="faq" data-search="support help contact உதவி தொடர்பு"><details><summary data-en="How can I contact support?" data-ta="உதவியை எப்படித் தொடர்புகொள்வது?">How can I contact support?</summary><p data-en="Sign in to your customer dashboard and submit a support ticket. Contact details configured by the site owner will also appear in the footer." data-ta="வாடிக்கையாளர் கணக்கில் உள்நுழைந்து Support Ticket அனுப்பலாம். தள உரிமையாளர் அமைக்கும் தொடர்பு விவரங்களும் கீழ்பகுதியில் காட்டப்படும்.">Sign in to your customer dashboard and submit a support ticket. Contact details configured by the site owner will also appear in the footer.</p></details></div>
 </div>
 <p id="faqEmpty" hidden data-en="No matching questions. Try another search." data-ta="பொருந்தும் கேள்விகள் இல்லை. வேறு சொல்லைத் தேடுங்கள்.">No matching questions. Try another search.</p>
+<h2 data-en="Video Tutorials" data-ta="வீடியோ வழிகாட்டிகள்">Video Tutorials</h2>
+<p data-en="Short guides to help customers, farmers and delivery partners use Jinna Farms." data-ta="வாடிக்கையாளர்கள், விவசாயிகள் மற்றும் டெலிவரி பங்குதாரர்கள் Jinna Farms பயன்படுத்த உதவும் குறும்பட வழிகாட்டிகள்.">Short guides to help customers, farmers and delivery partners use Jinna Farms.</p>
+<div id="helpVideos" aria-live="polite"><p data-en="Loading video tutorials..." data-ta="வீடியோ வழிகாட்டிகள் ஏற்றப்படுகின்றன...">Loading video tutorials...</p></div>
 <script>
 document.getElementById("faqSearch").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();let shown=0;document.querySelectorAll("#faqItems .faq").forEach(item=>{const match=!q||(item.dataset.search+" "+item.textContent).toLowerCase().includes(q);item.hidden=!match;if(match)shown++;});document.getElementById("faqEmpty").hidden=shown>0;});
+const helpDb=window.supabase.createClient("https://kjjhvpcpkswrrsfgtifp.supabase.co","sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM");
+async function loadHelpVideos(){
+ const box=document.getElementById("helpVideos");if(!box)return;
+ const current=localStorage.getItem("jinna-farms-language")||"ta";
+ const {data,error}=await helpDb.from("help_videos").select("id,title,description,youtube_video_id,language").eq("active",true).order("display_order",{ascending:true}).order("created_at",{ascending:false});
+ if(error){box.textContent=current==="ta"?"வீடியோ வழிகாட்டிகளை இப்போது ஏற்ற முடியவில்லை.":"Video tutorials are temporarily unavailable.";return;}
+ const videos=(data||[]).filter(video=>video.language==="both"||video.language===current);
+ box.replaceChildren();
+ if(!videos.length){const empty=document.createElement("p");empty.textContent=current==="ta"?"வீடியோ வழிகாட்டிகள் விரைவில் சேர்க்கப்படும்.":"Video tutorials will be added soon.";box.appendChild(empty);return;}
+ videos.forEach(video=>{
+  const card=document.createElement("article");card.className="faq";
+  const title=document.createElement("h3");title.textContent=video.title;
+  const frame=document.createElement("iframe");frame.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(video.youtube_video_id);frame.title=video.title;frame.loading="lazy";frame.referrerPolicy="strict-origin-when-cross-origin";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;
+  const description=document.createElement("p");description.textContent=video.description||"";
+  const videoWrap=document.createElement("div");videoWrap.style.cssText="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;margin-top:10px";
+  frame.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0";
+  videoWrap.appendChild(frame);card.append(title,videoWrap,description);box.appendChild(card);
+ });
+}
+loadHelpVideos();
+
 </script>
 </section></main>
 <footer class="footer">© 2026 Jinna Farms · From Farm to Customer</footer>
@@ -36,7 +61,7 @@ document.getElementById("faqSearch").addEventListener("input",e=>{const q=e.targ
 (function(){
  const key="jinna-farms-language";let lang=localStorage.getItem(key)===null?"ta":(localStorage.getItem(key)==="ta"?"ta":"en");
  const themeKey="jinna-farms-theme";
- function setLanguage(){document.documentElement.lang=lang;document.querySelectorAll("[data-en][data-ta]").forEach(el=>{el.textContent=el.dataset[lang];});document.querySelectorAll("[data-placeholder-en][data-placeholder-ta]").forEach(el=>{el.placeholder=el.dataset["placeholder"+(lang==="en"?"En":"Ta")];});document.getElementById("languageToggle").textContent=lang==="en"?"தமிழ்":"English";}
+ function setLanguage(){document.documentElement.lang=lang;document.querySelectorAll("[data-en][data-ta]").forEach(el=>{el.textContent=el.dataset[lang];});document.querySelectorAll("[data-placeholder-en][data-placeholder-ta]").forEach(el=>{el.placeholder=el.dataset["placeholder"+(lang==="en"?"En":"Ta")];});document.getElementById("languageToggle").textContent=lang==="en"?"தமிழ்":"English";document.dispatchEvent(new Event("jf-language-change"));}
  document.getElementById("languageToggle").onclick=()=>{lang=lang==="en"?"ta":"en";localStorage.setItem(key,lang);setLanguage();};
  function setTheme(){const theme=localStorage.getItem(themeKey)==="dark"?"dark":"light";document.documentElement.setAttribute("data-theme",theme);document.getElementById("themeToggle").textContent=theme==="dark"?"☀️ Light":"🌙 Dark";}
  document.getElementById("themeToggle").onclick=()=>{localStorage.setItem(themeKey,localStorage.getItem(themeKey)==="dark"?"light":"dark");setTheme();};
