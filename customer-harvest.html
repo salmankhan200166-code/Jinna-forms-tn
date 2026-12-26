@@ -227,7 +227,14 @@ async function loadProducts() {
 
   container.innerHTML = "";
 
+  let nearbySectionAdded=false,distanceSectionAdded=false,unknownSectionAdded=false;
   data.forEach(product => {
+     if(customerLocation&&product._distanceKm!==null&&product._distanceKm<=30&&!nearbySectionAdded){
+       const heading=document.createElement("div");heading.className="distance-heading";heading.textContent="Nearby farms · Within 30 km";container.appendChild(heading);nearbySectionAdded=true;
+     }
+     if(customerLocation&&product._distanceKm!==null&&product._distanceKm>30&&!distanceSectionAdded){
+       const heading=document.createElement("div");heading.className="distance-heading";heading.textContent="More farms · Beyond 30 km";container.appendChild(heading);distanceSectionAdded=true;
+     }
     if(customerLocation&&product._distanceKm===null&&!unknownSectionAdded){
        const heading=document.createElement("div");heading.className="distance-heading";heading.textContent="Other farms · Location not shared";container.appendChild(heading);unknownSectionAdded=true;
      }
