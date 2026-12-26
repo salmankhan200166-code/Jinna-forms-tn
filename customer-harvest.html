@@ -117,6 +117,15 @@ Fresh Products & Upcoming Harvest / புதிய விளைபொருட�
 
 <p id="locationNote" class="location-note">Choose whether to share your device location to sort nearby farms / அருகிலுள்ள பண்ணைகளை வரிசைப்படுத்த சாதன இருப்பிடத்தைப் பகிர விருப்பம் தேர்வு செய்யலாம். Your location is used in this browser only and is not saved by Jinna Farms / உங்கள் இருப்பிடம் உலாவியில் மட்டுமே பயன்படுத்தப்படும்; Jinna Farms சேமிக்காது.</p>
 <div class="location-fallback"><button type="button" id="enableNearbyLocation" onclick="enableNearbyFarmLocation()">Use my location to find nearby farms / அருகிலுள்ள பண்ணைகளைக் காண இருப்பிடத்தைப் பயன்படுத்து</button><label for="manualFarmArea">If location is off, enter your town or PIN code / இருப்பிட அனுமதி இல்லையெனில் ஊர் அல்லது PIN குறியீட்டை உள்ளிடவும்</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="manualFarmArea" type="text" maxlength="80" placeholder="Town / PIN code" style="flex:1;min-width:180px;padding:10px;border:1px solid #bbb;border-radius:8px"><button type="button" onclick="applyManualFarmArea()">Find farms</button></div><small>Manual search matches the farmer's saved address; it does not calculate a 30 km radius.</small></div>
+<div class="location-fallback" style="margin-top:0">
+ <label for="readyDateFilter">Filter by ready / harvest date</label>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">
+  <input id="readyDateFilter" type="date" style="flex:1;min-width:180px;padding:10px;border:1px solid #bbb;border-radius:8px">
+  <button type="button" onclick="applyReadyDateFilter()">Apply Date Filter</button>
+  <button type="button" class="secondary" onclick="clearReadyDateFilter()">Clear</button>
+ </div>
+ <small>Products are available for pre-booking from 2 days before the listed ready / harvest date. Past dates cannot be selected.</small>
+</div>
 <div id="products">
   <p class="message">Loading products... / பொருட்கள் ஏற்றப்படுகின்றன...</p>
 </div>
@@ -142,6 +151,10 @@ let manualFarmArea="";
 let customerLocationConsent=false;
 function enableNearbyFarmLocation(){customerLocationConsent=true;manualFarmArea="";document.getElementById("manualFarmArea").value="";loadProducts();}
 function applyManualFarmArea(){manualFarmArea=(document.getElementById("manualFarmArea")?.value||"").trim();loadProducts();}
+function applyReadyDateFilter(){loadProducts();}
+function clearReadyDateFilter(){const el=document.getElementById("readyDateFilter");if(el)el.value="";loadProducts();}
+function localDateString(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");}
+function prebookingOpenDate(readyDate){if(!readyDate)return localDateString(new Date());const d=new Date(readyDate+"T00:00:00");if(!Number.isFinite(d.getTime()))return localDateString(new Date());d.setDate(d.getDate()-2);return localDateString(d);}
 function getCustomerCoordinates(){
   if(!navigator.geolocation)return null;
   return new Promise(resolve=>navigator.geolocation.getCurrentPosition(
@@ -189,9 +202,12 @@ async function loadProducts() {
     return;
   }
 
+  const readyDateFilter=document.getElementById("readyDateFilter")?.value||"";
+  if(readyDateFilter)data=(data||[]).filter(p=>(p.ready_date||p.harvest_date||"")===readyDateFilter);
   if (!data || data.length === 0) {
-    container.innerHTML =
-      "<p class='message'>No approved products available yet. / அங்கீகரிக்கப்பட்ட பொருட்கள் இன்னும் இல்லை.</p>";
+    container.innerHTML = readyDateFilter
+      ? "<p class='message'>No products are listed for this ready / harvest date. / இந்த தயாராகும் அல்லது அறுவடை தேதிக்கு பொருட்கள் இல்லை.</p>"
+      : "<p class='message'>No approved products available yet. / அங்கீகரிக்கப்பட்ட பொருட்கள் இன்னும் இல்லை.</p>";
     return;
   }
 
@@ -345,13 +361,15 @@ async function loadProducts() {
     const bookButton = document.createElement("button");
     bookButton.className = "book-button";
 
-    if (remainingQuantity > 0) {
-      bookButton.textContent = "Book Now / முன்பதிவு செய்";
-      bookButton.onclick = () => bookProduct(displayProduct);
-    } else {
-      bookButton.textContent =
-        "Fully Booked / முழுவதும் முன்பதிவு செய்யப்பட்டது";
-      bookButton.disabled = true;
+    const readyDate=product.ready_date||product.harvest_date||"";
+    const opensOn=prebookingOpenDate(readyDate);
+    const bookingWindowOpen=localDateString(new Date())>=opensOn;
+    if(remainingQuantity<=0){
+      bookButton.textContent="Fully Booked / முழுவதும் முன்பதிவு செய்யப்பட்டது";bookButton.disabled=true;
+    }else if(!bookingWindowOpen){
+      bookButton.textContent="Pre-booking opens "+opensOn+" / முன்பதிவு தொடங்கும் தேதி "+opensOn;bookButton.disabled=true;
+    }else{
+      bookButton.textContent="Book Now / முன்பதிவு செய்";bookButton.onclick=()=>bookProduct(displayProduct);
     }
 
     const cartButton=document.createElement("button");
@@ -408,6 +426,9 @@ async function loadProducts() {
 }
 
 async function bookProduct(product) {
+  const readyDate=product.ready_date||product.harvest_date||"";
+  const opensOn=prebookingOpenDate(readyDate);
+  if(localDateString(new Date())<opensOn){alert("Pre-booking opens on "+opensOn+". / முன்பதிவு "+opensOn+" அன்று தொடங்கும்.");return;}
   const { data: authData } = await db.auth.getSession();
   if (!authData.session) {
     const returnTo = encodeURIComponent(window.location.pathname + window.location.search);
@@ -486,6 +507,9 @@ async function bookProduct(product) {
         <input id="deliveryDate" type="date" required
           style="width:100%;padding:11px;margin:6px 0 8px;">
 
+        <p style="font-size:12px;color:#555;margin:0 0 16px;">
+          Please inspect the goods at pickup / handover before accepting them. / பொருளைப் பெறும்போது ஏற்றுக்கொள்வதற்கு முன் நேரில் சரிபார்க்கவும்.
+        </p>
         <p style="font-size:12px;color:#555;margin:0 0 16px;">
           Select harvest date or later / அறுவடை தேதி அல்லது அதற்குப் பிறகான தேதியைத் தேர்வு செய்யவும்.
         </p>
