@@ -229,7 +229,7 @@ function applySlashLanguage(){
   const original=slashOriginals.get(node);
   const parts=original.split(/\s*\/\s*/);
   let selected=original;
-  if(parts.length>=2) selected=(parts.find(part=>isTamil?/[\u0B80-\u0BFF]/.test(part):!(/[\\u0B80-\\u0BFF]/.test(part)))||original).trim();
+  if(parts.length>=2) selected=(parts.find(part=>isTamil?/[\u0B80-\u0BFF]/.test(part):!(/[\u0B80-\u0BFF]/.test(part)))||original).trim();
   else if(isTamil) selected=siteEnToTa[original]||original;
   else selected=siteTaToEn[original]||original;
   if(node.nodeValue!==selected)node.nodeValue=selected;
