@@ -99,9 +99,8 @@ async function loadReferralInfo(){
  history.replaceChildren();
  rows.forEach(row=>{const p=document.createElement("p");p.textContent=row.kind+" · ₹"+Number(row.reward_amount||0).toFixed(2)+" · "+row.status+" · "+new Date(row.created_at).toLocaleDateString();history.appendChild(p);});
 }
-async function loadPartnerPortal(uidValue){
+async function loadPartnerPortal(uid){
  if(!uid){$("portalMessage").textContent="Please sign in again.";return;}
- const uidValue=uid;
  let type="partner",recordResult=await db.from("delivery_partners").select("id,full_name,status,online,availability,service_districts,referral_code").eq("auth_user_id",uid).maybeSingle();
  if(!recordResult.data){type="company";recordResult=await db.from("transport_companies").select("id,company_name,status,service_districts,referral_code").eq("auth_user_id",uid).maybeSingle();}
  if(recordResult.error||!recordResult.data){$("portalMessage").textContent="No linked partner/company application found. Please contact Jinna Farms admin.";return;}
