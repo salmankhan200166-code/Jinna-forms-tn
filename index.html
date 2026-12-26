@@ -99,19 +99,18 @@
 
 /* Thirukkural farmer inspiration banner */
 .kural-banner{max-width:1280px;margin:18px auto 0;padding:0 24px}
-.kural-panel{min-height:220px;border-radius:20px;overflow:hidden;position:relative;display:grid;place-items:center;text-align:center;color:#fff;background-image:linear-gradient(90deg,#092719df,#092719b5),url('https://upload.wikimedia.org/wikipedia/commons/6/62/Farmer_in_Tamil_Nadu_1993.JPG');background-size:cover;background-position:center 48%;box-shadow:var(--shadow);padding:34px 24px}
-.kural-panel:before{content:"🌾";font-size:25px;display:block;margin-bottom:6px}
-.kural-kicker{color:#f0dfb4;font-size:12px;font-weight:800;letter-spacing:2px;margin-bottom:10px}
+.kural-panel{min-height:205px;border-radius:20px;overflow:hidden;position:relative;display:grid;place-items:center;text-align:center;color:#fff;background-image:linear-gradient(90deg,#092719df,#092719b5),url('https://upload.wikimedia.org/wikipedia/commons/6/62/Farmer_in_Tamil_Nadu_1993.JPG');background-size:cover;background-position:center 48%;box-shadow:var(--shadow);padding:30px 24px}
+
+
 .kural-verse{font-family:Georgia,"Noto Sans Tamil",serif;font-size:clamp(20px,3vw,30px);line-height:1.7;font-weight:800;text-shadow:0 2px 8px #0008}
-.kural-meaning{max-width:800px;margin:10px auto 0;color:#f0f4ed;font-size:14px;line-height:1.7}
-.kural-source{margin-top:9px;color:#f0dfb4;font-size:12px;font-weight:700}
+
+
 .kural-credit{margin-top:7px;font-size:10px;color:#e4eadf;opacity:.9}.kural-credit a{color:#f0dfb4;text-decoration:underline}
-@media(max-width:600px){.kural-banner{padding:0 13px;margin-top:13px}.kural-panel{min-height:230px;padding:25px 17px;border-radius:16px}.kural-verse{font-size:19px;line-height:1.8}.kural-meaning{font-size:12px}}
+@media(max-width:600px){.kural-banner{padding:0 13px;margin-top:13px}.kural-panel{min-height:185px;padding:24px 17px;border-radius:16px}.kural-verse{font-size:19px;line-height:1.8}}
 
 </style>
 </head>
 <body>
-<div class="topbar"><b>FARM FRESH • DIRECT FROM FARMERS</b> &nbsp; | &nbsp; தமிழக விவசாயிகளையும் வாடிக்கையாளர்களையும் இணைக்கும் சந்தை</div>
 <div id="announcementBar" class="announcement-bar" hidden></div>
 <header class="header"><div class="head-inner">
 <a class="brand" href="index.html"><span class="brand-mark">🌿</span><span><span class="brand-name">Jinna Farms</span><span class="brand-tag">From Farm to Customer</span></span></a>
@@ -120,27 +119,9 @@
 <div class="head-actions"><button class="lang" id="langButton" type="button">English</button><a class="icon-link" href="customer-dashboard.html" aria-label="Customer account">♙</a><a class="icon-link" href="cart.html" aria-label="Shopping cart">🛒</a></div>
 </div></header>
 
-<section class="kural-banner" aria-label="Thirukkural about agriculture">
- <div class="kural-panel">
-  <div>
-   <div class="kural-kicker" data-ta="திருக்குறள் • உழவு" data-en="THIRUKKURAL • AGRICULTURE">திருக்குறள் • உழவு</div>
-   <div class="kural-verse">உழுதுண்டு வாழ்வாரே வாழ்வார்மற் றெல்லாம்<br>தொழுதுண்டு பின்செல் பவர்.</div>
-   <p class="kural-meaning" data-ta="தன் உழைப்பால் விவசாயம் செய்து வாழ்பவர்களே உண்மையாக வாழ்பவர்கள்; மற்றவர்கள் அவர்களைச் சார்ந்து வாழ்பவர்கள்." data-en="Those who live by farming through their own labour truly live; all others depend on them.">தன் உழைப்பால் விவசாயம் செய்து வாழ்பவர்களே உண்மையாக வாழ்பவர்கள்; மற்றவர்கள் அவர்களைச் சார்ந்து வாழ்பவர்கள்.</p>
-   <div class="kural-source">திருக்குறள் 1033</div>
-  <div class="kural-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Farmer_in_Tamil_Nadu_1993.JPG" target="_blank" rel="noopener noreferrer">Michael Gäbler / Wikimedia Commons</a> · CC BY 3.0</div>
-  </div>
- </div>
-</section>
+
 
 <main>
-<div class="hero"><div class="hero-shell" id="heroShell">
-<div class="hero-slide active" style="background-image:url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=85')"></div>
-<div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1800&q=85')"></div>
-<div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1800&q=85')"></div>
-<div class="hero-copy"><span class="eyebrow" data-ta="நேரடியாக விவசாயிகளிடமிருந்து" data-en="DIRECT FROM FARMERS">நேரடியாக விவசாயிகளிடமிருந்து</span><h1 id="heroTitle">வயலில் விளைந்த நன்மை, உங்கள் வீட்டிற்கே.</h1><p id="heroText">புதிய விளைபொருட்களை விவசாயிகளிடமிருந்து நேரடியாகத் தேர்வு செய்யுங்கள். நம்பிக்கையான உள்ளூர் சந்தை — விவசாயிக்கும் வாடிக்கையாளருக்கும்.</p><div class="hero-actions"><a class="btn-primary" href="customer-harvest.html" id="shopBtn">பொருட்களை வாங்குங்கள்</a><a class="btn-outline" href="farmer-register.html" id="farmerBtn">🌾 விவசாயியாக இணையுங்கள்</a></div></div>
-<div class="slider-dots"><button class="dot active" data-slide="0" aria-label="Slide 1"></button><button class="dot" data-slide="1" aria-label="Slide 2"></button><button class="dot" data-slide="2" aria-label="Slide 3"></button></div>
-</div></div>
-<div class="trust-strip"><div class="trust-item"><span class="trust-icon">🌱</span><div><b data-ta="விவசாயிகளிடமிருந்து நேரடி விற்பனை" data-en="Direct from Farmers">விவசாயிகளிடமிருந்து நேரடி விற்பனை</b><span data-ta="இடைநிலை சிக்கல் குறைவு" data-en="A simpler farm-to-customer route">இடைநிலை சிக்கல் குறைவு</span></div></div><div class="trust-item"><span class="trust-icon">🧺</span><div><b data-ta="புதிய விளைபொருட்கள்" data-en="Fresh Farm Produce">புதிய விளைபொருட்கள்</b><span data-ta="அறுவடை விவரங்களுடன்" data-en="With harvest information">அறுவடை விவரங்களுடன்</span></div></div><div class="trust-item"><span class="trust-icon">🔎</span><div><b data-ta="சரிபார்க்கப்பட்ட பதிவுகள்" data-en="Reviewed Listings">சரிபார்க்கப்பட்ட பதிவுகள்</b><span data-ta="நிர்வாக ஒப்புதலுக்குப் பிறகு" data-en="After admin review">நிர்வாக ஒப்புதலுக்குப் பிறகு</span></div></div><div class="trust-item"><span class="trust-icon">🤝</span><div><b data-ta="வாடிக்கையாளர் ஆதரவு" data-en="Customer Support">வாடிக்கையாளர் ஆதரவு</b><span data-ta="உதவிக்காக எங்களை அணுகலாம்" data-en="We're here to help">உதவிக்காக எங்களை அணுகலாம்</span></div></div></div>
 <section class="section" id="homeOffers" hidden><div class="section-head"><h2 data-ta="இன்றைய சலுகைகள்" data-en="Current Offers">Current Offers</h2><p data-ta="Jinna Farms வழங்கும் சிறப்பு சலுகைகள்" data-en="Special offers from Jinna Farms">Special offers from Jinna Farms</p></div><div id="homeOffersGrid" class="offer-grid"></div><p class="section-sub" data-ta="கூப்பன் பயன்படுத்தும் வசதி Payment Stage-ல் இணைக்கப்படும்." data-en="Coupon redemption will be connected in the Payment stage.">Coupon redemption will be connected in the Payment stage.</p></section><section class="section" id="categories"><div class="section-head"><div><span class="kicker">SHOP BY CATEGORY</span><h2 id="catTitle">உங்கள் தேவைக்கு ஏற்ற வகைகள்</h2><p class="section-sub" id="catSub">பண்ணையிலிருந்து கிடைக்கும் பல்வேறு பொருட்களைப் பாருங்கள்.</p></div><a class="text-link" href="customer-harvest.html" id="allProducts">அனைத்து பொருட்களும் →</a></div>
 <div class="category-grid">
 <a class="category-card" href="customer-harvest.html?category=Vegetables"><img loading="lazy" src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=700&q=80" alt="Vegetables"><span class="category-label" data-ta="காய்கறிகள்" data-en="Vegetables">காய்கறிகள்<small>Fresh vegetables</small></span></a>
@@ -218,7 +199,7 @@ async function loadHomeReviews(){
 }
 
 dots.forEach(d=>d.addEventListener("click",()=>showSlide(Number(d.dataset.slide))));
-setInterval(()=>showSlide((slideIndex+1)%slides.length),5500);
+if(slides.length>1)setInterval(()=>showSlide((slideIndex+1)%slides.length),5500);
 document.getElementById("menuBtn").addEventListener("click",()=>{const m=document.getElementById("quickMenu");const open=m.classList.toggle("open");document.getElementById("menuBtn").setAttribute("aria-expanded",String(open));});
 document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();const q=document.getElementById("searchInput").value.trim();if(q)location.href="customer-harvest.html?search="+encodeURIComponent(q);});
 const translations={
