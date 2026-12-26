@@ -1419,14 +1419,20 @@ await loadProducts();
 await loadStockSummary();
 }
 
-function partnerWithinWorkingHours(partner){
+function partnerWithinWorkingHours(partner,deliveryDate){
  const a=partner.availability||{};
  if(!a.start_time||!a.end_time||!Array.isArray(a.days)||!a.days.length)return true;
- const parts=new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+ const targetDate=deliveryDate?new Date(deliveryDate+"T12:00:00"):new Date();
+ const formatter=new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+ const parts=formatter.formatToParts(targetDate);
  const day=(parts.find(part=>part.type==="weekday")?.value||"").slice(0,3).toLowerCase();
  if(!a.days.includes(day))return false;
- const hour=parts.find(part=>part.type==="hour")?.value||"00";
- const minute=parts.find(part=>part.type==="minute")?.value||"00";
+ const todayParts=formatter.formatToParts(new Date());
+ const targetKey=targetDate.toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+ const todayKey=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+ if(targetKey!==todayKey)return true;
+ const hour=todayParts.find(part=>part.type==="hour")?.value||"00";
+ const minute=todayParts.find(part=>part.type==="minute")?.value||"00";
  const current=hour+":"+minute;
  return current>=a.start_time&&current<=a.end_time;
 }
@@ -1439,7 +1445,7 @@ async function addDeliveryAssignmentUI(item,booking){
   db.from("transport_companies").select("id,company_name,mobile,service_districts").eq("status","approved").order("company_name")
  ]);
  const district=String(booking.delivery_district||"").trim();
- const partnerRows=(partners.data||[]).filter(p=>(!district||(p.service_districts||[]).includes(district))&&partnerWithinWorkingHours(p));
+ const partnerRows=(partners.data||[]).filter(p=>(!district||(p.service_districts||[]).includes(district))&&partnerWithinWorkingHours(p,booking.delivery_date));
  const companyRows=(companies.data||[]).filter(p=>!district||(p.service_districts||[]).includes(district));
  partnerRows.forEach(p=>{const o=document.createElement("option");o.value="partner:"+p.id;const a=p.availability||{};const hours=a.start_time&&a.end_time?a.start_time+"–"+a.end_time:"Hours not set";o.textContent="Partner · "+p.full_name+" · "+p.mobile+" · "+hours;select.appendChild(o);});
  companyRows.forEach(p=>{const o=document.createElement("option");o.value="company:"+p.id;o.textContent="Company · "+p.company_name+" · "+p.mobile;select.appendChild(o);});
