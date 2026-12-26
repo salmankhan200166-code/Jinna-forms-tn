@@ -116,6 +116,11 @@ Join Jinna Farms and sell your farm products directly to customers.
 <label for="address">முகவரி / Farm Address *</label>
 <textarea id="address" name="address" rows="3" required></textarea>
 </div>
+<div class="group">
+<label>பண்ணை இருப்பிடம் / Farm Location (Optional)</label>
+<button type="button" id="captureFarmLocation" style="margin-bottom:6px">📍 Use current farm location</button>
+<p class="notice" id="farmLocationStatus">Share an approximate farm location to help nearby customers find your products. Exact GPS coordinates are rounded before saving.</p>
+</div>
 
 <div class="group">
 <label for="farmType">விவசாய வகை / Farm Type *</label>
@@ -201,6 +206,16 @@ const photoInput = document.getElementById("profilePhoto");
 const photoPreview = document.getElementById("photoPreview");
 
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
+let farmCoordinates = null;
+document.getElementById("captureFarmLocation").addEventListener("click",()=>{
+  const status=document.getElementById("farmLocationStatus");
+  if(!navigator.geolocation){status.textContent="Location is not supported on this device.";return;}
+  status.textContent="Getting farm location…";
+  navigator.geolocation.getCurrentPosition(position=>{
+    farmCoordinates={latitude:Number(position.coords.latitude.toFixed(2)),longitude:Number(position.coords.longitude.toFixed(2))};
+    status.textContent="Farm location saved approximately ✓";
+  },error=>{farmCoordinates=null;status.textContent="Location not shared. You can still register.";},{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
+});
 
 const ALLOWED_TYPES = [
   "image/jpeg",
@@ -299,6 +314,8 @@ farmerForm.addEventListener("submit", async function(e) {
       village: document.getElementById("village").value.trim(),
       farm_type: document.getElementById("farmType").value,
       products_list: document.getElementById("products").value.trim(),
+      farm_latitude: farmCoordinates?.latitude ?? null,
+      farm_longitude: farmCoordinates?.longitude ?? null,
       status: "pending"
     };
 
@@ -316,6 +333,8 @@ farmerForm.addEventListener("submit", async function(e) {
     );
 
     this.reset();
+    farmCoordinates=null;
+    document.getElementById("farmLocationStatus").textContent="Share an approximate farm location to help nearby customers find your products.";
     photoPreview.style.display = "none";
     photoPreview.removeAttribute("src");
 
