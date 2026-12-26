@@ -42,5 +42,35 @@ for (const file of htmlFiles) {
   if (!pageFailed) console.log(`OK ${file} (Tamil default + inline JavaScript)`);
 }
 
+const customerLogin = fs.readFileSync(path.join(root, "customer-login.html"), "utf8");
+const customerSignup = customerLogin.match(/\\$\\("signup"\\)\\.onclick[\\s\\S]*?\\n\\$\\("login"\\)\\.onclick/);
+if (!customerSignup || !customerSignup[0].includes('localStorage.setItem("jinna-pending-referral",referralCode)')) {
+  failed = true;
+  console.error("FAIL customer-login.html: email signup must preserve an entered referral code.");
+}
+
+const serviceWorker = fs.readFileSync(path.join(root, "service-worker.js"), "utf8");
+for (const file of htmlFiles) {
+  if (!serviceWorker.includes(`"./${file}"`)) {
+    failed = true;
+    console.error(`FAIL service-worker.js: ${file} is missing from the offline app shell.`);
+  }
+}
+
+for (const [file, source] of htmlFiles.map(name => [name, fs.readFileSync(path.join(root, name), "utf8")])) {
+  const tags = [...source.matchAll(/<(?:a|script|link|form|img|iframe)\\b[^>]*>/gi)];
+  for (const match of tags) {
+    const attribute = match[0].match(/\\b(?:href|src|action)\\s*=\\s*["']([^"']+)["']/i);
+    if (!attribute) continue;
+    const target = attribute[1].split(/[?#]/)[0].trim();
+    if (!target || /^(?:https?:|mailto:|tel:|data:|blob:|javascript:|#|\\/\\/)/i.test(target)) continue;
+    const resolved = path.resolve(root, path.dirname(file), target);
+    if (!fs.existsSync(resolved)) {
+      failed = true;
+      console.error(`FAIL ${file}: local asset or page does not exist: ${target}`);
+    }
+  }
+}
+
 if (failed) process.exit(1);
-console.log(`Validated inline JavaScript in ${htmlFiles.length} HTML pages.`);
+console.log(`Validated inline JavaScript, Tamil defaults, referral signup, local links and offline app shell across ${htmlFiles.length} HTML pages.`);
