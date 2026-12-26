@@ -36,7 +36,7 @@ document.getElementById("faqSearch").addEventListener("input",e=>{const q=e.targ
 const helpDb=window.supabase.createClient("https://kjjhvpcpkswrrsfgtifp.supabase.co","sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM");
 async function loadHelpVideos(){
  const box=document.getElementById("helpVideos");if(!box)return;
- const current=localStorage.getItem("jinna-farms-language")||"en";
+ const current=localStorage.getItem("jinna-farms-language-v2")||"en";
  const {data,error}=await helpDb.from("help_videos").select("id,title,description,youtube_video_id,language").eq("active",true).order("display_order",{ascending:true}).order("created_at",{ascending:false});
  if(error){box.textContent=current==="ta"?"வீடியோ வழிகாட்டிகளை இப்போது ஏற்ற முடியவில்லை.":"Video tutorials are temporarily unavailable.";return;}
  const videos=(data||[]).filter(video=>video.language==="both"||video.language===current);
@@ -60,7 +60,7 @@ document.addEventListener("jf-language-change",loadHelpVideos);
 <footer class="footer">© 2026 Jinna Farms · From Farm to Customer</footer>
 <script>
 (function(){
- const key="jinna-farms-language";let lang=localStorage.getItem(key)===null?"en":(localStorage.getItem(key)==="ta"?"ta":"en");
+ const key="jinna-farms-language-v2";let lang=localStorage.getItem(key)===null?"en":(localStorage.getItem(key)==="ta"?"ta":"en");
  const themeKey="jinna-farms-theme";
  function setLanguage(){document.documentElement.lang=lang;document.querySelectorAll("[data-en][data-ta]").forEach(el=>{el.textContent=el.dataset[lang];});document.querySelectorAll("[data-placeholder-en][data-placeholder-ta]").forEach(el=>{el.placeholder=el.dataset["placeholder"+(lang==="en"?"En":"Ta")];});document.getElementById("languageToggle").textContent=lang==="en"?"தமிழ்":"English";document.dispatchEvent(new Event("jf-language-change"));}
  document.getElementById("languageToggle").onclick=()=>{lang=lang==="en"?"ta":"en";localStorage.setItem(key,lang);setLanguage();};
