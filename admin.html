@@ -431,27 +431,68 @@ const SUPABASE_URL = "https://kjjhvpcpkswrrsfgtifp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
 let db = null;
 let dbPromise = null;
+function waitForAdminSupabase(ms){
+return new Promise(resolve=>{
+const started=Date.now();
+const check=()=>{
+if(window.supabase&&window.supabase.createClient){resolve(true);return;}
+if(Date.now()-started>=ms){resolve(false);return;}
+setTimeout(check,100);
+};
+check();
+});
+}
+function loadAdminSupabaseScript(src){
+return new Promise((resolve,reject)=>{
+const script=document.createElement("script");
+let settled=false;
+const finish=(ok,error)=>{
+if(settled)return;
+settled=true;
+clearTimeout(timer);
+if(ok)resolve();else{script.remove();reject(error||new Error("Could not load the login service."));}
+};
+const timer=setTimeout(()=>finish(false,new Error("Login service took too long to load. Check your internet connection and refresh.")),12000);
+script.src=src;
+script.async=true;
+script.onload=()=>finish(true);
+script.onerror=()=>finish(false,new Error("Could not load the login service from the available CDN."));
+document.head.appendChild(script);
+});
+}
 async function ensureAdminDatabase(){
 if(db)return db;
 if(dbPromise)return dbPromise;
 dbPromise=(async()=>{
-if(!window.supabase||!window.supabase.createClient){
-await new Promise((resolve,reject)=>{
-const fallback=document.createElement("script");
-let settled=false;
-const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);fn(value);};
-const timer=setTimeout(()=>{fallback.remove();finish(reject,new Error("Login service timed out. Please check your internet connection and refresh."));},10000);
-fallback.src="https://unpkg.com/@supabase/supabase-js@2";
-fallback.onload=()=>finish(resolve);
-fallback.onerror=()=>finish(reject,new Error("Could not load the secure login service. Please check your internet connection and try again."));
-document.head.appendChild(fallback);
-});
+let ready=await waitForAdminSupabase(3000);
+if(!ready){
+const cdns=[
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+"https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"
+];
+let lastError=null;
+for(const src of cdns){
+try{
+await loadAdminSupabaseScript(src);
+ready=!!(window.supabase&&window.supabase.createClient);
+if(ready)break;
+}catch(error){lastError=error;}
 }
-if(!window.supabase||!window.supabase.createClient)throw new Error("Login service is unavailable. Please refresh and try again.");
-db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+if(!ready)throw lastError||new Error("Login service is unavailable. Check your internet connection and refresh.");
+}
+db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+});
 return db;
 })();
 try{return await dbPromise;}finally{dbPromise=null;}
+}
+function withAdminTimeout(promise,label,ms=20000){
+let timer;
+return Promise.race([
+promise,
+new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timed out. Please check your internet connection and try again.")),ms);})
+]).finally(()=>clearTimeout(timer));
 }
 
 let adminRole = "";
@@ -529,35 +570,35 @@ showPanel(target,false);
 async function login(){
 const message=document.getElementById("message");
 const loginBtn=document.getElementById("loginBtn");
-message.textContent="Connecting to login service... / உள்நுழைவு சேவையுடன் இணைகிறது...";
-loginBtn.disabled=true;
-
-try{
-await ensureAdminDatabase();
-message.textContent="Checking your account... / கணக்கு சரிபார்க்கப்படுகிறது...";
+if(loginBtn.disabled)return;
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 if(!email||!password){
 message.textContent="Enter your email and password / மின்னஞ்சல் மற்றும் கடவுச்சொல்லை உள்ளிடவும்.";
 return;
 }
-
-const {data,error}=await db.auth.signInWithPassword({email,password});
+message.textContent="Connecting to login service... / உள்நுழைவு சேவையுடன் இணைகிறது...";
+loginBtn.disabled=true;
+try{
+await withAdminTimeout(ensureAdminDatabase(),"Login service connection",18000);
+message.textContent="Checking your account... / கணக்கு சரிபார்க்கப்படுகிறது...";
+const {data,error}=await withAdminTimeout(
+db.auth.signInWithPassword({email,password}),
+"Account verification",20000
+);
 if(error)throw error;
-
-const {data:roleData,error:roleError}=await db
-.from("admin_roles")
-.select("role")
-.eq("user_id",data.user.id)
-.maybeSingle();
-
+if(!data||!data.user)throw new Error("The login service did not return an account. Please try again.");
+message.textContent="Checking admin permission... / நிர்வாக அனுமதி சரிபார்க்கப்படுகிறது...";
+const {data:roleData,error:roleError}=await withAdminTimeout(
+db.from("admin_roles").select("role").eq("user_id",data.user.id).maybeSingle(),
+"Admin permission check",15000
+);
 if(roleError)throw roleError;
 if(!roleData){
 await db.auth.signOut();
 message.textContent="Admin permission not found / நிர்வாக அனுமதி இல்லை.";
 return;
 }
-
 adminRole=roleData.role;
 document.getElementById("welcome").textContent="Role / பொறுப்பு: "+roleData.role;
 document.getElementById("headerRole").textContent=roleData.role;
@@ -568,7 +609,8 @@ message.textContent="";
 showPanel("homePanel");
 }catch(error){
 console.error("Admin login failed:",error);
-message.textContent="Login error / உள்நுழைவு பிழை: "+(error.message||"Please try again.");
+const detail=error&&error.message?error.message:"Please try again.";
+message.textContent="Login error / உள்நுழைவு பிழை: "+detail;
 }finally{
 loginBtn.disabled=false;
 }
