@@ -105,6 +105,8 @@ $("signup").onclick=async()=>{try{
  const name=$("name").value.trim(),mobile=$("mobile").value.trim(),email=$("signupEmail").value.trim(),password=$("signupPassword").value;
  if(!name)throw new Error("முழுப் பெயரை உள்ளிடுங்கள்.");if(!phone10(mobile))throw new Error("சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடுங்கள்.");if(password.length<8)throw new Error("Password குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்.");if(!email)throw new Error("Email உள்ளிடுங்கள்.");
  msg("கணக்கு உருவாக்கப்படுகிறது...");
+ const referralCode=$("referralCode").value.trim().toUpperCase();
+ if(referralCode)localStorage.setItem("jinna-pending-referral",referralCode);else localStorage.removeItem("jinna-pending-referral");
  const {data,error}=await db.auth.signUp({email,password});if(error)throw error;
  if(data.session)await saveProfile(name,mobile);else msg("Verification email அனுப்பப்பட்டுள்ளது. Email verify செய்த பிறகு Login செய்யுங்கள்.");
  }catch(e){msg(e.message)}};
