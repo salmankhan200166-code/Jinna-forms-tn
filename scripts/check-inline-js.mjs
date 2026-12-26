@@ -51,6 +51,17 @@ if (referralSignupIndex < 0 || emailSignupIndex < 0 || referralSignupIndex > ema
   console.error("FAIL customer-login.html: email signup must save the entered referral code before creating the account.");
 }
 
+const farmerRegister = fs.readFileSync(path.join(root, "farmer-register.html"), "utf8");
+const farmerDashboard = fs.readFileSync(path.join(root, "farmer-products.html"), "utf8");
+const customerHarvest = fs.readFileSync(path.join(root, "customer-harvest.html"), "utf8");
+const adminPage = fs.readFileSync(path.join(root, "admin.html"), "utf8");
+if (!farmerRegister.includes('id="pincode"') || !farmerRegister.includes('pincode: document.getElementById("pincode").value.trim()')
+    || !farmerDashboard.includes('set_my_farm_pincode') || !customerHarvest.includes('String(f?.pincode||"")===pinNeedle')
+    || !adminPage.includes('district, village, pincode, status')) {
+  failed = true;
+  console.error("FAIL farm PIN search: registration, farmer update, customer search or admin display is incomplete.");
+}
+
 const customerDashboard = fs.readFileSync(path.join(root, "customer-dashboard.html"), "utf8");
 if (!customerLogin.includes('sessionStorage.setItem("jinna-new-device-login","1")')
     || !customerDashboard.includes('id="newDeviceAlert"')
