@@ -118,11 +118,15 @@ async function loadReferralInfo(){
  const copy=document.createElement("button");copy.type="button";copy.className="secondary";copy.textContent="Copy Code";copy.onclick=async()=>{try{await navigator.clipboard.writeText(entity.referral_code);copy.textContent="Copied ✓";}catch(e){copy.textContent="Code: "+entity.referral_code;}};
  const history=document.createElement("div");history.className="status";history.textContent="Loading referral history...";
  box.append(title,code,copy,history);
- const {data,error:historyError}=await db.from("referral_rewards").select("id,reward_amount,status,created_at,partner_id,company_id").eq("referral_code",entity.referral_code).order("created_at",{ascending:false}).limit(50);
- if(historyError){history.textContent="Referral history unavailable: "+historyError.message;return;}
- if(!data?.length){history.textContent="No referrals yet. Share your code to invite partners or transport companies.";return;}
+ const [legacy,current]=await Promise.all([
+  db.from("referral_rewards").select("id,reward_amount,status,created_at,partner_id,company_id").eq("referral_code",entity.referral_code).order("created_at",{ascending:false}).limit(50),
+  db.from("referral_signups").select("id,reward_amount,status,referred_type,created_at").eq("referral_code",entity.referral_code).order("created_at",{ascending:false}).limit(50)
+ ]);
+ if(legacy.error||current.error){history.textContent="Referral history unavailable: "+(legacy.error||current.error).message;return;}
+ const rows=[...(legacy.data||[]).map(x=>({...x,kind:x.partner_id?"Delivery Partner":"Transport Company"})),...(current.data||[]).map(x=>({...x,kind:x.referred_type.replace("_"," ")}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ if(!rows.length){history.textContent="No referrals yet. Share your code with customers, farmers and delivery partners.";return;}
  history.replaceChildren();
- data.forEach(row=>{const p=document.createElement("p");p.textContent=(row.partner_id?"Delivery Partner":"Transport Company")+" · ₹"+Number(row.reward_amount||0).toFixed(2)+" · "+row.status+" · "+new Date(row.created_at).toLocaleDateString();history.appendChild(p);});
+ rows.forEach(row=>{const p=document.createElement("p");p.textContent=row.kind+" · ₹"+Number(row.reward_amount||0).toFixed(2)+" · "+row.status+" · "+new Date(row.created_at).toLocaleDateString();history.appendChild(p);});
 }
 async function portalVerifyOtp(){
  const mobile=$("portalMobile").value.trim(),token=$("portalOtp").value.trim();
