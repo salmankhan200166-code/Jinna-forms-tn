@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
+import os from "node:os";
+import { spawnSync } from "node:child_process";
 
 const root = process.cwd();
 const htmlFiles = fs.readdirSync(root).filter(name => name.endsWith(".html"));
@@ -8,21 +9,26 @@ let failed = false;
 
 for (const file of htmlFiles) {
   const source = fs.readFileSync(path.join(root, file), "utf8");
-  const scripts = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  const scripts = [...source.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
   let inlineIndex = 0;
+  let pageFailed = false;
   for (const match of scripts) {
-    if (/\bsrc\s*=/.test(match[1])) continue;
+    if (/\\bsrc\\s*=/.test(match[1])) continue;
     const code = match[2].trim();
     if (!code) continue;
     inlineIndex += 1;
-    try {
-      new vm.Script(code, { filename: `${file}:inline-${inlineIndex}` });
-    } catch (error) {
+    const tempFile = path.join(os.tmpdir(), `jinna-${path.basename(file)}-${inlineIndex}.js`);
+    fs.writeFileSync(tempFile, code);
+    const result = spawnSync(process.execPath, ["--check", tempFile], { encoding: "utf8" });
+    fs.rmSync(tempFile, { force: true });
+    if (result.status !== 0) {
       failed = true;
-      console.error(`FAIL ${file} inline script ${inlineIndex}: ${error.message}`);
+      pageFailed = true;
+      console.error(`FAIL ${file} inline script ${inlineIndex}:`);
+      console.error((result.stderr || result.stdout || "Unknown syntax error").trim());
     }
   }
-  if (!failed) console.log(`OK ${file}`);
+  if (!pageFailed) console.log(`OK ${file}`);
 }
 
 if (failed) process.exit(1);
