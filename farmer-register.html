@@ -115,6 +115,7 @@ Join Jinna Farms and sell your farm products directly to customers.
 <div class="group">
 <label for="address">முகவரி / Farm Address *</label>
 <textarea id="address" name="address" rows="3" required></textarea>
+<div class="group"><label for="referredByCode">Referral Code (Optional) / பரிந்துரை குறியீடு (விருப்பம்)</label><input id="referredByCode" name="referredByCode" maxlength="24" autocomplete="off"></div>
 </div>
 <div class="group">
 <label>பண்ணை இருப்பிடம் / Farm Location (Optional)</label>
@@ -316,6 +317,7 @@ farmerForm.addEventListener("submit", async function(e) {
       products_list: document.getElementById("products").value.trim(),
       farm_latitude: farmCoordinates?.latitude ?? null,
       farm_longitude: farmCoordinates?.longitude ?? null,
+      referred_by_code: document.getElementById("referredByCode").value.trim().toUpperCase() || null,
       status: "pending"
     };
 
