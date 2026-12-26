@@ -426,6 +426,20 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 
 <div class="footer">Jinna Farms • From Farm to Customer</div>
 
+<script id="jf-admin-touch-diagnostic">
+(function(){
+  function report(event){
+    var button=document.getElementById("loginBtn");
+    var message=document.getElementById("message");
+    if(!button||!message)return;
+    if(event.target===button||button.contains(event.target)){
+      message.textContent=event.type==="pointerdown"?"Touch received / தொடுதல் பெறப்பட்டது":"Click received / கிளிக் பெறப்பட்டது";
+    }
+  }
+  document.addEventListener("pointerdown",report,true);
+  document.addEventListener("click",report,true);
+})();
+</script>
 <script>
 const SUPABASE_URL = "https://kjjhvpcpkswrrsfgtifp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
