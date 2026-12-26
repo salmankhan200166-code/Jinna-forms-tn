@@ -148,7 +148,7 @@ async function portalVerifyOtp(){
   online.onclick=async()=>{const next=!record.online;const {error}=await db.from("delivery_partners").update({online:next}).eq("id",record.id);if(error){alert(error.message);return;}record.online=next;online.textContent=next?"Go Offline":"Go Online";};
   $("portalDashboard").insertBefore(online,$("portalJobs"));
  }
- const query=type==="partner"?db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason").eq("partner_id",record.id):db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason").eq("company_id",record.id);
+ const query=type==="partner"?db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason,estimated_delivery_at").eq("partner_id",record.id):db.from("delivery_jobs").select("id,booking_id,status,agreed_fee,fee_status,offered_at,accepted_at,pickup_at,delivered_at,delay_reason,estimated_delivery_at").eq("company_id",record.id);
  const jobs=await query.order("created_at",{ascending:false}).limit(100);
  const jobRows=jobs.data||[];
  const jobDetailsResult=jobRows.length?await db.rpc("get_delivery_job_booking_details",{p_job_ids:jobRows.map(j=>j.id)}):{data:[]};
@@ -175,7 +175,7 @@ async function portalVerifyOtp(){
  jobs.data.forEach(job=>{
   const card=document.createElement("div");card.className="status";card.style.cssText="padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:10px";
   const details=document.createElement("p");
-  const renderDetails=()=>{const booking=jobDetails.get(String(job.id));details.textContent="Job #"+job.id+" · Booking #"+job.booking_id+" · "+job.status+" · Fee: ₹"+Number(job.agreed_fee||0).toFixed(2)+" · "+(job.fee_status||"")+(booking?" · "+(booking.product_name||"Product")+" · "+(booking.customer_name||"")+" · "+[booking.delivery_mobile,booking.delivery_address,booking.delivery_village,booking.delivery_district,booking.delivery_pincode].filter(Boolean).join(", "):"");};
+  const renderDetails=()=>{const booking=jobDetails.get(String(job.id));details.textContent="Job #"+job.id+" · Booking #"+job.booking_id+" · "+job.status+" · Fee: ₹"+Number(job.agreed_fee||0).toFixed(2)+" · "+(job.fee_status||"")+" · ETA: "+(job.estimated_delivery_at?new Date(job.estimated_delivery_at).toLocaleString("en-IN"):"Not set")+(booking?" · "+(booking.product_name||"Product")+" · "+(booking.customer_name||"")+" · "+[booking.delivery_mobile,booking.delivery_address,booking.delivery_village,booking.delivery_district,booking.delivery_pincode].filter(Boolean).join(", "):"");};
   renderDetails();card.appendChild(details);
   const proofType=job.status==="accepted"?"pickup":job.status==="picked_up"?"delivery":null;
   if(proofType){
@@ -196,6 +196,25 @@ async function portalVerifyOtp(){
     alert("Proof photo uploaded. Customer OTP is still required to complete this stage.");
    };
    proofBox.append(proofInput,proofButton);card.appendChild(proofBox);
+  }
+  if(["accepted","picked_up"].includes(String(job.status||"").toLowerCase())){
+   const etaBox=document.createElement("div");etaBox.style.cssText="display:grid;gap:6px;margin:10px 0;padding:10px;background:#f4f8f1;border-radius:9px";
+   const etaLabel=document.createElement("label");etaLabel.textContent="Estimated delivery time / எதிர்பார்க்கப்படும் டெலிவரி நேரம்";
+   const etaInput=document.createElement("input");etaInput.type="datetime-local";etaInput.style.width="100%";
+   const now=new Date();etaInput.min=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+   if(job.estimated_delivery_at){const saved=new Date(job.estimated_delivery_at);etaInput.value=new Date(saved.getTime()-saved.getTimezoneOffset()*60000).toISOString().slice(0,16);}
+   const etaButton=document.createElement("button");etaButton.type="button";etaButton.className="secondary";etaButton.textContent="Save ETA / நேரத்தைச் சேமி";
+   etaButton.onclick=async()=>{
+    if(!etaInput.value){alert("Choose an estimated delivery time.");return;}
+    const eta=new Date(etaInput.value);
+    if(!Number.isFinite(eta.getTime())||eta.getTime()<=Date.now()){alert("ETA must be in the future.");return;}
+    etaButton.disabled=true;
+    const {error}=await db.from("delivery_jobs").update({estimated_delivery_at:eta.toISOString()}).eq("id",job.id);
+    etaButton.disabled=false;
+    if(error){alert("ETA update failed: "+error.message);return;}
+    job.estimated_delivery_at=eta.toISOString();renderDetails();etaButton.textContent="ETA Saved ✓";
+   };
+   etaBox.append(etaLabel,etaInput,etaButton);card.appendChild(etaBox);
   }
   const quote=feeQuoteMap.get(String(job.booking_id));
   if(quote){const quoteInfo=document.createElement("p");quoteInfo.textContent="Delivery fee quote: ₹"+Number(quote.proposed_amount||0).toFixed(2)+" · "+quote.status;card.appendChild(quoteInfo);}
