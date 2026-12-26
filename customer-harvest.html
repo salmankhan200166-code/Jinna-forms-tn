@@ -109,6 +109,7 @@ Fresh Products & Upcoming Harvest / புதிய விளைபொருட�
 </div>
 
 <p id="locationNote" class="location-note">Nearby farms appear first when location is available.</p>
+<div class="location-fallback"><label for="manualFarmArea">If location is off, enter your town or PIN code / இருப்பிட அனுமதி இல்லையெனில் ஊர் அல்லது PIN குறியீட்டை உள்ளிடவும்</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="manualFarmArea" type="text" maxlength="80" placeholder="Town / PIN code" style="flex:1;min-width:180px;padding:10px;border:1px solid #bbb;border-radius:8px"><button type="button" onclick="applyManualFarmArea()">Find farms</button></div><small>Manual search matches the farmer's saved address; it does not calculate a 30 km radius.</small></div>
 <div id="products">
   <p class="message">Loading products... / பொருட்கள் ஏற்றப்படுகின்றன...</p>
 </div>
@@ -130,7 +131,9 @@ const publicDb = window.supabase.createClient(
   {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}
 );
 
-async function getCustomerCoordinates(){
+async let manualFarmArea="";
+function applyManualFarmArea(){manualFarmArea=(document.getElementById("manualFarmArea")?.value||"").trim();loadProducts();}
+function getCustomerCoordinates(){
   if(!navigator.geolocation)return null;
   return new Promise(resolve=>navigator.geolocation.getCurrentPosition(
     p=>resolve({latitude:p.coords.latitude,longitude:p.coords.longitude}),
@@ -147,7 +150,7 @@ async function loadProducts() {
   const container = document.getElementById("products");
   const customerLocation = await getCustomerCoordinates();
   const locationNote=document.getElementById("locationNote");
-  if(locationNote)locationNote.textContent=customerLocation?"Showing farms within 30 km first, then farther farms as you scroll.":"Enable location permission to see nearby farms first. All approved products are still shown.";
+  if(locationNote)locationNote.textContent=customerLocation?"Showing farms within 30 km first, then farther farms as you scroll.":manualFarmArea?"Showing farmers whose saved address matches: "+manualFarmArea+".":"Enable location or enter your town/PIN to find matching farms. All approved products are still shown.";
 
   container.innerHTML =
     "<p class='message'>Loading products... / பொருட்கள் ஏற்றப்படுகின்றன...</p>";
@@ -217,6 +220,10 @@ async function loadProducts() {
         ?distanceKm(customerLocation,{latitude:Number(f.farm_latitude),longitude:Number(f.farm_longitude)}):null;
     });
     data.sort((a,b)=>(a._distanceKm??Infinity)-(b._distanceKm??Infinity));
+  }else if(manualFarmArea){
+    const needle=manualFarmArea.toLowerCase();
+    data.forEach(p=>{const f=farmerMap.get(String(p.farmer_id));p._manualMatch=!!(f?.address&&f.address.toLowerCase().includes(needle));});
+    data.sort((a,b)=>Number(b._manualMatch)-Number(a._manualMatch));
   }
   const reservedMap = {};
 
@@ -227,8 +234,10 @@ async function loadProducts() {
 
   container.innerHTML = "";
 
-  let nearbySectionAdded=false,distanceSectionAdded=false,unknownSectionAdded=false;
+  let nearbySectionAdded=false,distanceSectionAdded=false,unknownSectionAdded=false,manualSectionAdded=false,otherManualSectionAdded=false;
   data.forEach(product => {
+     if(!customerLocation&&manualFarmArea&&product._manualMatch&&!manualSectionAdded){const heading=document.createElement("div");heading.className="distance-heading";heading.textContent="Matching town / PIN code";container.appendChild(heading);manualSectionAdded=true;}
+     if(!customerLocation&&manualFarmArea&&!product._manualMatch&&!otherManualSectionAdded){const heading=document.createElement("div");heading.className="distance-heading";heading.textContent="Other approved farms";container.appendChild(heading);otherManualSectionAdded=true;}
      if(customerLocation&&product._distanceKm!==null&&product._distanceKm<=30&&!nearbySectionAdded){
        const heading=document.createElement("div");heading.className="distance-heading";heading.textContent="Nearby farms · Within 30 km";container.appendChild(heading);nearbySectionAdded=true;
      }
