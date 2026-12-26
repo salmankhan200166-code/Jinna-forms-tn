@@ -7,8 +7,13 @@
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f3f8ef;margin:0;padding:16px;color:#203326}.box{max-width:650px;margin:18px auto;background:white;padding:22px;border-radius:16px;box-shadow:0 5px 20px #173d2712}h2,h3{color:#174d2b}input,textarea,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd7c9;border-radius:8px;font-size:15px}button{background:#28743b;color:white;border:0;font-weight:bold;cursor:pointer}.secondary{background:#e5f2df;color:#174d2b}.note{background:#eef7e9;padding:12px;border-radius:9px;line-height:1.6}.form-section{border-top:1px solid #e3eadf;margin-top:22px;padding-top:12px}.district-wrap{position:relative;margin:8px 0}.district-trigger{background:#f7faf5;color:#203326;border:1px solid #ccd7c9;text-align:left}.district-list{display:none;border:1px solid #cbd8c7;border-radius:9px;padding:10px;max-height:230px;overflow:auto;background:#fff}.district-list.open{display:block}.district-list label{display:flex;gap:9px;align-items:center;padding:6px}.district-list input{width:auto;margin:0}.form-row{display:flex;gap:8px;align-items:center}.form-row input{flex:1;min-width:0}.status{font-size:13px;color:#526454}
 </style></head><body><main class="box">
 <div style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 48 48" width="42" height="42"><path d="M6 38h36M10 32l7-8 6 5 8-13 7 7" fill="none" stroke="#28743b" stroke-width="3.5" stroke-linecap="round"/><path d="M24 16C24 7 34 5 39 6c-1 9-6 14-15 13M23 18C22 9 13 7 7 9c1 9 7 13 16 12" fill="#28743b"/></svg><h2 style="font-family:Georgia,serif">Jinna Farms</h2></div>
-<p class="note">Partner and transport company registration and portal access are not available in Stage 1.</p>
-<section class="form-section"><h3>Delivery Partner & Transport Company</h3><p class="note">Registration and login are paused in Stage 1.</p></section>
+<section id="portalLogin" class="form-section">
+ <h3>Delivery Partner & Transport Company</h3><p class="note">Register with email and password. No OTP is used in Stage 1. Applications require admin approval before delivery work begins.</p>
+ <div id="portalChoices"><button type="button" class="secondary" id="showPortalLogin">Existing Partner / Company Login</button><button type="button" class="secondary" id="showPartnerRegister">Individual Delivery Partner Registration</button><button type="button" class="secondary" id="showCompanyRegister">Transport Company Registration</button></div>
+ <form id="portalLoginForm" hidden><h3>Portal Login</h3><input id="portalEmail" type="email" autocomplete="username" placeholder="Email address" required><input id="portalPassword" type="password" autocomplete="current-password" placeholder="Password" required><button type="submit">Login</button></form>
+ <form id="partnerRegisterForm" hidden><h3>Individual Delivery Partner Registration</h3><input id="partnerFullName" maxlength="100" placeholder="Full name" required><input id="partnerMobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" required><input id="partnerEmail" type="email" autocomplete="email" placeholder="Email address" required><input id="partnerPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Password (minimum 8 characters)" required><textarea id="partnerAddress" maxlength="500" placeholder="Full address" required></textarea><input id="partnerDistricts" maxlength="500" placeholder="Service districts (comma separated)" required><button type="submit">Submit Partner Registration</button></form>
+ <form id="companyRegisterForm" hidden><h3>Transport Company Registration</h3><input id="companyName" maxlength="150" placeholder="Company name" required><input id="companyContact" maxlength="100" placeholder="Contact person name" required><input id="companyMobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit company mobile number" required><input id="companyEmail" type="email" autocomplete="email" placeholder="Company email address" required><input id="companyPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Password (minimum 8 characters)" required><textarea id="companyAddress" maxlength="500" placeholder="Company address" required></textarea><input id="companyDistricts" maxlength="500" placeholder="Service districts (comma separated)" required><button type="submit">Submit Company Registration</button></form>
+ <p id="portalMessage" class="status" aria-live="polite"></p></section>
 <section class="form-section" id="portalDashboard" hidden>
 <h3 id="portalName">Partner Dashboard</h3>
 <p id="portalStatus" class="status"></p>
@@ -265,8 +270,26 @@ async function loadPartnerPortal(uid){
  });;
 }
 
-$("portalLogout").onclick=async()=>{await db.auth.signOut();$("portalDashboard").hidden=true;$("portalLogin").hidden=false;$("portalMessage").textContent="Logged out.";};
-// Partner/company registration handlers will be restored in Stage 3.
+$("portalLogout").onclick=async()=>{await db.auth.signOut();$("portalDashboard").hidden=true;$("portalLogin").hidden=false;$("portalMessage").textContent="Logged out.";showPortalForm("portalLoginForm");};
+function showPortalForm(id){["portalLoginForm","partnerRegisterForm","companyRegisterForm"].forEach(x=>$(x).hidden=x!==id);$("portalMessage").textContent="";}
+$("showPortalLogin").onclick=()=>showPortalForm("portalLoginForm");$("showPartnerRegister").onclick=()=>showPortalForm("partnerRegisterForm");$("showCompanyRegister").onclick=()=>showPortalForm("companyRegisterForm");
+function cleanDistricts(v){return [...new Set(v.split(",").map(x=>x.trim()).filter(Boolean))].slice(0,38);}
+async function submitPortalApplication(kind,form){
+ const partner=kind==="partner",email=$(partner?"partnerEmail":"companyEmail").value.trim().toLowerCase(),password=$(partner?"partnerPassword":"companyPassword").value,districts=cleanDistricts($(partner?"partnerDistricts":"companyDistricts").value);
+ if(!districts.length)throw new Error("Enter at least one service district.");
+ const mobile=$(partner?"partnerMobile":"companyMobile").value.trim();if(!/^[6-9][0-9]{9}$/.test(mobile))throw new Error("Enter a valid 10-digit Indian mobile number.");
+ $("portalMessage").textContent="Creating account and submitting application...";
+ const result=await db.auth.signUp({email,password,options:{data:{account_type:partner?"delivery_partner":"transport_company"}}});if(result.error)throw result.error;
+ const user=result.data?.user;if(!user?.id)throw new Error("Account creation did not return a user.");
+ const row=partner?{auth_user_id:user.id,full_name:$("partnerFullName").value.trim(),mobile,email,address:$("partnerAddress").value.trim(),service_districts:districts,status:"pending",online:false}:{auth_user_id:user.id,company_name:$("companyName").value.trim(),contact_name:$("companyContact").value.trim(),mobile,email,address:$("companyAddress").value.trim(),service_districts:districts,status:"pending"};
+ const saved=await db.from(partner?"delivery_partners":"transport_companies").insert(row);if(saved.error)throw new Error("Account created but application save failed: "+saved.error.message+". Contact support before creating another account.");
+ form.reset();if(result.data.session){$("portalMessage").textContent="Application submitted. Pending admin approval.";await loadPartnerPortal(user.id);}else{$("portalMessage").textContent="Application submitted. Check your email for confirmation, then sign in. Pending admin approval.";showPortalForm("portalLoginForm");}
+}
+$("partnerRegisterForm").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await submitPortalApplication("partner",e.currentTarget);}catch(x){$("portalMessage").textContent="Registration failed: "+x.message;}finally{b.disabled=false;}};
+$("companyRegisterForm").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await submitPortalApplication("company",e.currentTarget);}catch(x){$("portalMessage").textContent="Registration failed: "+x.message;}finally{b.disabled=false;}};
+$("portalLoginForm").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const r=await db.auth.signInWithPassword({email:$("portalEmail").value.trim().toLowerCase(),password:$("portalPassword").value});if(r.error)throw r.error;await loadPartnerPortal(r.data.user.id);}catch(x){$("portalMessage").textContent="Login failed: "+x.message;}finally{b.disabled=false;}};
+const {data:sessionData}=await db.auth.getSession();if(sessionData?.session)await loadPartnerPortal(sessionData.session.user.id);
+
 </script><style id="jf-theme-style">
 html[data-jf-theme="dark"]{color-scheme:dark}
 html[data-jf-theme="dark"] body{background:#101a14!important;color:#e7eee8!important}
