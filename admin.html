@@ -117,6 +117,18 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 .stock-box:last-child{grid-column:1/-1}
 .stock-number{font-size:21px}
 }
+
+@media print{
+ body.printing-report *{visibility:hidden!important}
+ body.printing-report #reportsPanel,
+ body.printing-report #reportsPanel *{visibility:visible!important}
+ body.printing-report #reportsPanel{display:block!important;position:absolute!important;inset:0!important;width:100%!important;margin:0!important;padding:18px!important;background:#fff!important;color:#111!important;box-shadow:none!important;border:0!important}
+ body.printing-report #reportsPanel .panel-top button,
+ body.printing-report #reportsPanel>.refresh-btn{display:none!important}
+ body.printing-report #reportsPanel .notice{color:#333!important}
+ body.printing-report #reportSummary{break-inside:avoid}
+ body.printing-report #monthlyReport{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -285,7 +297,7 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 <button class="refresh-btn" onclick="loadReports()">Refresh Reports / புதுப்பி</button>
 <button class="refresh-btn" onclick="exportBookingReport()">Download Excel / Excel பதிவிறக்கம்</button>
 <button class="refresh-btn" onclick="exportBookingCsv()">Download CSV / CSV பதிவிறக்கம்</button>
-<button class="refresh-btn" onclick="window.print()">Print / Save PDF</button>
+<button class="refresh-btn" onclick="printAdminReport()">Print / Save PDF</button>
 <div id="monthlyReport"></div>
 </div><div id="reviewsPanel" class="panel" hidden>
 <div class="panel-top"><h2>⭐ Customer Reviews / வாடிக்கையாளர் மதிப்பீடுகள்</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back / பின்செல்</button></div>
@@ -889,6 +901,14 @@ async function loadReports(){
  reportRows=data||[];renderAdminReports();
 }
 document.getElementById("adminReportPeriod").onchange=renderAdminReports;
+function printAdminReport(){
+ const panel=document.getElementById("reportsPanel");
+ if(!panel||panel.hidden){alert("Open Reports & Analytics before saving the report.");return;}
+ document.body.classList.add("printing-report");
+ const cleanup=()=>document.body.classList.remove("printing-report");
+ window.addEventListener("afterprint",cleanup,{once:true});
+ window.print();
+}
 function getBookingExportRows(){
   const rowsData=getAdminReportRows();
   return [["Booking ID","Product ID","Created At","Total Amount","Advance Amount","Balance Amount","Product Base Amount","Platform Margin","Booking Status","Payment Status"],...rowsData.map(x=>[x.id,x.product_id,x.created_at,x.total_amount,x.advance_amount,x.balance_amount,x.product_base_amount,x.platform_amount,x.booking_status,x.payment_status])];
