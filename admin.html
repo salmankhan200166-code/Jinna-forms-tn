@@ -1419,18 +1419,27 @@ await loadProducts();
 await loadStockSummary();
 }
 
+function partnerWithinWorkingHours(partner){
+ const a=partner.availability||{};
+ if(!a.start_time||!a.end_time||!Array.isArray(a.days)||!a.days.length)return true;
+ const day=["sun","mon","tue","wed","thu","fri","sat"][new Date().getDay()];
+ if(!a.days.includes(day))return false;
+ const now=new Date();
+ const current=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ return current>=a.start_time&&current<=a.end_time;
+}
 async function addDeliveryAssignmentUI(item,booking){
  const wrap=document.createElement("div");wrap.className="action-row";wrap.style.marginTop="10px";
  const select=document.createElement("select");select.style.minWidth="220px";
  const first=document.createElement("option");first.value="";first.textContent="Choose online approved partner/company";select.appendChild(first);
  const [partners,companies]=await Promise.all([
-  db.from("delivery_partners").select("id,full_name,mobile,service_districts,online").eq("status","approved").eq("online",true).order("full_name"),
+  db.from("delivery_partners").select("id,full_name,mobile,service_districts,online,availability").eq("status","approved").eq("online",true).order("full_name"),
   db.from("transport_companies").select("id,company_name,mobile,service_districts").eq("status","approved").order("company_name")
  ]);
  const district=String(booking.delivery_district||"").trim();
- const partnerRows=(partners.data||[]).filter(p=>!district||(p.service_districts||[]).includes(district));
+ const partnerRows=(partners.data||[]).filter(p=>(!district||(p.service_districts||[]).includes(district))&&partnerWithinWorkingHours(p));
  const companyRows=(companies.data||[]).filter(p=>!district||(p.service_districts||[]).includes(district));
- partnerRows.forEach(p=>{const o=document.createElement("option");o.value="partner:"+p.id;o.textContent="Partner · "+p.full_name+" · "+p.mobile;select.appendChild(o);});
+ partnerRows.forEach(p=>{const o=document.createElement("option");o.value="partner:"+p.id;const a=p.availability||{};const hours=a.start_time&&a.end_time?a.start_time+"–"+a.end_time:"Hours not set";o.textContent="Partner · "+p.full_name+" · "+p.mobile+" · "+hours;select.appendChild(o);});
  companyRows.forEach(p=>{const o=document.createElement("option");o.value="company:"+p.id;o.textContent="Company · "+p.company_name+" · "+p.mobile;select.appendChild(o);});
  const note=document.createElement("p");note.className="muted";note.textContent=district?"Matching service district: "+district:"No delivery district saved; showing all online approved partners.";
  if(!partnerRows.length&&!companyRows.length){note.textContent="No approved delivery partner/company serves "+(district||"this booking")+" yet.";}
