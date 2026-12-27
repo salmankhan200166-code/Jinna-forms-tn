@@ -745,7 +745,7 @@ async function bookProduct(product) {
     const { data: sessionData } = await db.auth.getSession();
     const currentUserId = sessionData.session?.user?.id;
     if (!currentUserId) { alert("Order செய்ய Login அவசியம். / Please login to place an order."); window.location.href = "customer-login.html"; return; }
-    const { error } = await db.from("booking").insert([{
+    const { data: createdBooking, error } = await db.from("booking").insert([{
       customer_user_id: currentUserId,
       product_id: product.id,
       farmer_id: product.farmer_id,
@@ -772,7 +772,7 @@ async function bookProduct(product) {
       delivery_district: deliveryMode==="home_delivery"?deliveryDistrict:null,
       delivery_pincode: deliveryMode==="home_delivery"?deliveryPincode:null,
       refund_status: "not_applicable"
-    }]);
+    }]).select("id,cancellation_window_minutes,cancellation_deadline").single();
 
     if (error) {
       console.error(error);
@@ -784,8 +784,9 @@ async function bookProduct(product) {
 
     overlay.remove();
 
+    const cancelMinutes = Number(createdBooking?.cancellation_window_minutes || 30);
     alert(
-      "Booking request saved as PENDING. Advance payment is not collected because payment gateway is not connected yet. Booking is NOT confirmed. / முன்பதிவு கோரிக்கை நிலுவையில் சேமிக்கப்பட்டது. Payment gateway இணைக்கப்படாததால் முன்பணம் பெறப்படவில்லை; முன்பதிவு உறுதி செய்யப்படவில்லை."
+      "Booking request saved as PENDING. You can cancel this order free within " + cancelMinutes + " minutes. After that, cancellation is closed. Advance payment is not collected because payment gateway is not connected yet. Booking is NOT confirmed. / முன்பதிவு கோரிக்கை நிலுவையில் சேமிக்கப்பட்டது. " + cancelMinutes + " நிமிடங்களுக்குள் இலவசமாக ரத்து செய்யலாம்; அதன் பிறகு ரத்து செய்ய முடியாது. Payment gateway இணைக்கப்படாததால் முன்பணம் பெறப்படவில்லை; முன்பதிவு உறுதி செய்யப்படவில்லை."
     );
 
     // Refresh stock after successful booking.
