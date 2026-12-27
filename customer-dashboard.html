@@ -153,7 +153,7 @@ async function loadAddresses(){
  $("editName").value=p.data?.full_name||"";
  $("editMobile").value=p.data?.mobile||"";
  await loadCustomerReferral();await loadAddresses();await loadWishlist();await loadSupportTickets();await loadLoginHistory();
- const r=await db.from("booking").select("id,product_id,customer_mobile,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date,delivery_mode,delivery_recipient_name,delivery_mobile,delivery_address,delivery_village,delivery_district,delivery_pincode,delivery_fee,delivery_fee_payment,delivery_job_status,pickup_photo_url,delivery_photo_url,refund_status,refund_amount,refund_processed_at,refund_reason,refund_requested_at,created_at").eq("customer_user_id",currentUser.id).order("created_at",{ascending:false});
+ const r=await db.from("booking").select("id,product_id,customer_mobile,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date,delivery_mode,delivery_recipient_name,delivery_mobile,delivery_address,delivery_village,delivery_district,delivery_pincode,delivery_fee,delivery_fee_payment,delivery_job_status,pickup_photo_url,delivery_photo_url,refund_status,refund_amount,refund_processed_at,refund_reason,refund_requested_at,created_at,cancellation_window_minutes,cancellation_deadline").eq("customer_user_id",currentUser.id).order("created_at",{ascending:false});
  const list=$("orders");list.replaceChildren();
  if(r.error){list.innerHTML='<div class="empty">முன்பதிவு விவரங்களை இப்போது ஏற்ற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.</div>';return;}
  if(!r.data?.length){list.innerHTML='<div class="empty">இந்தக் கணக்கில் இன்னும் முன்பதிவு இல்லை.<br>பொருட்களைப் பார்த்து முன்பதிவு செய்யலாம்.</div>';return;}
@@ -173,8 +173,35 @@ async function loadAddresses(){
    card.appendChild(proofButton);
   });
   if(String(x.booking_status||"").toLowerCase()==="pending"){
+   const cancelWindow=document.createElement("p");cancelWindow.className="muted";
    const cancelBtn=document.createElement("button");cancelBtn.className="btn";cancelBtn.style.background="#8b3939";cancelBtn.textContent="Cancel Booking / முன்பதிவை ரத்து செய்";
-   cancelBtn.onclick=async()=>{if(!confirm("Cancel this pending booking? / நிலுவையில் உள்ள முன்பதிவை ரத்து செய்யவா?"))return;const reason=prompt("Reason (optional) / காரணம் (விருப்பம்):","");if(reason===null)return;const mobile=x.customer_mobile||p.data?.mobile||currentUser.phone||"";const {data,error}=await db.rpc("cancel_pending_booking",{p_booking_id:x.id,p_mobile:mobile,p_reason:reason});if(error){alert("Cancellation failed: "+error.message);return;}if(!data){alert("Booking cannot be cancelled now. It may already be confirmed.");return;}alert("Booking cancelled / முன்பதிவு ரத்து செய்யப்பட்டது.");location.reload();};
+   const deadlineMs=Date.parse(x.cancellation_deadline||"");
+   const updateCancelCountdown=()=>{
+    const remaining=deadlineMs-Date.now();
+    if(!Number.isFinite(deadlineMs)||remaining<=0){
+     cancelWindow.textContent="Cancellation window expired. This order can no longer be cancelled online. / ரத்து செய்யும் நேரம் முடிந்தது. இனி ஆன்லைனில் ரத்து செய்ய முடியாது.";
+     cancelBtn.disabled=true;cancelBtn.textContent="Cancellation Closed / ரத்து நேரம் முடிந்தது";cancelBtn.style.opacity="0.6";return false;
+    }
+    const minutes=Math.floor(remaining/60000),seconds=Math.floor((remaining%60000)/1000);
+    cancelWindow.textContent="Free cancellation: "+Number(x.cancellation_window_minutes||30)+" minutes · Time left "+minutes+":"+String(seconds).padStart(2,"0")+" / இலவச ரத்து நேரம்";
+    return true;
+   };
+   card.append(cancelWindow);
+   const canCancelInitially=updateCancelCountdown();
+   if(canCancelInitially){
+    const countdownTimer=setInterval(()=>{if(!updateCancelCountdown())clearInterval(countdownTimer);},1000);
+    cancelBtn.onclick=async()=>{
+     if(!updateCancelCountdown()){alert("Cancellation time has expired. / ரத்து செய்யும் நேரம் முடிந்துவிட்டது.");return;}
+     if(!confirm("Cancel this order within the free cancellation window? / இலவச ரத்து நேரத்திற்குள் இந்த ஆர்டரை ரத்து செய்யவா?"))return;
+     const reason=prompt("Reason (optional) / காரணம் (விருப்பம்):","");if(reason===null)return;
+     cancelBtn.disabled=true;
+     const mobile=x.customer_mobile||p.data?.mobile||currentUser.phone||"";
+     const {data,error}=await db.rpc("cancel_pending_booking",{p_booking_id:x.id,p_mobile:mobile,p_reason:reason});
+     if(error){alert("Cancellation failed: "+error.message);cancelBtn.disabled=false;return;}
+     if(!data){alert("Cancellation window may have expired or this order is no longer pending. / ரத்து நேரம் முடிந்திருக்கலாம் அல்லது ஆர்டர் ஏற்கெனவே செயல்பாட்டில் இருக்கலாம்.");location.reload();return;}
+     alert("Booking cancelled / முன்பதிவு ரத்து செய்யப்பட்டது.");location.reload();
+    };
+   }else{cancelBtn.disabled=true;cancelBtn.textContent="Cancellation Closed / ரத்து நேரம் முடிந்தது";}
    card.append(cancelBtn);
   }
   if(["completed","delivered"].includes(String(x.booking_status||"").toLowerCase())){
