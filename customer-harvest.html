@@ -96,36 +96,49 @@ h2 {
   cursor: not-allowed;
 }
 </style>
-
+<style id="professional-harvest-ui">
+body{padding:0;background:#f6f8f2;color:#203629;font-family:"DM Sans",Arial,sans-serif}
+.harvest-header{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid #e5ebdf;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px max(18px,calc((100% - 1120px)/2))}
+.harvest-brand{display:flex;align-items:center;gap:10px;color:#174d2b;text-decoration:none}.brand-leaf{font-size:30px}.harvest-brand b{display:block;font-size:21px;line-height:1.2}.harvest-brand small{display:block;color:#829080;font-size:9px;letter-spacing:1.2px;margin-top:3px}
+.harvest-nav{display:flex;align-items:center;gap:8px}.harvest-nav a{color:#315541;text-decoration:none;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:700}.harvest-nav a:hover{background:#edf3e9}
+.harvest-main{max-width:1120px;margin:0 auto;padding:24px 20px 50px}.harvest-intro{padding:12px 2px 20px}.harvest-kicker{color:#9b8244;font-size:10px;font-weight:800;letter-spacing:1.5px}.harvest-intro h1{font-size:clamp(25px,4vw,34px);line-height:1.2;text-align:left;color:#174d2b;margin:7px 0}.harvest-intro p{color:#718071;font-size:14px;margin:0}
+.harvest-tools{background:#fff;border:1px solid #e5ebdf;border-radius:16px;padding:14px;margin:8px 0 24px;box-shadow:0 5px 20px #173b2108}
+.product-search{display:flex;align-items:center;gap:9px;border:1px solid #dfe7dc;background:#f8faf6;border-radius:11px;padding:5px 6px 5px 13px}.product-search>span{font-size:22px;color:#64806a}.product-search input{border:0;outline:0;background:transparent;min-width:0;flex:1;padding:8px 2px;font-size:14px}.product-search button,.inline-field button{border:0;background:#1d5738;color:#fff;border-radius:8px;padding:9px 15px;font-weight:700}
+.tool-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px}.location-short{display:flex;align-items:center;gap:7px;color:#536b58;font-size:12px}.filter-toggle{border:1px solid #dbe5d8;background:#fff;color:#1d5738;border-radius:9px;padding:9px 14px;font-weight:800}.filter-count{display:inline-grid;place-items:center;background:#1d5738;color:white;border-radius:50%;width:18px;height:18px;font-size:10px;margin-left:4px}
+.filter-panel{border-top:1px solid #edf0e9;margin-top:13px;padding-top:13px}.filter-panel-head{display:flex;justify-content:space-between;align-items:center;color:#244b31;font-size:14px}.close-filter{border:0;background:#f0f4ed;color:#355840;border-radius:8px;width:30px;height:30px;font-size:21px}.filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:12px}.filter-field{min-width:0}.filter-field label{display:block;color:#315541;font-size:12px;font-weight:800;margin-bottom:6px}.inline-field{display:flex;gap:7px}.inline-field input{min-width:0;width:100%;padding:10px;border:1px solid #d6dfd3;border-radius:8px;font:inherit;font-size:13px}.inline-field button{white-space:nowrap}.filter-field small{display:block;color:#839083;font-size:10px;margin-top:5px;line-height:1.45}.filter-actions{display:flex;align-items:center;gap:9px;margin-top:13px}.nearby-button,.clear-filter{border:1px solid #dbe5d8;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700}.nearby-button{background:#edf4e9;color:#1d5738}.clear-filter{background:#fff;color:#647466}.location-note{max-width:none;margin:10px 0 0;padding:9px 11px;font-size:11px}
+#products{max-width:none}.distance-heading{margin:20px 0 10px}.product{border:1px solid #e5ebdf;box-shadow:0 4px 15px #173b2109}
+@media(max-width:650px){.harvest-header{padding:10px 13px;align-items:flex-start;flex-direction:column;gap:7px}.harvest-brand b{font-size:18px}.brand-leaf{font-size:25px}.harvest-nav{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.harvest-nav a{text-align:center;padding:7px 3px;font-size:10px;white-space:nowrap}.harvest-main{padding:17px 13px 38px}.harvest-intro{padding:6px 2px 14px}.harvest-intro h1{font-size:25px}.harvest-tools{padding:11px;border-radius:13px}.product-search input{font-size:12px}.product-search button{padding:8px 11px;font-size:12px}.filter-grid{grid-template-columns:1fr;gap:11px}.inline-field input{font-size:12px}.filter-actions{flex-wrap:wrap}.filter-toggle{padding:8px 12px}.location-short{font-size:11px}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
 
-<h2>🌱 Jinna Farms</h2>
-
-<p class="message">
-Fresh Products & Upcoming Harvest / புதிய விளைபொருட்கள்
-</p>
-
-<div class="top-nav">
-  <a href="index.html">← Home / முகப்பு</a>
-  <a href="farmers.html">👨‍🌾 View Farmers / விவசாயிகளைப் பாருங்கள்</a>
-  <a href="track-booking.html">Track Booking / முன்பதிவு நிலை</a>
-  <a href="cart.html">🛒 Cart / கூடை</a>
-</div>
-
-<p id="locationNote" class="location-note">Choose whether to share your device location to sort nearby farms / அருகிலுள்ள பண்ணைகளை வரிசைப்படுத்த சாதன இருப்பிடத்தைப் பகிர விருப்பம் தேர்வு செய்யலாம். Your location is used in this browser only and is not saved by Jinna Farms / உங்கள் இருப்பிடம் உலாவியில் மட்டுமே பயன்படுத்தப்படும்; Jinna Farms சேமிக்காது.</p>
-<div class="location-fallback"><button type="button" id="enableNearbyLocation" onclick="enableNearbyFarmLocation()">Use my location to find nearby farms / அருகிலுள்ள பண்ணைகளைக் காண இருப்பிடத்தைப் பயன்படுத்து</button><label for="manualFarmArea">If location is off, enter your town or PIN code / இருப்பிட அனுமதி இல்லையெனில் ஊர் அல்லது PIN குறியீட்டை உள்ளிடவும்</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="manualFarmArea" type="text" maxlength="80" placeholder="Town / PIN code" style="flex:1;min-width:180px;padding:10px;border:1px solid #bbb;border-radius:8px"><button type="button" onclick="applyManualFarmArea()">Find farms</button></div><small>Manual search matches the farmer's saved address; it does not calculate a 30 km radius.</small></div>
-<div class="location-fallback" style="margin-top:0">
- <label for="readyDateFilter">Filter by ready / harvest date</label>
- <div style="display:flex;gap:8px;flex-wrap:wrap">
-  <input id="readyDateFilter" type="date" style="flex:1;min-width:180px;padding:10px;border:1px solid #bbb;border-radius:8px">
-  <button type="button" onclick="applyReadyDateFilter()">Apply Date Filter</button>
-  <button type="button" class="secondary" onclick="clearReadyDateFilter()">Clear</button>
- </div>
- <small>Products are available for pre-booking from 2 days before the listed ready / harvest date. Past dates cannot be selected.</small>
-</div>
+<header class="harvest-header">
+ <a class="harvest-brand" href="index.html"><span class="brand-leaf">🌱</span><span><b>Jinna Farms</b><small>FRESH FROM LOCAL FARMS</small></span></a>
+ <nav class="harvest-nav" aria-label="Main navigation">
+  <a href="index.html">Home</a><a href="farmers.html">View Farmers</a><a href="track-booking.html">Track Booking</a><a href="cart.html">🛒 Cart</a>
+ </nav>
+</header>
+<main class="harvest-main">
+ <section class="harvest-intro"><div><span class="harvest-kicker">FARM DIRECT · FRESH & LOCAL</span><h1>Fresh Products & Upcoming Harvest</h1><p>Discover fresh products from farmers near you.</p></div></section>
+ <section class="harvest-tools" aria-label="Product search and filters">
+  <form class="product-search" onsubmit="event.preventDefault();const q=document.getElementById('productSearch').value.trim();const u=new URL(window.location.href);q?u.searchParams.set('search',q):u.searchParams.delete('search');window.location.href=u.toString();">
+   <span aria-hidden="true">⌕</span><input id="productSearch" type="search" placeholder="Search vegetables, fruits and more..." aria-label="Search products"><button type="submit">Search</button>
+  </form>
+  <div class="tool-row"><div class="location-short"><span>📍</span><span id="locationSummary">Location: Not selected</span></div><button type="button" id="filterToggle" class="filter-toggle" aria-expanded="false" aria-controls="filterPanel" onclick="toggleFilterPanel()">☷ Filters <span id="filterCount" class="filter-count" hidden>1</span></button></div>
+  <div id="filterPanel" class="filter-panel" hidden>
+   <div class="filter-panel-head"><b>Find products your way</b><button type="button" class="close-filter" onclick="toggleFilterPanel(false)" aria-label="Close filters">×</button></div>
+   <div class="filter-grid">
+    <div class="filter-field"><label for="manualFarmArea">Town / PIN code</label><div class="inline-field"><input id="manualFarmArea" type="text" maxlength="80" placeholder="Enter town or 6-digit PIN"><button type="button" onclick="applyManualFarmArea()">Apply</button></div><small>Matches farmers' saved town, address or PIN.</small></div>
+    <div class="filter-field"><label for="readyDateFilter">Ready / harvest date</label><div class="inline-field"><input id="readyDateFilter" type="date"><button type="button" onclick="applyReadyDateFilter()">Apply</button></div><small>Pre-booking opens 2 days before harvest. Past dates are unavailable.</small></div>
+   </div>
+   <div class="filter-actions"><button type="button" class="nearby-button" id="enableNearbyLocation" onclick="enableNearbyFarmLocation()">📍 Use my location</button><button type="button" class="clear-filter" onclick="clearAllFilters()">Clear all filters</button></div>
+   <p id="locationNote" class="location-note" hidden></p>
+  </div>
+ </section>
+ <div id="products"><p class="message">Loading products... / பொருட்கள் ஏற்றப்படுகின்றன...</p></div>
+</main>
 <div id="products">
   <p class="message">Loading products... / பொருட்கள் ஏற்றப்படுகின்றன...</p>
 </div>
@@ -149,10 +162,14 @@ const publicDb = window.supabase.createClient(
 
 let manualFarmArea="";
 let customerLocationConsent=false;
-function enableNearbyFarmLocation(){customerLocationConsent=true;manualFarmArea="";document.getElementById("manualFarmArea").value="";loadProducts();}
-function applyManualFarmArea(){manualFarmArea=(document.getElementById("manualFarmArea")?.value||"").trim();loadProducts();}
-function applyReadyDateFilter(){const el=document.getElementById("readyDateFilter");const today=localDateString(new Date());if(el){el.min=today;if(el.value&&el.value<today){el.value="";alert("Past dates cannot be selected. / கடந்த தேதியைத் தேர்வு செய்ய முடியாது.");}}loadProducts();}
-function clearReadyDateFilter(){const el=document.getElementById("readyDateFilter");if(el)el.value="";loadProducts();}
+function toggleFilterPanel(force){const panel=document.getElementById("filterPanel"),button=document.getElementById("filterToggle");const open=typeof force==="boolean"?force:panel.hidden;panel.hidden=!open;button.setAttribute("aria-expanded",String(open));}
+function clearAllFilters(){manualFarmArea="";customerLocationConsent=false;const area=document.getElementById("manualFarmArea"),date=document.getElementById("readyDateFilter");if(area)area.value="";if(date)date.value="";const summary=document.getElementById("locationSummary");if(summary)summary.textContent="Location: Not selected";const note=document.getElementById("locationNote");if(note){note.hidden=true;note.textContent="";}updateFilterCount();loadProducts();}
+function updateFilterCount(){const count=(manualFarmArea?1:0)+(document.getElementById("readyDateFilter")?.value?1:0)+(customerLocationConsent?1:0);const badge=document.getElementById("filterCount");if(badge){badge.hidden=count===0;badge.textContent=String(count);}}
+
+function enableNearbyFarmLocation(){customerLocationConsent=true;manualFarmArea="";document.getElementById("manualFarmArea").value="";document.getElementById("locationSummary").textContent="Location: Nearby farms";updateFilterCount();const note=document.getElementById("locationNote");note.hidden=false;note.textContent="Your location is used in this browser only and is not saved by Jinna Farms.";loadProducts();}
+function applyManualFarmArea(){manualFarmArea=(document.getElementById("manualFarmArea")?.value||"").trim();customerLocationConsent=false;document.getElementById("locationSummary").textContent=manualFarmArea?"Location: "+manualFarmArea:"Location: Not selected";updateFilterCount();const note=document.getElementById("locationNote");note.hidden=!manualFarmArea;note.textContent=manualFarmArea?"Showing farms matching your town or PIN.":"Enter a town or PIN code.";loadProducts();}
+function applyReadyDateFilter(){const el=document.getElementById("readyDateFilter");const today=localDateString(new Date());if(el){el.min=today;if(el.value&&el.value<today){el.value="";alert("Past dates cannot be selected. / கடந்த தேதியைத் தேர்வு செய்ய முடியாது.");}}updateFilterCount();loadProducts();}
+function clearReadyDateFilter(){const el=document.getElementById("readyDateFilter");if(el)el.value="";updateFilterCount();loadProducts();}
 function localDateString(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");}
 function prebookingOpenDate(readyDate){if(!readyDate)return localDateString(new Date());const d=new Date(readyDate+"T00:00:00");if(!Number.isFinite(d.getTime()))return localDateString(new Date());d.setDate(d.getDate()-2);return localDateString(d);}
 function getCustomerCoordinates(){
