@@ -254,7 +254,7 @@ async function loadProducts() {
 
   let query = db
     .from("products")
-    .select("id, farmer_id, seller_profile_id, seller_type, product_name, category, price_per_kg, base_price, customer_price, platform_margin, quantity_kg, harvest_date, ready_date, photo_url, price_unit, quantity_value, quantity_unit, availability_status, minimum_order_quantity, minimum_order_unit, product_attributes, animal_details")
+    .select("id, farmer_id, seller_profile_id, seller_type, product_name, description, category, price_per_kg, base_price, customer_price, platform_margin, quantity_kg, harvest_date, ready_date, photo_url, price_unit, quantity_value, quantity_unit, availability_status, minimum_order_quantity, minimum_order_unit, product_attributes, animal_details")
     .eq("status", "approved");
 
   if (selectedCategory) {
@@ -501,6 +501,10 @@ async function loadProducts() {
       if(product.photo_url){const detailImage=document.createElement("img");detailImage.src=product.photo_url;detailImage.alt=product.product_name;modal.appendChild(detailImage);}
       const detailName=document.createElement("h2");detailName.textContent=product.product_name;modal.appendChild(detailName);
       [farmerInfo,ratingInfo,category,price,quantity,minOrder,harvest].forEach(el=>modal.appendChild(el.cloneNode(true)));
+      if(product.description){const detailDescription=document.createElement("p");detailDescription.textContent=product.description;modal.appendChild(detailDescription);}
+      const details={...(product.product_attributes||{}),...(product.animal_details||{})};
+      const detailLabels={variety:"Variety",organic:"Organic",freshness:"Freshness",ripeness:"Ripeness",grain_type:"Grain type",quality_grade:"Quality grade",pulse_type:"Pulse type",size:"Size",product_form:"Product form",source:"Source",purity:"Purity",egg_type:"Egg type",dairy_type:"Dairy type",fat_content:"Fat content",expiry_date:"Expiry date",spice_form:"Form",origin:"Origin",meat_type:"Meat type",cut_type:"Cut type",brand:"Brand",pack_size:"Pack size",dietary:"Dietary",product_type:"Product type",animal_type:"Animal",breed:"Breed",age:"Age",gender:"Gender",weight_kg:"Weight (kg)",milk_or_egg_details:"Milk / egg details",vaccination_health:"Vaccination / health"};
+      Object.entries(details).forEach(([key,value])=>{if(value===null||value===undefined||value===""||["seller_type","minimum_order_quantity","minimum_order_unit","sale_only"].includes(key))return;const line=document.createElement("p");line.textContent=(detailLabels[key]||key.replace(/_/g," "))+": "+String(value);modal.appendChild(line);});
       const actionArea=document.createElement("div");actionArea.style.cssText="display:grid;gap:8px;margin-top:16px";
       [bookButton,cartButton,wishButton].forEach(btn=>{const clone=btn.cloneNode(true);clone.onclick=btn.onclick;clone.disabled=btn.disabled;actionArea.appendChild(clone);});
       modal.appendChild(actionArea);overlay.appendChild(modal);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});document.body.appendChild(overlay);
