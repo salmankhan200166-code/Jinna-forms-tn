@@ -129,7 +129,7 @@ if (!harvestPage.includes('id="readyDateFilter"')
   console.error("FAIL harvest pre-booking: ready-date filter, 2-day pre-booking window, past-date guard or customer inspection notice is incomplete.");
 }
 
-if (!farmerDashboard.includes(String.raw`!/^\\d{4}-\\d{2}-\\d{2}$/.test(readyDate)`)) {
+if (!farmerDashboard.includes(String.raw`!/^\d{4}-\d{2}-\d{2}$/.test(readyDate)`)) {
   failed = true;
   console.error("FAIL farmer product edits: ready date must use a valid YYYY-MM-DD pattern.");
 }
