@@ -349,7 +349,7 @@ async function loadProducts() {
   }else if(manualFarmArea){
     const needle=manualFarmArea.toLowerCase();
     const pinNeedle=manualFarmArea.replace(/\D/g,"");
-    data.forEach(p=>{const f=farmerMap.get(String(p.farmer_id));const textMatch=[f?.address,f?.village,f?.district].some(value=>value&&String(value).toLowerCase().includes(needle));const pinMatch=pinNeedle.length===6&&String(f?.pincode||"")===pinNeedle;p._manualMatch=!!(textMatch||pinMatch);});
+    data.forEach(p=>{const f=farmerMap.get(String(p.farmer_id)),s=sellerMap.get(String(p.seller_profile_id));const textMatch=[f?.village,f?.district,s?.village,s?.district].some(value=>value&&String(value).toLowerCase().includes(needle));const pinMatch=pinNeedle.length===6&&(String(f?.pincode||"")===pinNeedle||String(s?.pincode||"")===pinNeedle);p._manualMatch=!!(textMatch||pinMatch);});
     data.sort((a,b)=>Number(b._manualMatch)-Number(a._manualMatch));
   }
   const reservedMap = {};
