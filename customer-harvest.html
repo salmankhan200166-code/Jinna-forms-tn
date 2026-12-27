@@ -24,7 +24,24 @@ h2 {
   color: #28743b;
 }
 
-#products {max-width:900px;margin:auto}
+#products {max-width:1200px;margin:14px auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+#products .distance-heading{grid-column:1/-1}
+.product{min-width:0;background:#fff;padding:10px;margin:0;border:1px solid #e5ebdf;border-radius:13px;box-shadow:0 4px 15px #173b2109;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.product:hover{transform:translateY(-2px);box-shadow:0 8px 22px #173b2117}
+.product img{width:100%;height:145px;object-fit:cover;border-radius:9px}
+.product h3{font-size:14px;margin:8px 0 3px;line-height:1.35}
+.product p{font-size:12px;margin:3px 0;color:#5b6a5d}
+.product .product-card-price{font-size:14px;font-weight:800;color:#174d2b}
+.product .product-card-seller{font-size:11px;color:#718071}
+.product .product-card-open{font-size:11px;color:#26783d;font-weight:700;margin-top:6px}
+.product-detail-overlay{position:fixed;inset:0;background:#102016b8;z-index:99998;display:flex;align-items:center;justify-content:center;padding:14px}
+.product-detail-modal{background:#fff;width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:16px;padding:18px;color:#203326}
+.product-detail-modal img{width:100%;height:260px;object-fit:cover;border-radius:12px}
+.product-detail-modal h2{margin:12px 0;color:#174d2b}
+.product-detail-modal p{margin:7px 0;font-size:14px}
+.product-detail-close{float:right;border:0;background:#edf4e9;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}
+@media(max-width:900px){#products{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){#products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{padding:8px}.product img{height:118px}.product-detail-modal img{height:210px}}
 .distance-heading{font-weight:800;color:#174d2b;margin:24px 0 10px;padding:10px 13px;background:#e5efdf;border-radius:10px}
 .location-note{max-width:900px;margin:10px auto;padding:10px 13px;background:#fff;border:1px solid #dce7d8;border-radius:10px;font-size:13px;color:#526454}
 
@@ -50,7 +67,7 @@ h2 {
   border-radius: 8px;
 }
 
-.product h3 { color: #28743b; }
+.product h3 { color:#28743b;font-size:14px;margin:8px 0 3px }
 
 .message {
   text-align: center;
@@ -200,7 +217,7 @@ async function loadProducts() {
 
   let query = db
     .from("products")
-    .select("id, farmer_id, product_name, category, price_per_kg, base_price, customer_price, platform_margin, quantity_kg, harvest_date, ready_date, photo_url, price_unit, quantity_value, quantity_unit, availability_status")
+    .select("id, farmer_id, seller_profile_id, seller_type, product_name, category, price_per_kg, base_price, customer_price, platform_margin, quantity_kg, harvest_date, ready_date, photo_url, price_unit, quantity_value, quantity_unit, availability_status, minimum_order_quantity, minimum_order_unit, product_attributes, animal_details")
     .eq("status", "approved");
 
   if (selectedCategory) {
@@ -241,19 +258,22 @@ async function loadProducts() {
   }
 
   const farmerIds=[...new Set((data||[]).map(p=>p.farmer_id).filter(Boolean))];
-  let farmerMap=new Map(),ratingMap=new Map();
+  const sellerIds=[...new Set((data||[]).map(p=>p.seller_profile_id).filter(Boolean))];
+  let farmerMap=new Map(),ratingMap=new Map(),sellerMap=new Map();
+  const lookups=[];
   if(farmerIds.length){
-    const [farmersResult,reviewsResult]=await Promise.all([
-      publicDb.from("approved_farmers").select("id,farmer_name,address,profile_photo_url,farm_latitude,farm_longitude,village,district,pincode").in("id",farmerIds),
-      publicDb.from("reviews").select("farmer_id,rating").eq("status","visible").in("farmer_id",farmerIds)
-    ]);
-    if(!farmersResult.error)farmerMap=new Map((farmersResult.data||[]).map(f=>[String(f.id),f]));
-    if(!reviewsResult.error){
-      const totals=new Map();
-      (reviewsResult.data||[]).forEach(r=>{const key=String(r.farmer_id);const current=totals.get(key)||{sum:0,count:0};current.sum+=Number(r.rating)||0;current.count++;totals.set(key,current);});
-      ratingMap=totals;
-    }
+    lookups.push(publicDb.from("approved_farmers").select("id,farmer_name,profile_photo_url,farm_latitude,farm_longitude,village,district,pincode").in("id",farmerIds));
+    lookups.push(publicDb.from("reviews").select("farmer_id,rating").eq("status","visible").in("farmer_id",farmerIds));
   }
+  if(sellerIds.length)lookups.push(publicDb.from("seller_public_directory").select("id,seller_type,display_name,business_name,district,village,pincode,verified_seller").in("id",sellerIds));
+  const lookupResults=await Promise.all(lookups);
+  let lookupIndex=0;
+  if(farmerIds.length){
+    const farmersResult=lookupResults[lookupIndex++],reviewsResult=lookupResults[lookupIndex++];
+    if(!farmersResult.error)farmerMap=new Map((farmersResult.data||[]).map(f=>[String(f.id),f]));
+    if(!reviewsResult.error){const totals=new Map();(reviewsResult.data||[]).forEach(r=>{const key=String(r.farmer_id);const current=totals.get(key)||{sum:0,count:0};current.sum+=Number(r.rating)||0;current.count++;totals.set(key,current);});ratingMap=totals;}
+  }
+  if(sellerIds.length){const result=lookupResults[lookupIndex];if(!result.error)sellerMap=new Map((result.data||[]).map(s=>[String(s.id),s]));}
 
   let manualLocationFromFarmCluster=false;
   const manualMatchedFarmerIds=new Set();
@@ -347,9 +367,13 @@ async function loadProducts() {
     const name = document.createElement("h3");
     name.textContent = product.product_name;
     const farmer=farmerMap.get(String(product.farmer_id));
+    const seller=sellerMap.get(String(product.seller_profile_id));
+    const sellerLabel=({farmer:"Farmer",wholesale_shop:"Wholesale Shop",retail_shop:"Retail Shop",grocery_shop:"Grocery Shop"})[product.seller_type||seller?.seller_type]||"Farmer";
+    const publicSellerName=seller?.display_name||seller?.business_name||farmer?.farmer_name||"Verified seller";
     const farmerInfo=document.createElement("p");
-    farmerInfo.textContent="Farmer / விவசாயி: "+(farmer?.farmer_name||"Verified farmer");
-    if(farmer?.address)farmerInfo.textContent+=" · "+farmer.address;
+    farmerInfo.textContent=sellerLabel+": "+publicSellerName;
+    if(seller?.village||seller?.district)farmerInfo.textContent+=" · "+[seller.village,seller.district].filter(Boolean).join(", ");
+    else if(farmer?.village||farmer?.district)farmerInfo.textContent+=" · "+[farmer.village,farmer.district].filter(Boolean).join(", ");
     if(product._distanceKm!==null&&product._distanceKm!==undefined)farmerInfo.textContent+=" · "+product._distanceKm.toFixed(1)+" km away";
     const rating=ratingMap.get(String(product.farmer_id));
     const ratingInfo=document.createElement("p");
@@ -363,7 +387,7 @@ async function loadProducts() {
     const price = document.createElement("p");
     const customerUnitPrice = Number(product.customer_price || (Number(product.price_per_kg) * 1.10));
     const unitLabel = product.price_unit || "kg";
-    price.textContent = "Price / விலை: ₹" + customerUnitPrice.toFixed(2) + " / " + unitLabel + " (Jinna Farms 10% included)";
+    price.textContent = "Price / விலை: ₹" + customerUnitPrice.toFixed(2) + " / " + unitLabel + (product.seller_type==="farmer"?" (Jinna Farms 10% included)":"");price.className="product-card-price";
 
     const quantity = document.createElement("p");
     quantity.style.fontWeight = "bold";
@@ -418,19 +442,28 @@ async function loadProducts() {
       wishButton.textContent="♥ Saved / சேமிக்கப்பட்டது";
       wishButton.disabled=true;
     };
-    card.append(
-      name,
-      farmerInfo,
-      ratingInfo,
-      category,
-      price,
-      quantity,
-      harvest,
-      bookButton,
-      cartButton,
-      wishButton
-    );
-
+    const minOrder=document.createElement("p");
+    minOrder.textContent="Minimum order: "+(product.minimum_order_quantity||1)+" "+(product.minimum_order_unit||product.quantity_unit||"unit");
+    const cardName=name.cloneNode(true);cardName.className="product-card-name";
+    const cardSeller=farmerInfo.cloneNode(true);cardSeller.className="product-card-seller";
+    const cardPrice=price.cloneNode(true);
+    const openHint=document.createElement("p");openHint.className="product-card-open";openHint.textContent="View product details →";
+    card.setAttribute("role","button");card.tabIndex=0;card.setAttribute("aria-label","View details for "+product.product_name);
+    const openDetails=()=>{
+      const overlay=document.createElement("div");overlay.className="product-detail-overlay";
+      const modal=document.createElement("div");modal.className="product-detail-modal";
+      const close=document.createElement("button");close.className="product-detail-close";close.type="button";close.textContent="×";close.setAttribute("aria-label","Close details");close.onclick=()=>overlay.remove();
+      modal.appendChild(close);
+      if(product.photo_url){const detailImage=document.createElement("img");detailImage.src=product.photo_url;detailImage.alt=product.product_name;modal.appendChild(detailImage);}
+      const detailName=document.createElement("h2");detailName.textContent=product.product_name;modal.appendChild(detailName);
+      [farmerInfo,ratingInfo,category,price,quantity,minOrder,harvest].forEach(el=>modal.appendChild(el.cloneNode(true)));
+      const actionArea=document.createElement("div");actionArea.style.cssText="display:grid;gap:8px;margin-top:16px";
+      [bookButton,cartButton,wishButton].forEach(btn=>{const clone=btn.cloneNode(true);clone.onclick=btn.onclick;clone.disabled=btn.disabled;actionArea.appendChild(clone);});
+      modal.appendChild(actionArea);overlay.appendChild(modal);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});document.body.appendChild(overlay);
+      close.focus();
+    };
+    card.onclick=openDetails;card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDetails();}};
+    card.append(cardName,cardPrice,cardSeller,openHint);
     container.appendChild(card);
   });
   const requestedBookId=params.get("book");
