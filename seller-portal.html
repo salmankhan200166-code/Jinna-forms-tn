@@ -117,5 +117,6 @@ function applySellerLanguage(){const tamil=currentLanguage==="ta";document.docum
 $("langToggle").onclick=()=>{currentLanguage=currentLanguage==="ta"?"en":"ta";localStorage.setItem(languageKey,currentLanguage);applySellerLanguage()};
 const savedTheme=localStorage.getItem(themeKey)||"light";document.documentElement.dataset.jfTheme=savedTheme;$("themeToggle").textContent=savedTheme==="dark"?"☀️ Theme":"🌙 Theme";$("themeToggle").onclick=()=>{const next=document.documentElement.dataset.jfTheme==="dark"?"light":"dark";document.documentElement.dataset.jfTheme=next;localStorage.setItem(themeKey,next);$("themeToggle").textContent=next==="dark"?"☀️ Theme":"🌙 Theme"};
 applySellerLanguage();
+new MutationObserver(()=>applySellerLanguage()).observe(document.body,{childList:true,subtree:true});
 </script>
 </body></html>
