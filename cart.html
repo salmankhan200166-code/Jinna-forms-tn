@@ -35,7 +35,7 @@ async function renderCart(){
   if(p.photo_url){const img=document.createElement("img");img.src=p.photo_url;img.alt=p.product_name;img.loading="lazy";card.appendChild(img);}
   const body=document.createElement("div");body.style.flex="1";
   const name=document.createElement("h3");name.textContent=p.product_name;
-  const unit=p.price_unit||p.quantity_unit||"kg",unitPrice=Number(p.customer_price||p.price_per_kg||0);
+  const unit=p.price_unit||p.quantity_unit||"kg",basePrice=Number(p.price_per_kg||0),unitPrice=Number(p.customer_price||(basePrice*1.10));
   const detail=document.createElement("p");detail.className="muted";detail.textContent=(p.category||"")+" · ₹"+unitPrice.toFixed(2)+" / "+unit+" · Ready: "+(p.ready_date||p.harvest_date||"-");
   const available=Math.max(0,(Number(p.quantity_kg)||0)-(reservedMap.get(String(p.id))||0));
   let qty=Math.max(0.1,Number(item.quantity)||1);
