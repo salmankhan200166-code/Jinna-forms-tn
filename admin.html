@@ -203,6 +203,7 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 </button>
 <button class="menu-card" onclick="showPanel('vehiclesPanel')"><span class="menu-icon">🚐</span><strong>Vehicle Verification</strong><small>வாகனச் சரிபார்ப்பு</small></button><button class="menu-card" onclick="showPanel('reportsPanel')"><span class="menu-icon">📊</span><strong>Reports & Analytics</strong><small>விற்பனை மற்றும் அறிக்கைகள்</small></button><button class="menu-card" onclick="showPanel('reviewsPanel')"><span class="menu-icon">⭐</span><strong>Customer Reviews</strong><small>மதிப்பீடுகள்</small></button><button class="menu-card" onclick="showPanel('supportTicketsPanel')">
 <span class="menu-icon">🎧</span><strong>Support Tickets</strong><small>வாடிக்கையாளர் உதவி கோரிக்கைகள்</small></button>
+<button class="menu-card" onclick="showPanel('sellerProfilesPanel')"><span class="menu-icon">🏪</span><strong>Seller Businesses</strong><small>Farmer · Wholesale · Retail · Grocery approvals</small></button>
 <button class="menu-card" onclick="showPanel('customersPanel')">
 <span class="menu-icon">👥</span>
 <strong>Customers</strong>
@@ -253,6 +254,11 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd8ca;border-radiu
 </div>
 <div id="farmers">Loading... / ஏற்றப்படுகிறது...</div>
 <button class="refresh-btn" onclick="loadFarmers()">Refresh Farmers / விவசாயிகளைப் புதுப்பி</button>
+</div>
+
+<div id="sellerProfilesPanel" class="panel" hidden>
+<div class="panel-top"><h2>🏪 Seller Businesses</h2><button class="back-btn" onclick="showPanel('homePanel')">← Back</button></div>
+<div id="sellerProfiles">Loading…</div><button class="refresh-btn" onclick="loadSellerProfiles()">Refresh Sellers</button>
 </div>
 
 <div id="farmerProfilePanel" class="panel" hidden>
@@ -531,7 +537,7 @@ showPanel("recordDetailPanel");
 }
 
 function showPanel(panelId,addHistory=true){
-["homePanel","stockPanel","bookingsPanel","farmersPanel","farmerProfilePanel","productsPanel","productChangeRequestsPanel","offersPanel","siteSettingsPanel","helpVideosPanel","auditLogsPanel","feeNegotiationsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","customerLoginAlertsPanel","recordDetailPanel","referralsPanel"].forEach(id=>{
+["homePanel","stockPanel","bookingsPanel","farmersPanel","sellerProfilesPanel","farmerProfilePanel","productsPanel","productChangeRequestsPanel","offersPanel","siteSettingsPanel","helpVideosPanel","auditLogsPanel","feeNegotiationsPanel","deliveryPartnersPanel","deliveryPartnerProfilePanel","vehiclesPanel","reportsPanel","reviewsPanel","supportTicketsPanel","transportCompaniesPanel","customersPanel","customerLoginAlertsPanel","recordDetailPanel","referralsPanel"].forEach(id=>{
 document.getElementById(id).hidden=(id!==panelId);
 });
 if(addHistory){
@@ -541,6 +547,7 @@ const panelLoaders={
 "stockPanel":loadStockSummary,
 "bookingsPanel":loadBookings,
 "farmersPanel":loadFarmers,
+"sellerProfilesPanel":loadSellerProfiles,
 "productsPanel":loadProducts,
 "deliveryPartnersPanel":loadDeliveryPartners,
 "transportCompaniesPanel":loadTransportCompanies,
@@ -826,6 +833,36 @@ const {data}=await db.from("Farmer")
 .eq("id",id).maybeSingle();
 if(data)openFarmerProfile(data);
 else showPanel("farmersPanel");
+}
+
+async function loadSellerProfiles(){
+ const list=document.getElementById("sellerProfiles");list.textContent="Loading seller registrations…";
+ const {data,error}=await db.from("seller_profiles").select("id,seller_type,display_name,business_name,legal_name,mobile,email,address,district,village,pincode,status,verified_seller,created_at").order("created_at",{ascending:false});
+ if(error){list.textContent="Could not load seller registrations: "+error.message;return;}
+ list.replaceChildren();
+ if(!data||!data.length){list.textContent="No seller registrations yet.";return;}
+ data.forEach(s=>{
+  const card=document.createElement("div");card.className="farmer-card";
+  const info=document.createElement("div");
+  const title=document.createElement("div");title.className="farmer-card-name";title.textContent=(s.business_name||s.display_name)+" · "+({farmer:"Farmer",wholesale_shop:"Wholesale Shop",retail_shop:"Retail Shop",grocery_shop:"Grocery / Maligai Shop"}[s.seller_type]||s.seller_type);
+  const meta=document.createElement("div");meta.className="farmer-card-status";meta.textContent="Status: "+s.status+" · "+[s.village,s.district,s.pincode].filter(Boolean).join(", ");
+  const detail=document.createElement("p");detail.className="small";detail.textContent="Contact: "+(s.mobile||"-")+" · "+(s.email||"-")+" · Address: "+(s.address||"-");
+  info.append(title,meta,detail);card.appendChild(info);
+  const actions=document.createElement("div");actions.className="profile-actions";
+  if(adminRole==="owner"){
+   if(s.status!=="approved"){const approve=document.createElement("button");approve.textContent="Approve & Verify";approve.onclick=()=>updateSellerProfileStatus(s.id,"approved");actions.appendChild(approve);}
+   if(s.status!=="rejected"){const reject=document.createElement("button");reject.className="danger";reject.textContent="Reject";reject.onclick=()=>updateSellerProfileStatus(s.id,"rejected");actions.appendChild(reject);}
+   if(s.status==="approved"){const suspend=document.createElement("button");suspend.className="danger";suspend.textContent="Suspend";suspend.onclick=()=>updateSellerProfileStatus(s.id,"suspended");actions.appendChild(suspend);}
+  }else{const note=document.createElement("span");note.className="small";note.textContent="Owner approval required.";actions.appendChild(note);}
+  card.appendChild(actions);list.appendChild(card);
+ });
+}
+async function updateSellerProfileStatus(id,status){
+ if(adminRole!=="owner"){alert("Only the owner can approve seller businesses.");return;}
+ if(!confirm((status==="approved"?"Approve and verify":status==="rejected"?"Reject":"Suspend")+" this seller business?"))return;
+ const {error}=await db.from("seller_profiles").update({status,verified_seller:status==="approved",rejection_reason:status==="rejected"?"Not approved by Jinna Farms admin":null,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error){alert("Seller status update failed: "+error.message);return;}
+ await loadSellerProfiles();alert("Seller business status updated.");
 }
 
 async function loadDeliveryPartners(){
