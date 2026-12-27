@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123d27"><link rel="manifest" href="./manifest.webmanifest">
+<title>Seller Portal | Jinna Farms</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f0;color:#203326;font:15px Arial,sans-serif}.top{background:#123d27;color:#fff;padding:18px;text-align:center}.top a{color:#e5edda;text-decoration:none}.wrap{max-width:980px;margin:22px auto;padding:0 14px}.panel{background:#fff;border:1px solid #e1e9dc;border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 6px 24px #183c1b0b}h1,h2,h3{color:#174d2b;margin-top:0}.muted{color:#657568;font-size:13px;line-height:1.55}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:grid;gap:6px;margin-bottom:13px}.field label{font-weight:700;font-size:13px}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #ccd8c9;border-radius:9px;font:inherit;background:white}.btn{border:0;border-radius:9px;background:#26783d;color:#fff;padding:12px 17px;font-weight:700;cursor:pointer}.btn.secondary{background:#edf4e9;color:#174d2b}.btn:disabled{opacity:.55}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tabs button{border:1px solid #d6e2d2;background:#fff;color:#174d2b;padding:9px 12px;border-radius:9px;cursor:pointer}.tabs button.active{background:#174d2b;color:#fff}.hidden{display:none!important}.status{padding:12px;border-radius:10px;background:#f0f5ec;margin:12px 0}.seller-card{border:1px solid #e1e9dc;padding:14px;border-radius:12px;margin:8px 0;cursor:pointer}.seller-card.active{border-color:#26783d;background:#f3f8ef}.badge{font-size:11px;font-weight:700;background:#eaf2e4;color:#245d35;border-radius:30px;padding:4px 9px}.item{padding:12px 0;border-bottom:1px solid #edf0e9}.item:last-child{border:0}@media(max-width:620px){.grid{grid-template-columns:1fr}.panel{padding:17px}.wrap{margin:14px auto}}
+</style></head>
+<body>
+<header class="top"><h1 style="color:#e4efcf;margin:0 0 4px">🌾 Jinna Farms</h1><div>Seller Portal · Farmer · Wholesale · Retail · Grocery</div><p style="margin:9px 0 0"><a href="index.html">← Home</a></p></header>
+<main class="wrap">
+<section class="panel" id="authPanel">
+<h2>Seller Login / Create Account</h2><p class="muted">Use your email and password. No OTP is used in this Stage 1 seller portal.</p>
+<div class="tabs"><button id="loginTab" class="active" type="button">Login</button><button id="signupTab" type="button">Create account</button></div>
+<form id="authForm">
+<div class="field"><label for="email">Email</label><input id="email" type="email" required autocomplete="email"></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" required minlength="8" autocomplete="current-password"></div>
+<button class="btn" id="authSubmit">Login</button>
+</form><p id="authMessage" class="muted" role="status"></p>
+</section>
+<section class="panel hidden" id="appPanel">
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2 style="margin-bottom:3px">Seller Dashboard</h2><p class="muted" id="userLabel"></p></div><button class="btn secondary" id="logout" type="button">Log out</button></div>
+<div id="profileChooser"></div>
+<section id="newProfile" class="status hidden">
+<h3>Register a Seller Business</h3><p class="muted">Choose the business type. Each approved business gets its own tailored dashboard.</p>
+<form id="profileForm">
+<div class="grid">
+<div class="field"><label for="sellerType">Seller type</label><select id="sellerType" required><option value="">Choose</option><option value="farmer">Farmer</option><option value="wholesale_shop">Wholesale Shop</option><option value="retail_shop">Retail Shop</option><option value="grocery_shop">Grocery / Maligai Shop</option></select></div>
+<div class="field"><label for="displayName">Public display name</label><input id="displayName" required maxlength="100" placeholder="Name customers will see"></div>
+<div class="field"><label for="businessName">Business / Shop name</label><input id="businessName" maxlength="120"></div>
+<div class="field"><label for="mobile">Mobile number</label><input id="mobile" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required></div>
+<div class="field"><label for="district">District</label><input id="district" required></div>
+<div class="field"><label for="village">Town / Village</label><input id="village" required></div>
+<div class="field"><label for="pincode">PIN code</label><input id="pincode" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" required></div>
+<div class="field"><label for="address">Business address</label><input id="address" required></div>
+</div><button class="btn" type="submit" id="profileSubmit">Submit for admin review</button>
+</form></section>
+<div id="dashboard" class="hidden">
+<div class="status" id="sellerStatus"></div>
+<div class="tabs" id="dashTabs"><button type="button" data-tab="overview" class="active">Overview</button><button type="button" data-tab="products">Products & Stock</button><button type="button" data-tab="orders">Orders</button><button type="button" data-tab="profile">Business Profile</button></div>
+<section id="tab-overview" class="panel"><h3 id="dashTitle">Business Overview</h3><p class="muted" id="dashDescription"></p><div id="overviewContent"></div></section>
+<section id="tab-products" class="panel hidden"><h3>Products & Stock</h3><p class="muted">New products are sent to admin approval before customers can see them.</p>
+<form id="productForm">
+<div class="grid">
+<div class="field"><label for="productName">Product name</label><input id="productName" required maxlength="100"></div>
+<div class="field"><label for="category">Category</label><select id="category" required><option value="">Choose category</option><option>Vegetables</option><option>Fruits</option><option>Grains</option><option>Pulses</option><option>Coconut</option><option>Eggs</option><option>Dairy</option><option>Meat & Poultry</option><option>Live Animals & Livestock</option><option>Grocery</option><option>Other Farm Products</option></select></div>
+<div class="field"><label for="price">Selling price (₹)</label><input id="price" type="number" min="0.01" step="0.01" required></div>
+<div class="field"><label for="priceUnit">Price unit</label><select id="priceUnit"><option value="kg">per kg</option><option value="piece">per piece</option><option value="pack">per pack</option><option value="litre">per litre</option><option value="dozen">per dozen</option><option value="animal">per animal</option></select></div>
+<div class="field"><label for="stock">Available stock</label><input id="stock" type="number" min="0.001" step="0.001" required></div>
+<div class="field"><label for="stockUnit">Stock unit</label><select id="stockUnit"><option value="kg">kg</option><option value="piece">piece</option><option value="pack">pack</option><option value="litre">litre</option><option value="dozen">dozen</option><option value="animal">animal</option></select></div>
+<div class="field"><label for="minimumQty">Minimum order quantity</label><input id="minimumQty" type="number" min="0.001" step="0.001" value="1" required></div>
+<div class="field"><label for="readyDate">Ready / available date</label><input id="readyDate" type="date"></div>
+<div class="field"><label for="photo">Product photo</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
+</div>
+<div id="animalFields" class="status hidden"><h3>Animal details</h3><div class="grid">
+<div class="field"><label for="animalType">Animal</label><select id="animalType"><option value="">Choose</option><option>Goat</option><option>Cow</option><option>Chicken</option><option>Dog</option><option>Cat</option></select></div>
+<div class="field"><label for="breed">Breed</label><input id="breed"></div>
+<div class="field"><label for="age">Age</label><input id="age" placeholder="e.g. 8 months"></div>
+<div class="field"><label for="gender">Gender</label><select id="gender"><option value="">Choose</option><option>Male</option><option>Female</option></select></div>
+<div class="field"><label for="weight">Weight (kg)</label><input id="weight" type="number" min="0" step="0.1"></div>
+<div class="field"><label for="capacity">Milk capacity / Egg laying details</label><input id="capacity"></div>
+<div class="field"><label for="vaccination">Vaccination / health details</label><input id="vaccination"></div>
+</div><p class="muted">Live animal listings are subject to applicable animal welfare, veterinary, sale and transport requirements. Dogs and cats are sale listings only; adoption is not offered.</p></div>
+<div class="field"><label for="description">Description</label><textarea id="description" rows="3" maxlength="1000"></textarea></div>
+<button class="btn" id="productSubmit" type="submit">Submit product for approval</button>
+</form><h3 style="margin-top:22px">My Products</h3><div id="myProducts" class="muted">Choose an approved seller profile to load products.</div></section>
+<section id="tab-orders" class="panel hidden"><h3>My Orders</h3><div id="myOrders" class="muted">Orders linked to this seller will appear here.</div></section>
+<section id="tab-profile" class="panel hidden"><h3>Business Profile</h3><div id="profileDetails"></div></section>
+</div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://kjjhvpcpkswrrsfgtifp.supabase.co",SUPABASE_KEY="sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);let mode="login",user=null,profiles=[],active=null;
+function msg(id,s){$(id).textContent=s}
+function escapeText(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function switchMode(m){mode=m;$("loginTab").classList.toggle("active",m==="login");$("signupTab").classList.toggle("active",m==="signup");$("authSubmit").textContent=m==="login"?"Login":"Create account";$("password").autocomplete=m==="login"?"current-password":"new-password"}
+$("loginTab").onclick=()=>switchMode("login");$("signupTab").onclick=()=>switchMode("signup");
+$("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;msg("authMessage","Please wait…");try{const email=$("email").value.trim().toLowerCase(),password=$("password").value;let r;if(mode==="signup"){r=await db.auth.signUp({email,password});if(r.error)throw r.error;if(!r.data.session){msg("authMessage","Account created. If email confirmation is enabled, confirm using the email link, then return and log in. No OTP is used.");return;}user=r.data.user;}else{r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;user=r.data.user;}await showApp()}catch(err){msg("authMessage",err.message)}finally{$("authSubmit").disabled=false}};
+$("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
+async function showApp(){if(!user){const r=await db.auth.getUser();user=r.data.user}if(!user)return;$("authPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");msg("userLabel",user.email||"Signed in");await loadProfiles()}
+async function loadProfiles(){const r=await db.from("seller_profiles").select("id,seller_type,display_name,business_name,district,village,pincode,status,verified_seller,mobile,address").eq("auth_user_id",user.id).order("created_at",{ascending:false});if(r.error){msg("userLabel","Profile loading error: "+r.error.message);return}profiles=r.data||[];const box=$("profileChooser");box.replaceChildren();if(!profiles.length){$("newProfile").classList.remove("hidden");$("dashboard").classList.add("hidden");return}$("newProfile").classList.remove("hidden");profiles.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="seller-card";b.innerHTML="<b>"+escapeText(p.display_name)+"</b> · "+escapeText(label(p.seller_type))+"<br><span class='muted'>"+escapeText(p.status)+"</span>";b.onclick=()=>selectProfile(p);box.appendChild(b)});selectProfile(profiles[0])}
+function label(t){return ({farmer:"Farmer",wholesale_shop:"Wholesale Shop",retail_shop:"Retail Shop",grocery_shop:"Grocery / Maligai Shop"})[t]||t}
+function selectProfile(p){active=p;$("dashboard").classList.remove("hidden");$("sellerStatus").textContent="Status: "+p.status+(p.verified_seller?" · Verified seller":"");$("dashTitle").textContent=label(p.seller_type)+" Dashboard";const desc={farmer:"Manage farm produce, harvest readiness and bulk enquiries.",wholesale_shop:"Manage wholesale stock, bulk minimum quantities and retailer orders.",retail_shop:"Manage customer-facing products, retail prices and small-quantity orders.",grocery_shop:"Manage grocery inventory, pack sizes, stock availability and customer orders."};msg("dashDescription",desc[p.seller_type]);$("overviewContent").textContent=p.status==="approved"?"Your business is approved. You can manage your listings and orders.":"Your registration is waiting for Jinna Farms admin review. Product listing will open after approval.";const d=$("profileDetails");d.innerHTML="<p><b>Business:</b> "+escapeText(p.business_name||p.display_name)+"</p><p><b>Seller type:</b> "+escapeText(label(p.seller_type))+"</p><p><b>Location:</b> "+escapeText([p.village,p.district,p.pincode].filter(Boolean).join(", "))+"</p><p><b>Status:</b> "+escapeText(p.status)+"</p>";$("productSubmit").disabled=p.status!=="approved"||!p.verified_seller;loadProducts();loadOrders();document.querySelectorAll(".seller-card").forEach(x=>x.classList.remove("active"))}
+$("profileForm").onsubmit=async e=>{e.preventDefault();if(!user)return;const btn=$("profileSubmit");btn.disabled=true;try{const payload={auth_user_id:user.id,seller_type:$("sellerType").value,display_name:$("displayName").value.trim(),business_name:$("businessName").value.trim()||null,mobile:$("mobile").value.trim(),email:user.email,address:$("address").value.trim(),district:$("district").value.trim(),village:$("village").value.trim(),pincode:$("pincode").value.trim(),status:"pending",verified_seller:false};const r=await db.from("seller_profiles").insert(payload).select("id").single();if(r.error)throw r.error;$("profileForm").reset();await loadProfiles();alert("Seller registration submitted for admin review.")}catch(err){alert("Registration failed: "+err.message)}finally{btn.disabled=false}};
+document.querySelectorAll("#dashTabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#dashTabs button").forEach(x=>x.classList.toggle("active",x===b));["overview","products","orders","profile"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab))});
+$("category").onchange=()=>{$("animalFields").classList.toggle("hidden",$("category").value!=="Live Animals & Livestock")};
+$("productForm").onsubmit=async e=>{e.preventDefault();if(!active||active.status!=="approved"||!active.verified_seller){alert("Your seller account must be approved and verified before listing products.");return}const btn=$("productSubmit");btn.disabled=true;try{let photoUrl=null;const file=$("photo").files[0];if(file){if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>15*1024*1024)throw new Error("Upload a JPG, PNG or WEBP image up to 15 MB.");const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";const path="seller-products/"+user.id+"/"+Date.now()+"."+ext;const up=await db.storage.from("product_photos").upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;photoUrl=db.storage.from("product_photos").getPublicUrl(path).data.publicUrl}const price=Number($("price").value),qty=Number($("stock").value),min=Number($("minimumQty").value),unit=$("priceUnit").value,stockUnit=$("stockUnit").value;if(min>qty)throw new Error("Minimum order quantity cannot exceed available stock.");const animal=$("category").value==="Live Animals & Livestock";const animalDetails=animal?{animal_type:$("animalType").value,breed:$("breed").value.trim(),age:$("age").value.trim(),gender:$("gender").value,weight_kg:$("weight").value?Number($("weight").value):null,milk_or_egg_details:$("capacity").value.trim(),vaccination_health:$("vaccination").value.trim(),sale_only:true}:{};if(animal&&!animalDetails.animal_type)throw new Error("Select the animal type.");const payload={seller_profile_id:active.id,seller_type:active.seller_type,farmer_id:active.seller_type==="farmer"?active.farmer_id:null,product_name:$("productName").value.trim(),category:$("category").value,description:$("description").value.trim(),base_price:price,customer_price:price,platform_margin:0,price_per_kg:price,price_unit:unit,quantity_value:qty,quantity_unit:stockUnit,quantity_kg:qty,ready_date:$("readyDate").value||null,harvest_date:$("readyDate").value||null,minimum_order_quantity:min,minimum_order_unit:stockUnit,photo_url:photoUrl,product_attributes:{seller_type:active.seller_type,minimum_order_quantity:min,minimum_order_unit:stockUnit},animal_details:animalDetails,status:"pending",availability_status:"available"};const r=await db.from("products").insert(payload);if(r.error)throw r.error;$("productForm").reset();$("minimumQty").value="1";$("animalFields").classList.add("hidden");alert("Product submitted for admin approval.");await loadProducts()}catch(err){alert("Product upload failed: "+err.message)}finally{btn.disabled=false}};
+async function loadProducts(){if(!active)return;const box=$("myProducts");const r=await db.from("products").select("id,product_name,category,status,base_price,price_unit,quantity_value,quantity_unit,minimum_order_quantity,ready_date").eq("seller_profile_id",active.id).order("created_at",{ascending:false}).limit(50);if(r.error){box.textContent=r.error.message;return}box.replaceChildren();if(!r.data?.length){box.textContent="No products listed yet.";return}r.data.forEach(p=>{const el=document.createElement("div");el.className="item";el.textContent=p.product_name+" · ₹"+p.base_price+"/"+p.price_unit+" · Stock "+p.quantity_value+" "+p.quantity_unit+" · Min "+(p.minimum_order_quantity||1)+" · "+p.status;box.appendChild(el)})}
+async function loadOrders(){if(!active)return;const box=$("myOrders");const r=await db.from("booking").select("id,product_id,quantity_value,quantity_unit,total_amount,booking_status,created_at").eq("seller_profile_id",active.id).order("created_at",{ascending:false}).limit(50);if(r.error){box.textContent="Order workflow will be enabled after multi-seller checkout integration.";return}box.replaceChildren();if(!r.data?.length){box.textContent="No orders yet.";return}r.data.forEach(o=>{const el=document.createElement("div");el.className="item";el.textContent="Order #"+o.id+" · "+o.quantity_value+" "+o.quantity_unit+" · ₹"+o.total_amount+" · "+o.booking_status;box.appendChild(el)})}
+db.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;showApp()}});
+</script>
+</body></html>
