@@ -198,6 +198,7 @@ function renderCategoryFilterControls(category){
  const title=document.createElement("div");title.className="filter-field";const heading=document.createElement("b");heading.textContent=category?category+" filters":"Seller & price filters";title.appendChild(heading);wrap.appendChild(title);
  const addField=(key,label,type,choices)=>{const box=document.createElement("div");box.className="filter-field";const lab=document.createElement("label");lab.textContent=label;const input=type==="select"||type.startsWith("select:")?document.createElement("select"):document.createElement("input");if(input.tagName==="SELECT"){const empty=document.createElement("option");empty.value="";empty.textContent="Any";input.appendChild(empty);(type.startsWith("select:")?type.slice(7):choices||"").split(",").filter(Boolean).forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;input.appendChild(o);});}else input.type=type;input.dataset.filterKey=key;input.value=categoryFilterValues[key]||"";lab.appendChild(input);box.appendChild(lab);wrap.appendChild(box);};
  addField("seller_type","Seller type","select:farmer,wholesale_shop,retail_shop,grocery_shop");
+ addField("verified_seller","Verified seller","select:Yes,No");
  addField("minPrice","Minimum price (₹)","number");addField("maxPrice","Maximum price (₹)","number");
  if(category==="Live Animals & Livestock"){addField("animal_type","Animal","select:Goat,Cow,Chicken,Dog,Cat");addField("breed","Breed","text");addField("gender","Gender","select:Male,Female");addField("minWeight","Minimum weight (kg)","number");addField("maxWeight","Maximum weight (kg)","number");addField("vaccinated","Vaccination","select:Yes,No");}
  else (categoryFilterSpecs[category]||[]).forEach(spec=>addField(spec[0],spec[1],spec[2],spec[3]));
@@ -207,13 +208,14 @@ function applyCategoryFilterData(data){
  const f=categoryFilterValues;if(!Object.values(f).some(v=>v!==""&&v!==null&&v!==undefined))return data;
  return data.filter(p=>{const attrs=p.product_attributes||{},animal=p.animal_details||{},price=Number(p.customer_price||p.base_price||p.price_per_kg)||0;
   if(f.seller_type&&String(p.seller_type||"farmer")!==f.seller_type)return false;
+  if(f.verified_seller){const verified=p.seller_profile_id?!!sellerMap.get(String(p.seller_profile_id))?.verified_seller:!!farmerMap.get(String(p.farmer_id));if((f.verified_seller==="Yes")!==verified)return false;}
   if(f.minPrice&&price<Number(f.minPrice))return false;if(f.maxPrice&&price>Number(f.maxPrice))return false;
   if(f.animal_type&&String(animal.animal_type||"").toLowerCase()!==f.animal_type.toLowerCase())return false;
   if(f.breed&&!String(animal.breed||"").toLowerCase().includes(f.breed.toLowerCase()))return false;
   if(f.gender&&String(animal.gender||"").toLowerCase()!==f.gender.toLowerCase())return false;
   if(f.minWeight&&Number(animal.weight_kg||0)<Number(f.minWeight))return false;if(f.maxWeight&&Number(animal.weight_kg||0)>Number(f.maxWeight))return false;
   if(f.vaccinated){const has=!!String(animal.vaccination_health||"").trim();if((f.vaccinated==="Yes")!==has)return false;}
-  for(const [key,value] of Object.entries(f)){if(!value||["seller_type","minPrice","maxPrice","animal_type","breed","gender","minWeight","maxWeight","vaccinated"].includes(key))continue;const actual=attrs[key];if(actual===undefined||!String(actual).toLowerCase().includes(String(value).toLowerCase()))return false;}
+  for(const [key,value] of Object.entries(f)){if(!value||["seller_type","verified_seller","minPrice","maxPrice","animal_type","breed","gender","minWeight","maxWeight","vaccinated"].includes(key))continue;const actual=attrs[key];if(actual===undefined||!String(actual).toLowerCase().includes(String(value).toLowerCase()))return false;}
   return true;
  });
 }
