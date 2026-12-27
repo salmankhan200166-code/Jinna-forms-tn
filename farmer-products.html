@@ -275,7 +275,7 @@ async function loadMyProducts(){const {data,error}=await db.from("products").sel
    const quantity=prompt("New total quantity ("+(p.quantity_unit||"kg")+"):",String(p.quantity_kg||p.quantity_value||""));if(quantity===null)return;
    const readyDate=prompt("New ready / harvest date (YYYY-MM-DD):",p.ready_date||"");if(readyDate===null)return;
    const base=Number(basePrice),qty=Number(quantity),today=new Date().toISOString().slice(0,10);
-   if(!productName.trim()||!category.trim()||!Number.isFinite(base)||base<=0||!Number.isFinite(qty)||qty<=0||!/^d{4}-d{2}-d{2}$/.test(readyDate)||readyDate<today){alert("Enter valid product details, positive price/quantity and a date from today onward.");return;}
+   if(!productName.trim()||!category.trim()||!Number.isFinite(base)||base<=0||!Number.isFinite(qty)||qty<=0||!/^\d{4}-\d{2}-\d{2}$/.test(readyDate)||readyDate<today){alert("Enter valid product details, positive price/quantity and a date from today onward.");return;}
    const changes={product_name:productName.trim(),category:category.trim(),description:description.trim(),base_price:base,quantity_kg:qty,ready_date:readyDate};
    const {error}=await db.from("product_change_requests").insert({product_id:p.id,farmer_id:farmerId,requested_changes:changes,status:"pending"});
    if(error){alert("Request failed: "+error.message);return;}
