@@ -112,6 +112,12 @@ if (!deliveryPartnerPage.includes('id="partnerRegisterForm"')
   console.error("FAIL Stage 1 delivery portal: partner/company registration, email login or manual no-OTP delivery workflow is incomplete.");
 }
 
+const cartPage = fs.readFileSync(path.join(root, "cart.html"), "utf8");
+if (!cartPage.includes("basePrice*1.10") || !cartPage.includes("p.customer_price")) {
+  failed = true;
+  console.error("FAIL cart pricing: fallback customer price must include the 10% platform margin.");
+}
+
 const harvestPage = fs.readFileSync(path.join(root, "customer-harvest.html"), "utf8");
 if (!harvestPage.includes('id="readyDateFilter"')
     || !harvestPage.includes("applyReadyDateFilter")
