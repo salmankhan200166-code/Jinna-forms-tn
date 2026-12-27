@@ -431,9 +431,13 @@ async function loadProducts() {
       "Category / வகை: " + product.category;
 
     const price = document.createElement("p");
-    const customerUnitPrice = Number(product.customer_price || (Number(product.price_per_kg) * 1.10));
-    const unitLabel = product.price_unit || "kg";
-    price.textContent = "Price / விலை: ₹" + customerUnitPrice.toFixed(2) + " / " + unitLabel + (product.seller_type==="farmer"?" (Jinna Farms 10% included)":"");price.className="product-card-price";
+    const rawCustomerPrice = product.customer_price ?? product.base_price ?? product.price_per_kg;
+    const customerUnitPrice = Number(rawCustomerPrice);
+    const unitLabel = product.price_unit || product.quantity_unit || "kg";
+    price.textContent = Number.isFinite(customerUnitPrice) && customerUnitPrice > 0
+      ? "Price / விலை: ₹" + customerUnitPrice.toFixed(2) + " / " + unitLabel
+      : "Price unavailable / விலை கிடைக்கவில்லை";
+    price.className = "product-card-price";
 
     const quantity = document.createElement("p");
     quantity.style.fontWeight = "bold";
