@@ -1534,8 +1534,12 @@ if(!data||data.length===0){
 list.textContent="No pending products / நிலுவையில் பொருட்கள் இல்லை.";
 return;
 }
+const sellerIds=[...new Set(data.map(p=>p.seller_profile_id).filter(Boolean))];
+const {data:sellerRows}=sellerIds.length?await db.from("seller_profiles").select("id,seller_type,display_name,business_name").in("id",sellerIds):{data:[]};
+const sellerMap=new Map((sellerRows||[]).map(s=>[String(s.id),s]));
 
 data.forEach(product=>{
+const seller=sellerMap.get(String(product.seller_profile_id));
 const item=document.createElement("div");
 item.className="item";
 
@@ -1544,7 +1548,8 @@ details.textContent=
 (product.product_name||"Product")+
 " | ₹"+product.price_per_kg+
 " | Quantity / அளவு: "+product.quantity_kg+" kg"+
-" | Harvest / அறுவடை: "+product.harvest_date;
+" | Harvest / அறுவடை: "+product.harvest_date+
+" | Seller / விற்பனையாளர்: "+(seller?.business_name||seller?.display_name||"Farmer ID "+(product.farmer_id||"-"));
 item.appendChild(details);
 const viewProduct=document.createElement("button");
 viewProduct.textContent="View Product Details / பொருள் விவரம் பார்க்க";
@@ -1553,6 +1558,7 @@ viewProduct.onclick=()=>openRecordDetails("🌾 "+(product.product_name||"Produc
 "Quantity / அளவு: "+(product.quantity_kg??"-")+" kg",
 "Harvest Date / அறுவடை தேதி: "+(product.harvest_date||"-"),
 "Status / நிலை: "+(product.status||"-"),
+"Seller / விற்பனையாளர்: "+(seller?.business_name||seller?.display_name||"Farmer ID "+(product.farmer_id||"-")),
 "Product ID / பொருள் எண்: "+product.id
 ],product.photo_url||null,"productsPanel",adminRole==="owner"?[
 {label:"Approve / அங்கீகரி",onClick:()=>updateProductStatus(product.id,"approved")},
