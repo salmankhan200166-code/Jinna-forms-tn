@@ -274,6 +274,12 @@ async function loadProducts() {
     return;
   }
 
+  const purchaseForSellerId=params.get("purchase_for_seller");
+  if(purchaseForSellerId){
+    data=(data||[]).filter(p=>p.seller_type==="farmer"||p.seller_type==="wholesale_shop"||(!p.seller_type&&!!p.farmer_id));
+    const introTitle=document.querySelector(".harvest-intro h1");if(introTitle)introTitle.textContent="Source Stock from Farmers & Wholesale Shops";
+    const introText=document.querySelector(".harvest-intro p");if(introText)introText.textContent="Bulk stock for your shop. Compare approved farmers and wholesale sellers.";
+  }
   const readyDateFilter=document.getElementById("readyDateFilter")?.value||"";
   if(readyDateFilter)data=(data||[]).filter(p=>(p.ready_date||p.harvest_date||"")===readyDateFilter);
   data=applyCategoryFilterData(data||[]);
@@ -739,6 +745,7 @@ async function bookProduct(product) {
       customer_user_id: currentUserId,
       product_id: product.id,
       farmer_id: product.farmer_id,
+      purchaser_seller_profile_id: new URLSearchParams(window.location.search).get("purchase_for_seller") || null,
       customer_name: name,
       customer_mobile: mobile,
       quantity_kg: qty,
