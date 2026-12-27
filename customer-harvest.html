@@ -463,6 +463,7 @@ async function loadProducts() {
     cartButton.onclick=async()=>{
       const {data:sessionData}=await db.auth.getSession();
       if(!sessionData.session){location.href="customer-login.html?returnTo="+encodeURIComponent(location.pathname+location.search);return;}
+      const purchaseSellerId=new URLSearchParams(window.location.search).get("purchase_for_seller");if(purchaseSellerId)localStorage.setItem("jinna-purchase-for-seller",purchaseSellerId);else localStorage.removeItem("jinna-purchase-for-seller");
       const key="jinna-farms-cart";let cart=[];
       try{cart=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(cart))cart=[];}catch(e){cart=[];}
       const id=String(product.id);
@@ -685,7 +686,7 @@ async function bookProduct(product) {
   $("bookingQty").max = available;
   $("bookingQty").placeholder="Minimum "+minimumOrder+" "+(product.minimum_order_unit||product.quantity_unit||"unit");
   const initialQuantity=Number(product.initial_quantity||new URLSearchParams(location.search).get("qty")||0);
-  if(Number.isFinite(initialQuantity)&&initialQuantity>0)$("bookingQty").value=Math.min(initialQuantity,available).toString();
+  if(Number.isFinite(initialQuantity)&&initialQuantity>0)$("bookingQty").value=Math.min(Math.max(initialQuantity,minimumOrder),available).toString();
 
   $("bookingQty").addEventListener("input", calculateAmount);
   $("advanceAmount").addEventListener("input", calculateAmount);
