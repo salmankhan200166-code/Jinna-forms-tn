@@ -628,7 +628,10 @@ async function bookProduct(product) {
     $("balanceAmount").value = (total - advance).toFixed(2);
   }
 
+  const minimumOrder=Number(product.minimum_order_quantity||0.1);
+  $("bookingQty").min=minimumOrder;
   $("bookingQty").max = available;
+  $("bookingQty").placeholder="Minimum "+minimumOrder+" "+(product.minimum_order_unit||product.quantity_unit||"unit");
   const initialQuantity=Number(product.initial_quantity||new URLSearchParams(location.search).get("qty")||0);
   if(Number.isFinite(initialQuantity)&&initialQuantity>0)$("bookingQty").value=Math.min(initialQuantity,available).toString();
 
@@ -659,8 +662,8 @@ async function bookProduct(product) {
       return;
     }
 
-    if (!Number.isFinite(qty) || qty <= 0 || qty > available) {
-      alert("Enter a valid quantity within available stock / மீதமுள்ள அளவுக்குள் சரியான அளவை உள்ளிடவும்");
+    if (!Number.isFinite(qty) || qty < minimumOrder || qty > available) {
+      alert("Enter at least the seller minimum order quantity and stay within available stock / விற்பனையாளர் நிர்ணயித்த குறைந்தபட்ச அளவுக்கு மேல் உள்ளிடவும்");
       return;
     }
 
