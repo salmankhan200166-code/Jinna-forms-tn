@@ -113,7 +113,7 @@ if (!deliveryPartnerPage.includes('id="partnerRegisterForm"')
 }
 
 const cartPage = fs.readFileSync(path.join(root, "cart.html"), "utf8");
-if (!cartPage.includes("basePrice*1.10") || !cartPage.includes("p.customer_price")) {
+if (!cartPage.includes("basePrice*1.10") || !cartPage.includes("p.customer_price") || !cartPage.includes("Jinna Farms 10% included")) {
   failed = true;
   console.error("FAIL cart pricing: fallback customer price must include the 10% platform margin.");
 }
