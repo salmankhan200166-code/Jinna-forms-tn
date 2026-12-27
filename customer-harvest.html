@@ -172,6 +172,8 @@ const publicDb = window.supabase.createClient(
 
 let manualFarmArea="";
 let customerLocationConsent=false;
+let categoryFilterValues={};
+let farmerMap=new Map(),sellerMap=new Map();
 function toggleFilterPanel(force){const panel=document.getElementById("filterPanel"),button=document.getElementById("filterToggle");const open=typeof force==="boolean"?force:panel.hidden;panel.hidden=!open;button.setAttribute("aria-expanded",String(open));}
 function clearAllFilters(){manualFarmArea="";customerLocationConsent=false;categoryFilterValues={};const area=document.getElementById("manualFarmArea"),date=document.getElementById("readyDateFilter");if(area)area.value="";if(date)date.value="";const summary=document.getElementById("locationSummary");if(summary)summary.textContent="Location: Not selected";const note=document.getElementById("locationNote");if(note){note.hidden=true;note.textContent="";}updateFilterCount();loadProducts();}
 function updateFilterCount(){const count=(manualFarmArea?1:0)+(document.getElementById("readyDateFilter")?.value?1:0)+(customerLocationConsent?1:0)+Object.values(categoryFilterValues).filter(v=>v!==""&&v!==null&&v!==undefined).length;const badge=document.getElementById("filterCount");if(badge){badge.hidden=count===0;badge.textContent=String(count);}}
@@ -302,7 +304,8 @@ async function loadProducts() {
 
   const farmerIds=[...new Set((data||[]).map(p=>p.farmer_id).filter(Boolean))];
   const sellerIds=[...new Set((data||[]).map(p=>p.seller_profile_id).filter(Boolean))];
-  let farmerMap=new Map(),ratingMap=new Map(),sellerMap=new Map();
+  let ratingMap=new Map();
+  farmerMap=new Map();sellerMap=new Map();
   const lookups=[];
   if(farmerIds.length){
     lookups.push(publicDb.from("approved_farmers").select("id,farmer_name,profile_photo_url,farm_latitude,farm_longitude,village,district,pincode").in("id",farmerIds));
