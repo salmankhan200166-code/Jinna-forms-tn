@@ -112,6 +112,14 @@ if (!deliveryPartnerPage.includes('id="partnerRegisterForm"')
   console.error("FAIL Stage 1 delivery portal: partner/company registration, email login or manual no-OTP delivery workflow is incomplete.");
 }
 
+if (!farmerDashboard.includes('const redirectTo="https://salmankhan200166-code.github.io/Jinna-forms-tn/farmer-products.html";')
+    || !farmerDashboard.includes("db.auth.resetPasswordForEmail(email,{redirectTo})")
+    || !farmerDashboard.includes('onAuthStateChange')
+    || !farmerDashboard.includes('event==="PASSWORD_RECOVERY"')) {
+  failed = true;
+  console.error("FAIL farmer password recovery: reset email must return to the deployed farmer login and show the new-password form.");
+}
+
 const cartPage = fs.readFileSync(path.join(root, "cart.html"), "utf8");
 if (!cartPage.includes("basePrice*1.10") || !cartPage.includes("p.customer_price") || !cartPage.includes("Jinna Farms 10% included")) {
   failed = true;
