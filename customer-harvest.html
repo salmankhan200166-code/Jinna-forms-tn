@@ -145,6 +145,7 @@ body{padding:0;background:#f6f8f2;color:#203629;font-family:"DM Sans",Arial,sans
     <div class="filter-field"><label for="manualFarmArea">Town / PIN code</label><div class="inline-field"><input id="manualFarmArea" type="text" maxlength="80" placeholder="Enter town or 6-digit PIN"><button type="button" onclick="applyManualFarmArea()">Apply</button></div><small>Matches farmers' saved town, address or PIN.</small></div>
     <div class="filter-field"><label for="readyDateFilter">Ready / harvest date</label><div class="inline-field"><input id="readyDateFilter" type="date"><button type="button" onclick="applyReadyDateFilter()">Apply</button></div><small>Pre-booking opens 2 days before harvest. Past dates are unavailable.</small></div>
    </div>
+   <section id="categorySpecificFilters" class="filter-grid" style="margin-top:12px" aria-label="Category-specific filters"></section>
    <div class="filter-actions"><button type="button" class="nearby-button" id="enableNearbyLocation" onclick="enableNearbyFarmLocation()">📍 Use my location</button><button type="button" class="clear-filter" onclick="clearAllFilters()">Clear all filters</button></div>
    <p id="locationNote" class="location-note" hidden></p>
   </div>
@@ -175,9 +176,47 @@ const publicDb = window.supabase.createClient(
 let manualFarmArea="";
 let customerLocationConsent=false;
 function toggleFilterPanel(force){const panel=document.getElementById("filterPanel"),button=document.getElementById("filterToggle");const open=typeof force==="boolean"?force:panel.hidden;panel.hidden=!open;button.setAttribute("aria-expanded",String(open));}
-function clearAllFilters(){manualFarmArea="";customerLocationConsent=false;const area=document.getElementById("manualFarmArea"),date=document.getElementById("readyDateFilter");if(area)area.value="";if(date)date.value="";const summary=document.getElementById("locationSummary");if(summary)summary.textContent="Location: Not selected";const note=document.getElementById("locationNote");if(note){note.hidden=true;note.textContent="";}updateFilterCount();loadProducts();}
-function updateFilterCount(){const count=(manualFarmArea?1:0)+(document.getElementById("readyDateFilter")?.value?1:0)+(customerLocationConsent?1:0);const badge=document.getElementById("filterCount");if(badge){badge.hidden=count===0;badge.textContent=String(count);}}
+function clearAllFilters(){manualFarmArea="";customerLocationConsent=false;categoryFilterValues={};const area=document.getElementById("manualFarmArea"),date=document.getElementById("readyDateFilter");if(area)area.value="";if(date)date.value="";const summary=document.getElementById("locationSummary");if(summary)summary.textContent="Location: Not selected";const note=document.getElementById("locationNote");if(note){note.hidden=true;note.textContent="";}updateFilterCount();loadProducts();}
+function updateFilterCount(){const count=(manualFarmArea?1:0)+(document.getElementById("readyDateFilter")?.value?1:0)+(customerLocationConsent?1:0)+Object.values(categoryFilterValues).filter(v=>v!==""&&v!==null&&v!==undefined).length;const badge=document.getElementById("filterCount");if(badge){badge.hidden=count===0;badge.textContent=String(count);}}
 
+const categoryFilterSpecs={
+ "Vegetables":[["variety","Variety","text"],["organic","Organic","select:Yes,No"],["freshness","Freshness","select:Harvested today,1 day,2 days,3+ days"]],
+ "Fruits":[["variety","Variety","text"],["ripeness","Ripeness","select:Raw,Half ripe,Ripe"],["organic","Organic","select:Yes,No"]],
+ "Grains":[["variety","Variety","text"],["grain_type","Grain type","text"],["quality_grade","Quality grade","select:Standard,Premium"]],
+ "Pulses":[["variety","Variety","text"],["pulse_type","Pulse type","text"],["organic","Organic","select:Yes,No"]],
+ "Coconut":[["size","Size","select:Small,Medium,Large"],["product_form","Product form","select:Whole,Kernel,Oil,Other"]],
+ "Honey":[["source","Source","text"],["purity","Purity","select:Raw,Filtered"]],
+ "Eggs":[["egg_type","Egg type","select:Country,Commercial,Duck,Quail"],["size","Egg size","select:Small,Medium,Large"]],
+ "Dairy":[["dairy_type","Dairy type","select:Cow milk,Buffalo milk,Curd,Ghee,Other"],["fat_content","Fat content","text"],["expiry_date","Expiry date","date"]],
+ "Spices":[["spice_form","Form","select:Whole,Powder,Fresh,Dried"],["origin","Origin","text"]],
+ "Meat & Poultry":[["meat_type","Meat type","select:Chicken,Mutton,Beef,Fish,Other"],["cut_type","Cut type","text"],["freshness","Freshness","select:Fresh,Chilled,Frozen"]],
+ "Grocery":[["brand","Brand","text"],["pack_size","Pack size","text"],["expiry_date","Expiry date","date"],["dietary","Dietary","select:Regular,Organic,Gluten-free,Other"]],
+ "Other Farm Products":[["product_type","Product type","text"],["quality_grade","Quality grade","text"]]
+};
+function renderCategoryFilterControls(category){
+ const wrap=document.getElementById("categorySpecificFilters");if(!wrap)return;wrap.replaceChildren();categoryFilterValues={};
+ const title=document.createElement("div");title.className="filter-field";const heading=document.createElement("b");heading.textContent=category?category+" filters":"Seller & price filters";title.appendChild(heading);wrap.appendChild(title);
+ const addField=(key,label,type,choices)=>{const box=document.createElement("div");box.className="filter-field";const lab=document.createElement("label");lab.textContent=label;const input=type==="select"||type.startsWith("select:")?document.createElement("select"):document.createElement("input");if(input.tagName==="SELECT"){const empty=document.createElement("option");empty.value="";empty.textContent="Any";input.appendChild(empty);(type.startsWith("select:")?type.slice(7):choices||"").split(",").filter(Boolean).forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;input.appendChild(o);});}else input.type=type;input.dataset.filterKey=key;input.value=categoryFilterValues[key]||"";lab.appendChild(input);box.appendChild(lab);wrap.appendChild(box);};
+ addField("seller_type","Seller type","select:farmer,wholesale_shop,retail_shop,grocery_shop");
+ addField("minPrice","Minimum price (₹)","number");addField("maxPrice","Maximum price (₹)","number");
+ if(category==="Live Animals & Livestock"){addField("animal_type","Animal","select:Goat,Cow,Chicken,Dog,Cat");addField("breed","Breed","text");addField("gender","Gender","select:Male,Female");addField("minWeight","Minimum weight (kg)","number");addField("maxWeight","Maximum weight (kg)","number");addField("vaccinated","Vaccination","select:Yes,No");}
+ else (categoryFilterSpecs[category]||[]).forEach(spec=>addField(spec[0],spec[1],spec[2],spec[3]));
+ const actions=document.createElement("div");actions.className="filter-field";const apply=document.createElement("button");apply.type="button";apply.textContent="Apply category filters";apply.onclick=()=>{categoryFilterValues=Object.fromEntries([...wrap.querySelectorAll("[data-filter-key]")].map(el=>[el.dataset.filterKey,el.value.trim()]).filter(x=>x[1]));updateFilterCount();loadProducts();};actions.appendChild(apply);wrap.appendChild(actions);
+}
+function applyCategoryFilterData(data){
+ const f=categoryFilterValues;if(!Object.values(f).some(v=>v!==""&&v!==null&&v!==undefined))return data;
+ return data.filter(p=>{const attrs=p.product_attributes||{},animal=p.animal_details||{},price=Number(p.customer_price||p.base_price||p.price_per_kg)||0;
+  if(f.seller_type&&String(p.seller_type||"farmer")!==f.seller_type)return false;
+  if(f.minPrice&&price<Number(f.minPrice))return false;if(f.maxPrice&&price>Number(f.maxPrice))return false;
+  if(f.animal_type&&String(animal.animal_type||"").toLowerCase()!==f.animal_type.toLowerCase())return false;
+  if(f.breed&&!String(animal.breed||"").toLowerCase().includes(f.breed.toLowerCase()))return false;
+  if(f.gender&&String(animal.gender||"").toLowerCase()!==f.gender.toLowerCase())return false;
+  if(f.minWeight&&Number(animal.weight_kg||0)<Number(f.minWeight))return false;if(f.maxWeight&&Number(animal.weight_kg||0)>Number(f.maxWeight))return false;
+  if(f.vaccinated){const has=!!String(animal.vaccination_health||"").trim();if((f.vaccinated==="Yes")!==has)return false;}
+  for(const [key,value] of Object.entries(f)){if(!value||["seller_type","minPrice","maxPrice","animal_type","breed","gender","minWeight","maxWeight","vaccinated"].includes(key))continue;const actual=attrs[key];if(actual===undefined||!String(actual).toLowerCase().includes(String(value).toLowerCase()))return false;}
+  return true;
+ });
+}
 function enableNearbyFarmLocation(){customerLocationConsent=true;manualFarmArea="";document.getElementById("manualFarmArea").value="";document.getElementById("locationSummary").textContent="Location: Nearby farms";updateFilterCount();const note=document.getElementById("locationNote");note.hidden=false;note.textContent="Your location is used in this browser only and is not saved by Jinna Farms.";loadProducts();}
 function applyManualFarmArea(){manualFarmArea=(document.getElementById("manualFarmArea")?.value||"").trim();customerLocationConsent=false;document.getElementById("locationSummary").textContent=manualFarmArea?"Location: "+manualFarmArea:"Location: Not selected";updateFilterCount();const note=document.getElementById("locationNote");note.hidden=!manualFarmArea;note.textContent=manualFarmArea?"Showing farms matching your town or PIN.":"Enter a town or PIN code.";loadProducts();}
 function applyReadyDateFilter(){const el=document.getElementById("readyDateFilter");const today=localDateString(new Date());if(el){el.min=today;if(el.value&&el.value<today){el.value="";alert("Past dates cannot be selected. / கடந்த தேதியைத் தேர்வு செய்ய முடியாது.");}}updateFilterCount();loadProducts();}
@@ -208,6 +247,7 @@ async function loadProducts() {
 
   const params = new URLSearchParams(window.location.search);
   const selectedCategory = params.get("category");
+  renderCategoryFilterControls(selectedCategory);
   const searchTerm = (params.get("search") || "").trim();
 
   let query = db
@@ -234,6 +274,7 @@ async function loadProducts() {
 
   const readyDateFilter=document.getElementById("readyDateFilter")?.value||"";
   if(readyDateFilter)data=(data||[]).filter(p=>(p.ready_date||p.harvest_date||"")===readyDateFilter);
+  data=applyCategoryFilterData(data||[]);
   if (!data || data.length === 0) {
     container.innerHTML = readyDateFilter
       ? "<p class='message'>No products are listed for this ready / harvest date. / இந்த தயாராகும் அல்லது அறுவடை தேதிக்கு பொருட்கள் இல்லை.</p>"
