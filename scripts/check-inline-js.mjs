@@ -56,6 +56,14 @@ if (referralSignupIndex < 0 || emailSignupIndex < 0 || referralSignupIndex > ema
   console.error("FAIL customer-login.html: email signup must save the entered referral code before creating the account.");
 }
 
+const customerSignupNote = fs.readFileSync(path.join(root, "customer-login.html"), "utf8");
+if (!customerSignupNote.includes('id="contactVerificationNote"')
+    || !customerSignupNote.includes("not OTP-verified in Stage 1")
+    || !customerSignupNote.includes("If a verification email is sent")) {
+  failed = true;
+  console.error("FAIL customer signup: email and unverified mobile contact limitations must be disclosed.");
+}
+
 const farmerRegister = fs.readFileSync(path.join(root, "farmer-register.html"), "utf8");
 const farmerDashboard = fs.readFileSync(path.join(root, "farmer-products.html"), "utf8");
 const customerHarvest = fs.readFileSync(path.join(root, "customer-harvest.html"), "utf8");
