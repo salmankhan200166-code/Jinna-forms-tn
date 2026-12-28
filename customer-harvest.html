@@ -441,7 +441,7 @@ async function loadProducts() {
 
     const category = document.createElement("p");
     category.textContent =
-      "Category / வகை: " + product.category;
+      "Category / வகை: " + product.category + (product.product_attributes?.subcategory ? " / " + product.product_attributes.subcategory : "");
 
     const sellingMode=document.createElement("p");
     const sellerType=product.seller_type||seller?.seller_type||"farmer";
