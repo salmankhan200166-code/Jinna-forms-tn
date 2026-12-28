@@ -77,6 +77,33 @@ function withTimeout(promise,label,ms=15000){let timer;return Promise.race([prom
 let customerActionBusy=false;
 function setCustomerBusy(busy){customerActionBusy=busy;["login","signup"].forEach(id=>{const button=$(id);if(button)button.disabled=busy;});}
 function phone10(v){return /^[6-9][0-9]{9}$/.test(v)}
+function normalizeCustomerDeviceLabel(raw,modelOverride=""){
+ const original=String(raw||"");
+ const ua=original.includes("Mozilla/")?original.slice(original.indexOf("Mozilla/")):original;
+ const model=modelOverride||((ua.match(/\\b(SM-[A-Z0-9]+|Pixel ?[A-Za-z0-9]+|Redmi ?[A-Za-z0-9]+|Mi ?[A-Za-z0-9]+|CPH[0-9A-Z]+|RMX[0-9A-Z]+)/i)||[])[1]||"");
+ let device="Computer",os=""; 
+ if(/iPhone/i.test(ua)){device="iPhone";os="iOS";}
+ else if(/iPad/i.test(ua)){device="iPad";os="iPadOS";}
+ else if(/Android/i.test(ua)){device=model?( /^SM-/i.test(model)?"Samsung device ("+model+")":model):"Android phone";const v=(ua.match(/Android\\s+([0-9.]+)/i)||[])[1];os="Android"+(v?" "+v:"");}
+ else if(/Windows/i.test(ua)){device="Windows PC";os="Windows";}
+ else if(/Macintosh|Mac OS X/i.test(ua)){device="Mac";os="macOS";}
+ else if(/Linux/i.test(ua)){device="Linux computer";os="Linux";}
+ else {device="Unknown device";os="";}
+ let browser="Browser";
+ if(/SamsungBrowser\\//i.test(ua))browser="Samsung Internet";
+ else if(/Edg\\//i.test(ua))browser="Microsoft Edge";
+ else if(/OPR\\//i.test(ua))browser="Opera";
+ else if(/Firefox\\//i.test(ua))browser="Firefox";
+ else if(/CriOS\\//i.test(ua))browser="Chrome";
+ else if(/Chrome\\//i.test(ua))browser="Chrome";
+ else if(/Safari\\//i.test(ua))browser="Safari";
+ return [device,os,browser].filter(Boolean).join(" · ");
+}
+async function getCustomerDeviceLabel(){
+ let model="";
+ try{if(navigator.userAgentData?.getHighEntropyValues){const info=await navigator.userAgentData.getHighEntropyValues(["model"]);model=info.model||"";}}catch(e){}
+ return normalizeCustomerDeviceLabel(navigator.userAgent||navigator.platform||"Unknown device",model);
+}
 async function saveProfile(extraName="",extraMobile=""){
  const {data,error}=await withTimeout(db.auth.getSession(),"Session check");if(error)throw error;
  const user=data.session&&data.session.user;if(!user)throw new Error("Login session கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.");
@@ -90,8 +117,15 @@ async function saveProfile(extraName="",extraMobile=""){
  if(saveError)throw saveError;
  if(pendingReferral){try{const referralResult=await withTimeout(db.rpc("apply_referral_code",{p_code:pendingReferral.trim().toUpperCase(),p_referred_type:"customer"}),"Referral processing",7000);if(!referralResult.error)localStorage.removeItem("jinna-pending-referral");else console.warn("Referral code not applied:",referralResult.error.message);}catch(referralError){console.warn("Referral processing deferred:",referralError.message);}}
  if(saveError)throw saveError;
- const deviceInfo=((navigator.platform||"Device")+" · "+(navigator.userAgent||"Unknown browser")).slice(0,500);
- try{const known=await withTimeout(db.from("customer_login_history").select("id").eq("user_id",user.id).eq("device_info",deviceInfo).limit(1),"Login history lookup",5000);if(known.error)throw known.error;const loginLog=await withTimeout(db.from("customer_login_history").insert({user_id:user.id,device_info:deviceInfo,is_new_device:!known.data?.length}),"Login history save",5000);if(loginLog.error)throw loginLog.error;if(!known.data?.length)sessionStorage.setItem("jinna-new-device-login","1");}catch(historyError){console.warn("Login history skipped:",historyError.message);}
+ const deviceInfo=await getCustomerDeviceLabel();
+ try{
+  const known=await withTimeout(db.from("customer_login_history").select("device_info").eq("user_id",user.id).order("login_at",{ascending:false}).limit(100),"Login history lookup",5000);
+  if(known.error)throw known.error;
+  const knownDevice=(known.data||[]).some(row=>normalizeCustomerDeviceLabel(row.device_info)===deviceInfo);
+  const loginLog=await withTimeout(db.from("customer_login_history").insert({user_id:user.id,device_info:deviceInfo,is_new_device:!knownDevice}),"Login history save",5000);
+  if(loginLog.error)throw loginLog.error;
+  if(!knownDevice)sessionStorage.setItem("jinna-new-device-login","1");
+ }catch(historyError){console.warn("Login history skipped:",historyError.message);}
  const requested=new URLSearchParams(location.search).get("returnTo");
  const safeReturn=requested&&requested.startsWith("/")&&!requested.startsWith("//")?requested:"index.html";
  location.href=safeReturn;
