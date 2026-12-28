@@ -1659,7 +1659,7 @@ section.textContent="Loading... / ஏற்றப்படுகிறது..."
 
 const {data,error}=await db
 .from("booking")
-.select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, payment_status, delivery_mode, delivery_recipient_name, delivery_mobile, delivery_address, delivery_village, delivery_district, delivery_pincode, delivery_fee, delivery_fee_payment, pickup_photo_url, delivery_photo_url, refund_status, refund_amount, refund_processed_at, refund_reason, refund_requested_at")
+.select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, order_type, payment_status, delivery_mode, delivery_recipient_name, delivery_mobile, delivery_address, delivery_village, delivery_district, delivery_pincode, delivery_fee, delivery_fee_payment, pickup_photo_url, delivery_photo_url, refund_status, refund_amount, refund_processed_at, refund_reason, refund_requested_at")
 .order("id",{ascending:false});
 
 if(error){
@@ -1685,6 +1685,7 @@ details.textContent=
 "\nCustomer / வாடிக்கையாளர்: "+booking.customer_name+
 "\nMobile / கைபேசி: "+booking.customer_mobile+
 "\nProduct ID / பொருள் எண்: "+booking.product_id+
+"\nOrder Type / ஆர்டர் வகை: "+(booking.order_type==="bulk"?"Bulk":booking.order_type==="retail"?"Retail":"-")+
 "\nQuantity / அளவு: "+booking.quantity_kg+" kg"+
 "\nTotal / மொத்தம்: ₹"+booking.total_amount+
 "\nAdvance / முன்பணம்: ₹"+booking.advance_amount+
@@ -1712,6 +1713,7 @@ viewBooking.onclick=()=>openRecordDetails("🛒 Booking #"+booking.id,[
 "Customer / வாடிக்கையாளர்: "+(booking.customer_name||"-"),
 "Mobile / கைபேசி: "+(booking.customer_mobile||"-"),
 "Product ID / பொருள் எண்: "+booking.product_id,
+"Order Type / ஆர்டர் வகை: "+(booking.order_type==="bulk"?"Bulk":booking.order_type==="retail"?"Retail":"-"),
 "Quantity / அளவு: "+booking.quantity_kg+" kg",
 "Total / மொத்தம்: ₹"+booking.total_amount,
 "Advance / முன்பணம்: ₹"+booking.advance_amount,
