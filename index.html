@@ -234,6 +234,7 @@ function applySlashLanguage(){
 }
 function setLanguage(){document.documentElement.lang=isTamil?"ta":"en";document.getElementById("langButton").textContent=isTamil?"English":"தமிழ்";Object.entries(translations).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v[isTamil?0:1];});document.querySelectorAll("[data-ta][data-en]").forEach(el=>{const value=el.dataset[isTamil?"ta":"en"];const textNode=Array.from(el.childNodes).find(n=>n.nodeType===Node.TEXT_NODE);if(textNode)textNode.nodeValue=value;else el.textContent=value;});applySlashLanguage();}
 document.getElementById("langButton").addEventListener("click",()=>{isTamil=!isTamil;localStorage.setItem("jinna-farms-language-v2",isTamil?"ta":"en");setLanguage();
+loadCustomerWelcome();
 loadHomeSiteSettings();
 loadHomeOffers();
 loadHomeReviews();});
