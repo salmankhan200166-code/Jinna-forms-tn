@@ -80,23 +80,23 @@ function phone10(v){return /^[6-9][0-9]{9}$/.test(v)}
 function normalizeCustomerDeviceLabel(raw,modelOverride=""){
  const original=String(raw||"");
  const ua=original.includes("Mozilla/")?original.slice(original.indexOf("Mozilla/")):original;
- const model=modelOverride||((ua.match(/\\b(SM-[A-Z0-9]+|Pixel ?[A-Za-z0-9]+|Redmi ?[A-Za-z0-9]+|Mi ?[A-Za-z0-9]+|CPH[0-9A-Z]+|RMX[0-9A-Z]+)/i)||[])[1]||"");
+ const model=modelOverride||((ua.match(/\b(SM-[A-Z0-9]+|Pixel ?[A-Za-z0-9]+|Redmi ?[A-Za-z0-9]+|Mi ?[A-Za-z0-9]+|CPH[0-9A-Z]+|RMX[0-9A-Z]+)/i)||[])[1]||"");
  let device="Computer",os=""; 
  if(/iPhone/i.test(ua)){device="iPhone";os="iOS";}
  else if(/iPad/i.test(ua)){device="iPad";os="iPadOS";}
- else if(/Android/i.test(ua)){device=model?( /^SM-/i.test(model)?"Samsung device ("+model+")":model):"Android phone";const v=(ua.match(/Android\\s+([0-9.]+)/i)||[])[1];os="Android"+(v?" "+v:"");}
+ else if(/Android/i.test(ua)){device=model?( /^SM-/i.test(model)?"Samsung device ("+model+")":model):"Android phone";const v=(ua.match(/Android\s+([0-9.]+)/i)||[])[1];os="Android"+(v?" "+v:"");}
  else if(/Windows/i.test(ua)){device="Windows PC";os="Windows";}
  else if(/Macintosh|Mac OS X/i.test(ua)){device="Mac";os="macOS";}
  else if(/Linux/i.test(ua)){device="Linux computer";os="Linux";}
  else {device="Unknown device";os="";}
  let browser="Browser";
- if(/SamsungBrowser\\//i.test(ua))browser="Samsung Internet";
- else if(/Edg\\//i.test(ua))browser="Microsoft Edge";
- else if(/OPR\\//i.test(ua))browser="Opera";
- else if(/Firefox\\//i.test(ua))browser="Firefox";
- else if(/CriOS\\//i.test(ua))browser="Chrome";
- else if(/Chrome\\//i.test(ua))browser="Chrome";
- else if(/Safari\\//i.test(ua))browser="Safari";
+ if(/SamsungBrowser\//i.test(ua))browser="Samsung Internet";
+ else if(/Edg\//i.test(ua))browser="Microsoft Edge";
+ else if(/OPR\//i.test(ua))browser="Opera";
+ else if(/Firefox\//i.test(ua))browser="Firefox";
+ else if(/CriOS\//i.test(ua))browser="Chrome";
+ else if(/Chrome\//i.test(ua))browser="Chrome";
+ else if(/Safari\//i.test(ua))browser="Safari";
  return [device,os,browser].filter(Boolean).join(" · ");
 }
 async function getCustomerDeviceLabel(){
