@@ -169,4 +169,28 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+<script id="jinna-home-brand-link">
+(function(){
+  function linkBrandToHome(){
+    var candidates=document.querySelectorAll('header .brand,header h1,header h2,.top .brand,.top h1,.top h2,.header .brand,.header h1,.brand,.harvest-brand,body > h1,body > h2,main h1,main h2');
+    var brand=null;
+    for(var i=0;i<candidates.length;i++){
+      var el=candidates[i];
+      if(/Jinna\\s*Farms/i.test(el.textContent||'') && !el.closest('a')){brand=el;break;}
+    }
+    if(!brand)return;
+    var link=document.createElement('a');
+    link.href='./index.html';
+    link.setAttribute('aria-label','Jinna Farms - Home');
+    link.style.color='inherit';
+    link.style.textDecoration='none';
+    link.style.cursor='pointer';
+    while(brand.firstChild)link.appendChild(brand.firstChild);
+    brand.appendChild(link);
+    brand.style.cursor='pointer';
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',linkBrandToHome,{once:true});
+  else linkBrandToHome();
+})();
+</script>
 </body></html>
