@@ -190,7 +190,7 @@ const categoryFilterSpecs={
  "Dairy":[["dairy_type","Dairy type","select:Cow milk,Buffalo milk,Curd,Ghee,Other"],["fat_content","Fat content","text"],["expiry_date","Expiry date","date"]],
  "Spices":[["spice_form","Form","select:Whole,Powder,Fresh,Dried"],["origin","Origin","text"]],
  "Meat & Poultry":[["meat_type","Meat type","select:Chicken,Mutton,Beef,Fish,Other"],["cut_type","Cut type","text"],["freshness","Freshness","select:Fresh,Chilled,Frozen"]],
- "Grocery":[["brand","Brand","text"],["pack_size","Pack size","text"],["expiry_date","Expiry date","date"],["dietary","Dietary","select:Regular,Organic,Gluten-free,Other"]],
+ "Grocery & Home Essentials":[["brand","Brand","text"],["pack_size","Pack size","text"],["expiry_date","Expiry date","date"],["dietary","Dietary","select:Regular,Organic,Gluten-free,Other"]],
  "Other Farm Products":[["product_type","Product type","text"],["quality_grade","Quality grade","text"]]
 };
 function renderCategoryFilterControls(category){
@@ -530,7 +530,7 @@ async function loadProducts() {
       close.focus();
     };
     card.onclick=openDetails;card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDetails();}};
-    card.append(cardName,cardPrice,cardSeller,openHint);
+    const cardSellingMode=sellingMode.cloneNode(true);cardSellingMode.className="product-card-seller";card.append(cardName,cardPrice,cardSeller,cardSellingMode,openHint);
     container.appendChild(card);
   });
   const requestedBookId=params.get("book");
@@ -590,6 +590,7 @@ async function bookProduct(product) {
           placeholder="10 digit mobile number / 10 இலக்க எண்"
           style="width:100%;padding:11px;margin:6px 0 14px;">
 
+        <label>Order Type / ஆர்டர் வகை</label><select id="bookingOrderType" style="width:100%;padding:11px;margin:6px 0 14px;"><option value="bulk">Bulk order</option><option value="retail">Retail / small quantity</option></select>
         <label>Booking Quantity (${product.quantity_unit || "kg"}) / முன்பதிவு அளவு (${product.quantity_unit || "kg"})</label>
         <input id="bookingQty" type="number" min="0.1"
           step="0.1" required
@@ -670,6 +671,11 @@ async function bookProduct(product) {
 
 
   $("bookingProduct").textContent = product.product_name;
+  const sellerType=product.seller_type||"farmer";
+  const sellingType=product.product_attributes?.selling_type||(sellerType==="farmer"||sellerType==="wholesale_shop"?"bulk":"retail");
+  const orderTypeControl=$("bookingOrderType");
+  if(sellingType==="both"){orderTypeControl.value="bulk";}
+  else {orderTypeControl.value=sellingType==="retail"?"retail":"bulk";orderTypeControl.hidden=true;orderTypeControl.previousElementSibling.hidden=true;}
 
   const basePrice = Number(product.base_price || product.price_per_kg);
   const price = Number(product.customer_price || (basePrice * 1.10));
@@ -781,6 +787,7 @@ async function bookProduct(product) {
       balance_amount: balance,
       delivery_date: deliveryDate,
       booking_status: "pending",
+      order_type: $("bookingOrderType").value,
       payment_status: "pending",
       payment_method: "not_selected",
       delivery_mode: deliveryMode,
