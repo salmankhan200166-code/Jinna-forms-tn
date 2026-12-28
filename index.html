@@ -108,6 +108,7 @@
 .kural-credit{margin-top:7px;font-size:10px;color:#e4eadf;opacity:.9}.kural-credit a{color:#f0dfb4;text-decoration:underline}
 @media(max-width:600px){.kural-banner{padding:0 13px;margin-top:13px}.kural-panel{min-height:185px;padding:24px 17px;border-radius:16px}.kural-verse{font-size:19px;line-height:1.8}}
 
+.customer-welcome{max-width:1280px;margin:14px auto 0;padding:0 24px}.customer-welcome-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(110deg,#e7f1df,#fffdf6);border:1px solid #dce8d5;border-radius:14px;padding:13px 18px;color:#174d2b}.customer-welcome-inner strong{font-size:16px}.customer-welcome-inner span{font-size:12px;color:#647568}.customer-welcome-inner a{font-size:12px;font-weight:800;color:#174d2b;text-decoration:underline}@media(max-width:600px){.customer-welcome{padding:0 13px;margin-top:10px}.customer-welcome-inner{padding:11px 13px}.customer-welcome-inner strong{font-size:14px}}
 </style>
 </head>
 <body>
@@ -116,10 +117,9 @@
 <a class="brand" href="index.html"><span class="brand-mark">🌿</span><span><span class="brand-name">Jinna Farms</span><span class="brand-tag">From Farm to Customer</span></span></a>
 <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">☰</button><nav class="quick-menu" id="quickMenu"><a href="track-booking.html">Booking Status / முன்பதிவு நிலை</a><a href="customer-login.html">Customer Login / வாடிக்கையாளர் உள்நுழைவு</a><a href="seller-portal.html" data-en="Seller Login / Register · Seller Dashboard" data-ta="விற்பனையாளர் உள்நுழைவு / பதிவு · விற்பனையாளர் டாஷ்போர்டு">Seller Login / Register · Seller Dashboard</a><a href="farmer-products.html" data-en="Existing Farmer Login" data-ta="ஏற்கனவே உள்ள விவசாயி உள்நுழைவு">Existing Farmer Login</a><a href="delivery-partner.html">Delivery Partner / டெலிவரி பங்குதாரர்</a><a href="admin.html">Admin Login / நிர்வாக உள்நுழைவு</a></nav>
 <form class="search" id="searchForm"><input id="searchInput" type="search" placeholder="பொருளைத் தேடுங்கள் / Search products" aria-label="Search products"><button type="submit">தேடு / Search</button></form>
-<div class="head-actions"><button class="lang" id="langButton" type="button">English</button><a class="icon-link" href="customer-dashboard.html" aria-label="Customer account">♙</a><a class="icon-link" href="cart.html" aria-label="Shopping cart">🛒</a></div>
+<div class="head-actions"><button class="lang" id="langButton" type="button">English</button><a class="icon-link" href="customer-dashboard.html" aria-label="My Account / Customer Account" title="My Account">♙</a><a class="icon-link" href="cart.html" aria-label="Shopping cart">🛒</a></div>
 </div></header>
-
-
+<section class="customer-welcome" id="customerWelcome" hidden><div class="customer-welcome-inner"><div><strong id="customerWelcomeTitle">Welcome back!</strong><br><span id="customerWelcomeSub">Your Jinna Farms account is ready.</span></div><a href="customer-dashboard.html" id="customerAccountLink">My Account →</a></div></section>
 
 <section class="kural-banner" aria-label="Thirukkural"><div class="kural-panel"><div class="kural-verse">உழுதுண்டு வாழ்வாரே வாழ்வார்மற் றெல்லாம்<br>தொழுதுண்டு பின்செல் பவர்.</div><div class="kural-credit">திருவள்ளுவர்</div></div></section>
 <main>
@@ -141,6 +141,8 @@
 const SUPABASE_URL="https://kjjhvpcpkswrrsfgtifp.supabase.co";
 const SUPABASE_KEY="sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+async function loadCustomerWelcome(){try{const {data}=await db.auth.getSession();const session=data?.session;if(!session)return;const {data:profile}=await db.from("customers").select("full_name").eq("auth_user_id",session.user.id).maybeSingle();const name=profile?.full_name||session.user.email?.split("@")[0]||"Customer";const tamil=localStorage.getItem("jinna-farms-language-v2")==="ta";document.getElementById("customerWelcomeTitle").textContent=(tamil?"வணக்கம், ":"Welcome back, ")+name+"!";document.getElementById("customerWelcomeSub").textContent=tamil?"Jinna Farms-க்கு மீண்டும் வரவேற்கிறோம்.":"Welcome to Jinna Farms.";document.getElementById("customerAccountLink").textContent=tamil?"எனது கணக்கு →":"My Account →";document.getElementById("customerWelcome").hidden=false;}catch(error){console.warn("Customer welcome could not load:",error);}}
+loadCustomerWelcome();
 let isTamil=localStorage.getItem("jinna-farms-language-v2")==="ta",slideIndex=0;
 const slides=[...document.querySelectorAll(".hero-slide")],dots=[...document.querySelectorAll(".dot")];
 function showSlide(i){slideIndex=i;slides.forEach((s,n)=>s.classList.toggle("active",n===i));dots.forEach((d,n)=>d.classList.toggle("active",n===i));}
