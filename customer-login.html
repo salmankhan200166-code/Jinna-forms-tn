@@ -33,7 +33,7 @@
     <input id="loginEmail" type="email" placeholder="Email / மின்னஞ்சல்" autocomplete="email">
     <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
     <button class="primary" id="login">Login / உள்நுழை</button>
-    <button class="primary back" id="forgotPassword">Forgot Password / கடவுச்சொல் மறந்துவிட்டதா?</button>
+    <button class="primary back" id="forgotPassButton">Forgot Password / கடவுச்சொல் மறந்துவிட்டதா?</button>
     <button class="primary back" id="emailBackLogin">பின்னால்</button>
    </div>
    <div id="passwordRecovery" class="hidden">
@@ -112,7 +112,7 @@ $("signup").onclick=async()=>{if(customerActionBusy)return;setCustomerBusy(true)
  if(data.session)await saveProfile(name,mobile);else msg("Verification email அனுப்பப்பட்டுள்ளது. Email verify செய்த பிறகு Login செய்யுங்கள்.");
  }catch(e){msg(e.message||"Account creation failed.");}finally{setCustomerBusy(false);}};
 $("login").onclick=async()=>{if(customerActionBusy)return;setCustomerBusy(true);try{msg("உள்நுழைகிறது...");const {error}=await withTimeout(db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value}),"Password login");if(error)throw error;await saveProfile()}catch(e){msg(e.message||"Login failed. Please try again.");}finally{setCustomerBusy(false);}};
-$("forgotPassword").onclick=async()=>{const email=$("loginEmail").value.trim();if(!email){msg("முதலில் உங்கள் பதிவு செய்த Email-ஐ உள்ளிடுங்கள்.");$("loginEmail").focus();return;}try{msg("Password reset email அனுப்பப்படுகிறது...");const {error}=await withTimeout(db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}),"Password reset request");if(error)throw error;msg("Password reset link உங்கள் Email-க்கு அனுப்பப்பட்டுள்ளது. Inbox / Spam சரிபார்க்கவும்.");}catch(e){msg(e.message||"Password reset request failed.");}};
+$("forgotPassButton").onclick=async()=>{const email=$("loginEmail").value.trim();if(!email){msg("முதலில் உங்கள் பதிவு செய்த Email-ஐ உள்ளிடுங்கள்.");$("loginEmail").focus();return;}try{msg("Password reset email அனுப்பப்படுகிறது...");const {error}=await withTimeout(db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}),"Password reset request");if(error)throw error;msg("Password reset link உங்கள் Email-க்கு அனுப்பப்பட்டுள்ளது. Inbox / Spam சரிபார்க்கவும்.");}catch(e){msg(e.message||"Password reset request failed.");}};
 $("saveNewPassword").onclick=async()=>{const password=$("newPassword").value;if(password.length<8){msg("Password குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்.");return;}try{const {error}=await withTimeout(db.auth.updateUser({password}),"Password update");if(error)throw error;$("newPassword").value="";$("passwordRecovery").classList.add("hidden");$("emailLogin").classList.remove("hidden");msg("புதிய Password வெற்றிகரமாகச் சேமிக்கப்பட்டது. இப்போது Login செய்யுங்கள்.");}catch(e){msg(e.message||"Password update failed.");}};
 db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){ $("emailChoice").classList.add("hidden");$("emailSignup").classList.add("hidden");$("emailLogin").classList.add("hidden");$("passwordRecovery").classList.remove("hidden");msg("புதிய Password அமைக்கவும்.");}});
 (async()=>{try{const {data}=await withTimeout(db.auth.getSession(),"Session check",8000);if(data.session){msg("ஏற்கனவே Login செய்துள்ளீர்கள். Dashboard-க்கு செல்கிறது...");location.href="customer-dashboard.html";}}catch(e){console.warn("Session restore skipped:",e.message);}})();
