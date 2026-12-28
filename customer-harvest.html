@@ -150,7 +150,8 @@ body{padding:0;background:#f6f8f2;color:#203629;font-family:"DM Sans",Arial,sans
    <p id="locationNote" class="location-note" hidden></p>
   </div>
  </section>
- <div id="products"><p class="message">Loading products... / பொருட்கள் ஏற்றப்படுகின்றன...</p></div>
+ <section id="categoryBrowse" hidden style="max-width:1100px;margin:20px auto;padding:16px"><h2>Farm Products / பண்ணைப் பொருட்கள்</h2><p>Select a category to view products.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px"><a class="product" href="customer-harvest.html?category=Vegetables">🥬<h3>Vegetables</h3></a><a class="product" href="customer-harvest.html?category=Fruits">🍎<h3>Fruits</h3></a><a class="product" href="customer-harvest.html?category=Grains">🌾<h3>Grains</h3></a><a class="product" href="customer-harvest.html?category=Eggs%20%26%20Dairy">🥚<h3>Eggs & Dairy</h3></a></div></section>
+<div id="products"><p class="message">Loading products... / பொருட்கள் ஏற்றப்படுகின்றன...</p></div>
 </main>
 
 <script>
@@ -250,6 +251,11 @@ async function loadProducts() {
 
   const params = new URLSearchParams(window.location.search);
   const selectedCategory = params.get("category");
+  if(params.get("browse")==="Farm Products"){
+    const browse=document.getElementById("categoryBrowse");browse.hidden=false;container.hidden=true;
+    const filters=document.getElementById("filterPanel");if(filters)filters.hidden=true;
+    return;
+  }
   renderCategoryFilterControls(selectedCategory);
   const searchTerm = (params.get("search") || "").trim();
 
@@ -259,7 +265,9 @@ async function loadProducts() {
     .eq("status", "approved");
 
   if (selectedCategory) {
-    query = query.ilike("category", selectedCategory);
+    if(selectedCategory==="Eggs & Dairy") query=query.in("category",["Eggs & Dairy","Eggs","Dairy"]);
+    else if(selectedCategory==="Grocery & Home Essentials") query=query.in("category",["Grocery & Home Essentials","Grocery"]);
+    else query = query.ilike("category", selectedCategory);
   }
   if (searchTerm) {
     query = query.ilike("product_name", "%" + searchTerm + "%");
@@ -430,6 +438,10 @@ async function loadProducts() {
     category.textContent =
       "Category / வகை: " + product.category;
 
+    const sellingMode=document.createElement("p");
+    const sellerType=product.seller_type||seller?.seller_type||"farmer";
+    const sellingType=product.product_attributes?.selling_type||(sellerType==="farmer"||sellerType==="wholesale_shop"?"bulk":"retail");
+    sellingMode.textContent="Order type: "+({bulk:"Bulk orders",retail:"Retail / small quantity",both:"Bulk & Retail available"}[sellingType]||"Retail / small quantity");
     const price = document.createElement("p");
     const rawCustomerPrice = product.customer_price ?? product.base_price ?? product.price_per_kg;
     const customerUnitPrice = Number(rawCustomerPrice);
@@ -507,7 +519,7 @@ async function loadProducts() {
       modal.appendChild(close);
       if(product.photo_url){const detailImage=document.createElement("img");detailImage.src=product.photo_url;detailImage.alt=product.product_name;modal.appendChild(detailImage);}
       const detailName=document.createElement("h2");detailName.textContent=product.product_name;modal.appendChild(detailName);
-      [farmerInfo,ratingInfo,category,price,quantity,minOrder,harvest].forEach(el=>modal.appendChild(el.cloneNode(true)));
+      [farmerInfo,ratingInfo,category,sellingMode,price,quantity,minOrder,harvest].forEach(el=>modal.appendChild(el.cloneNode(true)));
       if(product.description){const detailDescription=document.createElement("p");detailDescription.textContent=product.description;modal.appendChild(detailDescription);}
       const details={...(product.product_attributes||{}),...(product.animal_details||{})};
       const detailLabels={variety:"Variety",organic:"Organic",freshness:"Freshness",ripeness:"Ripeness",grain_type:"Grain type",quality_grade:"Quality grade",pulse_type:"Pulse type",size:"Size",product_form:"Product form",source:"Source",purity:"Purity",egg_type:"Egg type",dairy_type:"Dairy type",fat_content:"Fat content",expiry_date:"Expiry date",spice_form:"Form",origin:"Origin",meat_type:"Meat type",cut_type:"Cut type",brand:"Brand",pack_size:"Pack size",dietary:"Dietary",product_type:"Product type",animal_type:"Animal",breed:"Breed",age:"Age",gender:"Gender",weight_kg:"Weight (kg)",milk_or_egg_details:"Milk / egg details",vaccination_health:"Vaccination / health"};
