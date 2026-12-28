@@ -506,7 +506,10 @@ async function loadProducts() {
       wishButton.disabled=true;
     };
     const minOrder=document.createElement("p");
-    minOrder.textContent="Minimum order: "+(product.minimum_order_quantity||1)+" "+(product.minimum_order_unit||product.quantity_unit||"unit");
+    const attrs=product.product_attributes||{};
+    minOrder.textContent=sellingType==="both"
+      ?"Minimum order — Bulk: "+(attrs.bulk_minimum_order_quantity||product.minimum_order_quantity||1)+" "+(product.minimum_order_unit||product.quantity_unit||"unit")+" · Retail: "+(attrs.retail_minimum_order_quantity||product.minimum_order_quantity||1)+" "+(product.minimum_order_unit||product.quantity_unit||"unit")
+      :"Minimum order: "+(product.minimum_order_quantity||1)+" "+(product.minimum_order_unit||product.quantity_unit||"unit");
     const cardName=name.cloneNode(true);cardName.className="product-card-name";
     const cardSeller=farmerInfo.cloneNode(true);cardSeller.className="product-card-seller";
     const cardPrice=price.cloneNode(true);
@@ -707,9 +710,20 @@ async function bookProduct(product) {
   }
 
   const minimumOrder=Number(product.minimum_order_quantity||0.1);
-  $("bookingQty").min=minimumOrder;
   $("bookingQty").max = available;
-  $("bookingQty").placeholder="Minimum "+minimumOrder+" "+(product.minimum_order_unit||product.quantity_unit||"unit");
+  function updateBookingMinimum(){
+    const attrs=product.product_attributes||{};
+    const chosenMinimum=sellingType==="both"
+      ?Number(orderTypeControl.value==="bulk"?attrs.bulk_minimum_order_quantity:attrs.retail_minimum_order_quantity)||minimumOrder
+      :minimumOrder;
+    $("bookingQty").min=chosenMinimum;
+    $("bookingQty").placeholder="Minimum "+chosenMinimum+" "+(product.minimum_order_unit||product.quantity_unit||"unit");
+    const current=Number($("bookingQty").value||0);
+    if(current>0&&current<chosenMinimum)$("bookingQty").value="";
+    calculateAmount();
+  }
+  orderTypeControl.addEventListener("change",updateBookingMinimum);
+  updateBookingMinimum();
   const initialQuantity=Number(product.initial_quantity||new URLSearchParams(location.search).get("qty")||0);
   if(Number.isFinite(initialQuantity)&&initialQuantity>0)$("bookingQty").value=Math.min(Math.max(initialQuantity,minimumOrder),available).toString();
 
@@ -740,7 +754,8 @@ async function bookProduct(product) {
       return;
     }
 
-    if (!Number.isFinite(qty) || qty < minimumOrder || qty > available) {
+    const selectedMinimum=Number($("bookingQty").min||minimumOrder);
+    if (!Number.isFinite(qty) || qty < selectedMinimum || qty > available) {
       alert("Enter at least the seller minimum order quantity and stay within available stock / விற்பனையாளர் நிர்ணயித்த குறைந்தபட்ச அளவுக்கு மேல் உள்ளிடவும்");
       return;
     }
