@@ -122,6 +122,28 @@ async function loadCustomerReferral(){
  if(historyError){history.textContent="Referral history unavailable: "+historyError.message;return;}
  history.textContent=!data?.length?"No referrals yet. Share your code with friends.":data.map(x=>x.referred_type+" · ₹"+Number(x.reward_amount||0).toFixed(2)+" · "+x.status+" · "+new Date(x.created_at).toLocaleDateString()).join(" | ");
 }
+function normalizeCustomerDeviceLabel(raw){
+ const original=String(raw||"");
+ if(!original.includes("Mozilla/"))return original||"Unknown device";
+ const ua=original.slice(original.indexOf("Mozilla/"));
+ const model=(ua.match(/\b(SM-[A-Z0-9]+|Pixel ?[A-Za-z0-9]+|Redmi ?[A-Za-z0-9]+|Mi ?[A-Za-z0-9]+|CPH[0-9A-Z]+|RMX[0-9A-Z]+)/i)||[])[1]||"";
+ let device="Computer",os="";
+ if(/iPhone/i.test(ua)){device="iPhone";os="iOS";}
+ else if(/iPad/i.test(ua)){device="iPad";os="iPadOS";}
+ else if(/Android/i.test(ua)){device=model?(/^SM-/i.test(model)?"Samsung device ("+model+")":model):"Android phone";const v=(ua.match(/Android\s+([0-9.]+)/i)||[])[1];os="Android"+(v?" "+v:"");}
+ else if(/Windows/i.test(ua)){device="Windows PC";os="Windows";}
+ else if(/Macintosh|Mac OS X/i.test(ua)){device="Mac";os="macOS";}
+ else if(/Linux/i.test(ua)){device="Linux computer";os="Linux";}
+ else {device="Unknown device";os="";}
+ let browser="Browser";
+ if(/SamsungBrowser\//i.test(ua))browser="Samsung Internet";
+ else if(/Edg\//i.test(ua))browser="Microsoft Edge";
+ else if(/OPR\//i.test(ua))browser="Opera";
+ else if(/Firefox\//i.test(ua))browser="Firefox";
+ else if(/CriOS\//i.test(ua)||/Chrome\//i.test(ua))browser="Chrome";
+ else if(/Safari\//i.test(ua))browser="Safari";
+ return [device,os,browser].filter(Boolean).join(" · ");
+}
 async function loadLoginHistory(){
  const area=$("loginHistory");if(!area)return;
  const {data,error}=await db.from("customer_login_history").select("device_info,is_new_device,login_at").eq("user_id",currentUser.id).order("login_at",{ascending:false}).limit(20);
@@ -131,7 +153,7 @@ async function loadLoginHistory(){
  data.forEach(entry=>{
   const card=document.createElement("div");card.className="address-card";
   const title=document.createElement("b");title.textContent=new Date(entry.login_at).toLocaleString("en-IN")+(entry.is_new_device?" · New device":"");
-  const detail=document.createElement("p");detail.className="muted";detail.textContent=entry.device_info||"Unknown device";
+  const detail=document.createElement("p");detail.className="muted";detail.textContent=normalizeCustomerDeviceLabel(entry.device_info);
   card.append(title,detail);area.appendChild(card);
  });
 }
