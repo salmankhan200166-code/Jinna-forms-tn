@@ -8,21 +8,62 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f8ef;color:#203326;font-family:Arial,sans-serif}.top{background:#123d27;color:white;padding:20px}.topin{max-width:980px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top h1{font-size:22px;margin:0}.top small{color:#d7e9d5}.wrap{max-width:980px;margin:22px auto;padding:0 14px}.welcome{background:linear-gradient(120deg,#e0f2d8,#fff);padding:22px;border:1px solid #cfe4c8;border-radius:18px}.welcome h2{margin:0 0 6px;color:#174d2b}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.action{display:block;padding:17px;background:white;border:1px solid #e0eadd;border-radius:14px;text-decoration:none;color:#174d2b;font-weight:bold;box-shadow:0 3px 12px #173d2709}.action span{display:block;font-size:24px;margin-bottom:7px}.panel{background:#fff;border:1px solid #e0eadd;border-radius:16px;padding:18px;margin:15px 0}.security-alert{border:1px solid #c58b28;background:#fff8e7;color:#533b12}.security-alert h3{color:#7a4b00}.panel h3{margin:0 0 12px;color:#174d2b}.order{border:1px solid #e1e9dd;background:#fbfdf9;border-radius:12px;padding:14px;margin:10px 0}.orderhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:bold}.pill{display:inline-block;padding:5px 10px;border-radius:20px;background:#e5f2e1;color:#17542d;font-size:12px}.muted{color:#718071;font-size:13px;line-height:1.6}.btn{padding:11px 15px;border:0;border-radius:9px;background:#246b38;color:white;font-weight:bold}.logout{background:#fff;color:#174d2b}.empty{padding:18px;text-align:center;background:#f5faf2;border-radius:10px;color:#657566}@media(max-width:620px){.actions{grid-template-columns:1fr 1fr}.action:last-child{grid-column:1/-1}.top{padding:16px}.welcome{padding:17px}}
-.profile-form{display:grid;gap:8px;max-width:560px}.profile-form label{font-size:13px;font-weight:700;margin-top:6px}.profile-form input,.profile-form textarea{width:100%;padding:11px;border:1px solid #d8e2d4;border-radius:9px;font:inherit;background:#fff;color:#203326}.address-card{border:1px solid #e1e9dd;background:#fbfdf9;border-radius:12px;padding:12px;margin:9px 0}.address-card b{display:block;margin-bottom:4px}@media(max-width:620px){.profile-form{max-width:none}}</style>
+.profile-form{display:grid;gap:8px;max-width:560px}.profile-form label{font-size:13px;font-weight:700;margin-top:6px}.profile-form input,.profile-form textarea{width:100%;padding:11px;border:1px solid #d8e2d4;border-radius:9px;font:inherit;background:#fff;color:#203326}.address-card{border:1px solid #e1e9dd;background:#fbfdf9;border-radius:12px;padding:12px;margin:9px 0}.address-card b{display:block;margin-bottom:4px}@media(max-width:620px){.profile-form{max-width:none}}
+/* Customer account dashboard refresh */
+body{background:#f5f6ef;color:#1b3023;font-family:"DM Sans",Arial,sans-serif;line-height:1.55}
+.top{background:linear-gradient(115deg,#0b2b1b,#1b5936);padding:17px 22px;box-shadow:0 8px 24px #0d2d1d20}
+.topin{max-width:1080px}
+.top h1{font-family:Georgia,serif;font-size:25px;letter-spacing:.1px}
+.top small{display:block;margin-top:4px;font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:#d9e7d4}
+.top .logout{background:#f3e8c9;border:0;color:#25432d;border-radius:10px;padding:10px 16px;font-weight:800}
+.wrap{max-width:1080px;margin:25px auto 55px;padding:0 18px}
+.dashboard-hero{position:relative;overflow:hidden;border:0;border-radius:22px;padding:27px 29px;background:linear-gradient(115deg,#e4eedc 0%,#f8f4e8 70%,#efe4c8 100%);box-shadow:0 12px 30px #193c2410}
+.dashboard-hero:after{content:"🌿";position:absolute;right:28px;bottom:-26px;font-size:116px;opacity:.12;pointer-events:none}
+.hero-kicker{font-size:10px;letter-spacing:2px;font-weight:900;color:#8b7441;margin-bottom:7px}
+.dashboard-hero h2{font-family:Georgia,serif;font-size:clamp(23px,4vw,31px);color:#17452b;margin:0 0 5px}
+.dashboard-hero .muted{font-size:13px;color:#607263}
+.hero-note{margin-top:13px;font-size:12px;color:#526b58}
+.account-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:19px 0 25px}
+.account-card{min-width:0;display:flex;align-items:center;gap:13px;text-align:left;padding:17px 15px;background:#fff;border:1px solid #e4e9de;border-radius:16px;color:#1a482d;text-decoration:none;box-shadow:0 5px 17px #183c2408;transition:transform .18s,border-color .18s,box-shadow .18s;cursor:pointer;font:inherit}
+.account-card:hover{transform:translateY(-3px);border-color:#b9cdb4;box-shadow:0 12px 25px #183c2414}
+.account-icon{width:43px;height:43px;flex:0 0 43px;border-radius:13px;background:#edf3e8;display:grid;place-items:center;font-size:21px;color:#245a38}
+.account-copy{display:grid;gap:3px;min-width:0}
+.account-copy b{font-size:14px;color:#183e29}
+.account-copy small{font-size:10px;line-height:1.4;color:#7a877b;font-weight:500}
+.account-arrow{margin-left:auto;color:#9a8650;font-size:19px;flex:0 0 auto}
+.account-logout{background:#fffaf7;border-color:#f0ded5}
+.account-logout .account-icon{background:#f8e9e3;color:#9a4b36}
+.account-logout .account-copy b{color:#8a3f31}
+.panel{background:#fff;border:1px solid #e5eade;border-radius:17px;padding:22px;margin:16px 0;box-shadow:0 6px 20px #183c2408}
+.account-section{scroll-margin-top:20px}
+.account-section h3{font-size:17px;color:#17472c;padding-bottom:12px;border-bottom:1px solid #edf0e9;margin-bottom:16px}
+.profile-form{gap:9px}
+.profile-form input,.profile-form textarea{border:1px solid #dfe7da;border-radius:10px;padding:12px}
+.btn{border-radius:10px;background:#1d5b38;padding:11px 16px}
+.address-card,.order{border-color:#e6ecdf;background:#fbfcf8}
+.empty{background:#f5f8f1}
+.security-alert{background:#fff8e7}
+@media(max-width:760px){.account-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.account-card{padding:14px 11px;gap:9px}.account-icon{width:38px;height:38px;flex-basis:38px}.account-copy b{font-size:12px}.account-copy small{font-size:9px}.account-arrow{font-size:16px}.wrap{margin-top:16px}.dashboard-hero{padding:22px 19px}.dashboard-hero:after{right:10px;font-size:85px}.panel{padding:17px 14px}}
+@media(max-width:390px){.account-grid{gap:8px}.account-card{padding:12px 9px}.account-icon{width:34px;height:34px;flex-basis:34px;font-size:18px}.account-copy small{font-size:8px}.top h1{font-size:21px}}
+</style>
 </head>
 <body>
-<header class="top"><div class="topin"><div><h1>🌿 Jinna Farms</h1><small>My Account / வாடிக்கையாளர் கணக்கு</small></div><button class="btn logout" id="logout">அனைத்து சாதனங்களிலிருந்தும் வெளியேறு / Logout all devices</button></div></header>
+<header class="top"><div class="topin"><div><h1>🌿 Jinna Farms</h1><small>My Account / வாடிக்கையாளர் கணக்கு</small></div><button class="btn logout" id="logout">Logout</button></div></header>
 <main class="wrap">
 <section class="panel security-alert" id="newDeviceAlert" hidden role="alert"><h3>⚠️ New device sign-in / புதிய சாதன உள்நுழைவு</h3><p class="muted">A sign-in from a device not seen before was recorded for this account. If you do not recognize it, log out from all devices and contact Jinna Farms support. / முன்பு பயன்படுத்தாத சாதனத்திலிருந்து இந்தக் கணக்கில் உள்நுழைவு பதிவாகியுள்ளது. இது நீங்கள் செய்தது இல்லை என்றால், அனைத்து சாதனங்களிலிருந்தும் வெளியேறி Jinna Farms உதவியைத் தொடர்புகொள்ளவும்.</p><button class="btn" id="alertLogoutAll" type="button">Log out all devices / அனைத்து சாதனங்களிலிருந்தும் வெளியேறு</button></section>
-<section class="welcome"><h2 id="welcome">கணக்கு விவரம் ஏற்றப்படுகிறது...</h2><div class="muted" id="profileInfo"></div></section>
+<section class="welcome dashboard-hero"><div class="hero-kicker">JINNA FARMS · CUSTOMER SPACE</div><h2 id="welcome">கணக்கு விவரம் ஏற்றப்படுகிறது...</h2><div class="muted" id="profileInfo"></div><div class="hero-note">Your account, orders and saved details — all together.</div></section>
 <section class="panel" id="customerReferralPanel"><h3>🎁 Refer a Friend / நண்பரை அழைக்கவும்</h3><p class="muted" id="customerReferralCode">Loading your referral code...</p><button class="btn" id="copyCustomerReferral" type="button">Copy Referral Code</button><div class="muted" id="customerReferralHistory"></div></section>
-<nav class="actions">
-<a class="action" href="customer-harvest.html"><span>🥬</span>பொருட்களை வாங்க</a>
-<a class="action" href="track-booking.html"><span>🚚</span>முன்பதிவை Track செய்ய</a>
-<a class="action" href="index.html"><span>🏡</span>முகப்புப் பக்கம்</a>
+<nav class="account-grid" aria-label="Customer account sections">
+<a class="account-card" href="#profilePanel"><span class="account-icon">👤</span><span class="account-copy"><b>My Profile</b><small>Personal details and contact information</small></span><span class="account-arrow">↗</span></a>
+<a class="account-card" href="#addressesPanel"><span class="account-icon">📍</span><span class="account-copy"><b>My Addresses</b><small>Manage your saved delivery addresses</small></span><span class="account-arrow">↗</span></a>
+<a class="account-card" href="#wishlistPanel"><span class="account-icon">♡</span><span class="account-copy"><b>Wishlist</b><small>Your saved products in one place</small></span><span class="account-arrow">↗</span></a>
+<a class="account-card" href="#ordersPanel"><span class="account-icon">📦</span><span class="account-copy"><b>My Orders</b><small>Bookings, order status and updates</small></span><span class="account-arrow">↗</span></a>
+<a class="account-card" href="#loginHistoryPanel"><span class="account-icon">🛡️</span><span class="account-copy"><b>Login History</b><small>Review recent account sign-ins</small></span><span class="account-arrow">↗</span></a>
+<a class="account-card" href="#supportPanel"><span class="account-icon">🎧</span><span class="account-copy"><b>Support Centre</b><small>Get help from Jinna Farms</small></span><span class="account-arrow">↗</span></a>
+<button class="account-card account-logout" id="logoutCard" type="button" onclick="document.getElementById('logout').click()"><span class="account-icon">↪</span><span class="account-copy"><b>Logout</b><small>Sign out of your Jinna Farms account</small></span><span class="account-arrow">→</span></button>
 </nav>
-<section class="panel">
-<h3>எனது சுயவிவரம் / My Profile</h3>
+<section class="panel account-section" id="profilePanel">
+<h3>👤 எனது சுயவிவரம் / My Profile</h3>
 <div class="profile-form">
 <label>பெயர் / Name</label><input id="editName" type="text" maxlength="100" required>
 <label>கைபேசி எண் / Mobile</label><input id="editMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}">
@@ -30,8 +71,8 @@
 <p class="muted" id="profileMessage" aria-live="polite"></p>
 </div>
 </section>
-<section class="panel">
-<h3>எனது முகவரிகள் / My Addresses</h3>
+<section class="panel account-section" id="addressesPanel">
+<h3>📍 எனது முகவரிகள் / My Addresses</h3>
 <div id="addressList"><div class="empty">ஏற்றப்படுகிறது...</div></div>
 <div class="profile-form">
 <label>முகவரி பெயர் / Label</label><input id="addressLabel" placeholder="Home / வீடு" maxlength="40">
@@ -45,18 +86,18 @@
 <p class="muted" id="addressMessage" aria-live="polite"></p>
 </div>
 </section>
-<section class="panel">
-<h3>விருப்பப் பொருட்கள் / My Wishlist</h3>
+<section class="panel account-section" id="wishlistPanel">
+<h3>♡ விருப்பப் பொருட்கள் / My Wishlist</h3>
 <div id="wishlistList"><div class="empty">ஏற்றப்படுகிறது...</div></div>
 </section>
-<section class="panel"><h3>எனது முன்பதிவுகள்</h3><p class="muted">இந்தக் கணக்கில் செய்யப்பட்ட முன்பதிவுகள் இங்கே காட்டப்படும்.</p><div id="orders"><div class="empty">ஏற்றப்படுகிறது...</div></div></section>
-<section class="panel">
-<h3>Login History / உள்நுழைவு வரலாறு</h3>
+<section class="panel account-section" id="ordersPanel"><h3>📦 எனது முன்பதிவுகள் / My Orders</h3><p class="muted">இந்தக் கணக்கில் செய்யப்பட்ட முன்பதிவுகள் இங்கே காட்டப்படும்.</p><div id="orders"><div class="empty">ஏற்றப்படுகிறது...</div></div></section>
+<section class="panel account-section" id="loginHistoryPanel">
+<h3>🛡️ Login History / உள்நுழைவு வரலாறு</h3>
 <p class="muted">Recent sign-ins from this account. A new browser or device is marked for your review.</p>
 <div id="loginHistory"><div class="empty">Loading login history...</div></div>
 </section>
-<section class="panel">
-<h3>உதவி மையம் / Support Centre</h3>
+<section class="panel account-section" id="supportPanel">
+<h3>🎧 உதவி மையம் / Support Centre</h3>
 <div class="profile-form">
 <label>Subject / தலைப்பு</label><input id="supportSubject" maxlength="120" required>
 <label>Message / செய்தி</label><textarea id="supportMessage" rows="4" maxlength="2000" required></textarea>
