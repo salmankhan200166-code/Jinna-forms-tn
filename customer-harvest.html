@@ -29,6 +29,7 @@ h2 {
 .product{min-width:0;background:#fff;padding:10px;margin:0;border:1px solid #e5ebdf;border-radius:13px;box-shadow:0 4px 15px #173b2109;cursor:pointer;transition:transform .18s,box-shadow .18s}
 .product:hover{transform:translateY(-2px);box-shadow:0 8px 22px #173b2117}
 .product img{width:100%;height:145px;object-fit:cover;border-radius:9px}
+.product-icon-fallback{height:145px;border-radius:9px;background:linear-gradient(135deg,#edf5e8,#dcebd5);display:flex;align-items:center;justify-content:center;font-size:58px}.product-photo-thumb{width:66px;height:58px;object-fit:cover;border-radius:9px;flex:0 0 66px}.product-card-heading{display:flex;align-items:center;gap:7px}.product-card-heading .product-category-icon{font-size:20px;line-height:1}
 .product h3{font-size:14px;margin:8px 0 3px;line-height:1.35}
 .product p{font-size:12px;margin:3px 0;color:#5b6a5d}
 .product .product-card-price{font-size:14px;font-weight:800;color:#174d2b}
@@ -193,6 +194,26 @@ const categoryFilterSpecs={
  "Grocery & Home Essentials":[["brand","Brand","text"],["pack_size","Pack size","text"],["expiry_date","Expiry date","date"],["dietary","Dietary","select:Regular,Organic,Gluten-free,Other"]],
  "Other Farm Products":[["product_type","Product type","text"],["quality_grade","Quality grade","text"]]
 };
+function productCategoryIcon(product){
+ const sub=String(product?.product_attributes?.subcategory||"").toLowerCase();
+ const category=String(product?.category||"").toLowerCase();
+ const map=[[/tomato/,"🍅"],[/brinjal|eggplant/,"🍆"],[/okra|lady.s finger/,"🌿"],[/drumstick/,"🥬"],[/snake gourd|ridge gourd|bottle gourd|bitter gourd|ivy gourd/,"🥒"],[/carrot/,"🥕"],[/beetroot/,"🫜"],[/potato/,"🥔"],[/onion/,"🧅"],[/chilli|pepper/,"🌶️"],[/cucumber/,"🥒"],[/pumpkin/,"🎃"],[/banana/,"🍌"],[/mango/,"🥭"],[/coconut/,"🥥"],[/rice|paddy|grain|millet|wheat/,"🌾"],[/pulse|dal|gram|bean|pea/,"🫘"],[/flower|jasmine|rose/,"🌸"],[/honey/,"🍯"],[/egg/,"🥚"],[/milk|dairy/,"🥛"],[/chicken|poultry/,"🍗"],[/meat|mutton/,"🥩"],[/fish|seafood/,"🐟"],[/seed|sapling/,"🌱"],[/fertiliz/,"♻️"],[/green|keerai/,"🌿"],[/spice|turmeric|ginger|garlic/,"🫚"]];
+ for(const [pattern,icon] of map)if(pattern.test(sub))return icon;
+ if(/vegetable/.test(category))return "🥬";
+ if(/fruit/.test(category))return "🍎";
+ if(/grain/.test(category))return "🌾";
+ if(/green/.test(category))return "🌿";
+ if(/pulse/.test(category))return "🫘";
+ if(/coconut/.test(category))return "🥥";
+ if(/flower/.test(category))return "🌸";
+ if(/egg|dairy/.test(category))return "🥚";
+ if(/spice/.test(category))return "🌶️";
+ if(/animal|livestock/.test(category))return "🐄";
+ return "🌱";
+}
+function makeProductIcon(product){
+ const fallback=document.createElement("div");fallback.className="product-icon-fallback";fallback.setAttribute("aria-hidden","true");fallback.textContent=productCategoryIcon(product);return fallback;
+}
 function renderCategoryFilterControls(category){
  const wrap=document.getElementById("categorySpecificFilters");if(!wrap)return;wrap.replaceChildren();
  const title=document.createElement("div");title.className="filter-field";const heading=document.createElement("b");heading.textContent=category?category+" filters":"Seller & price filters";title.appendChild(heading);wrap.appendChild(title);
@@ -420,7 +441,10 @@ async function loadProducts() {
       image.src = product.photo_url;
       image.alt = product.product_name;
       image.loading = "lazy";
+      image.onerror=()=>{image.replaceWith(makeProductIcon(product));};
       card.appendChild(image);
+    } else {
+      card.appendChild(makeProductIcon(product));
     }
 
     const name = document.createElement("h3");
@@ -516,6 +540,8 @@ async function loadProducts() {
       ?"Minimum order — Bulk: "+(attrs.bulk_minimum_order_quantity||product.minimum_order_quantity||1)+" "+(product.minimum_order_unit||product.quantity_unit||"unit")+" · Retail: "+(attrs.retail_minimum_order_quantity||product.minimum_order_quantity||1)+" "+(product.minimum_order_unit||product.quantity_unit||"unit")
       :"Minimum order: "+(product.minimum_order_quantity||1)+" "+(product.minimum_order_unit||product.quantity_unit||"unit");
     const cardName=name.cloneNode(true);cardName.className="product-card-name";
+    cardName.classList.add("product-card-heading");
+    const categoryIcon=document.createElement("span");categoryIcon.className="product-category-icon";categoryIcon.setAttribute("aria-hidden","true");categoryIcon.textContent=productCategoryIcon(product);cardName.prepend(categoryIcon);
     const cardSeller=farmerInfo.cloneNode(true);cardSeller.className="product-card-seller";
     const cardPrice=price.cloneNode(true);
     const openHint=document.createElement("p");openHint.className="product-card-open";openHint.textContent="View product details →";
