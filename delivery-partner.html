@@ -505,7 +505,7 @@ if ("serviceWorker" in navigator) {
     var brand=null;
     for(var i=0;i<candidates.length;i++){
       var el=candidates[i];
-      if(/Jinna\\s*Farms/i.test(el.textContent||'') && !el.closest('a')){brand=el;break;}
+      if(/Jinna\s*Farms/i.test(el.textContent||'') && !el.closest('a')){brand=el;break;}
     }
     if(!brand)return;
     var link=document.createElement('a');
