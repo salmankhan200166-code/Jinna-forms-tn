@@ -127,6 +127,15 @@ h2 {
 .variety-subheading:first-of-type{margin-top:8px}
 @media(max-width:650px){.photo-browse-section{padding:8px 12px;margin:12px auto 20px}.category-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.category-photo-card img{height:92px}.category-photo-card span{font-size:11px;padding:8px 5px;min-height:42px}.vegetable-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.vegetable-photo-grid .category-photo-card img{height:88px}}
 </style>
+<script>
+  if(new URLSearchParams(window.location.search).get("category")==="Meat & Poultry"){
+    document.documentElement.classList.add("meat-landing");
+  }
+</script>
+<style id="meat-landing-heading-fix">
+  .meat-landing .harvest-intro,
+  .meat-landing .harvest-tools{display:none!important}
+</style>
 <style id="professional-harvest-ui">
 body{padding:0;background:#f6f8f2;color:#203629;font-family:"DM Sans",Arial,sans-serif}
 .harvest-header{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid #e5ebdf;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px max(18px,calc((100% - 1120px)/2))}
