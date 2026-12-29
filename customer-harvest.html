@@ -29,7 +29,7 @@ h2 {
 .product{min-width:0;background:#fff;padding:10px;margin:0;border:1px solid #e5ebdf;border-radius:13px;box-shadow:0 4px 15px #173b2109;cursor:pointer;transition:transform .18s,box-shadow .18s}
 .product:hover{transform:translateY(-2px);box-shadow:0 8px 22px #173b2117}
 .product img{width:100%;height:145px;object-fit:cover;border-radius:9px}
-.product-icon-fallback{height:145px;border-radius:9px;background:linear-gradient(135deg,#edf5e8,#dcebd5);display:flex;align-items:center;justify-content:center;font-size:58px}.product-photo-thumb{width:66px;height:58px;object-fit:cover;border-radius:9px;flex:0 0 66px}.product-card-heading{display:flex;align-items:center;gap:7px}.product-card-heading .product-category-icon{font-size:20px;line-height:1}
+.product-icon-fallback{height:145px;border-radius:9px;background:linear-gradient(135deg,#edf5e8,#dcebd5);display:flex;align-items:center;justify-content:center;font-size:58px}.product-photo-thumb{width:66px;height:58px;object-fit:cover;border-radius:9px;flex:0 0 66px}.product-card-heading{display:flex;align-items:center;gap:7px}.product-card-heading .product-category-icon{font-size:20px;line-height:1}.season-tag{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:12px;background:#e4f3d9;color:#245d2d;font-size:10px;font-weight:800;vertical-align:middle}
 .product h3{font-size:14px;margin:8px 0 3px;line-height:1.35}
 #vegetableBrowse .product{display:flex;align-items:center;min-height:76px;padding:14px 16px;text-decoration:none;color:#28623a}#vegetableBrowse .product h3{display:flex;align-items:center;gap:10px;margin:0;font-size:16px;text-decoration:none}#vegetableBrowse .vegetable-icon{width:34px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;font-size:27px;line-height:1}
 .product p{font-size:12px;margin:3px 0;color:#5b6a5d}
@@ -159,6 +159,7 @@ body{padding:0;background:#f6f8f2;color:#203629;font-family:"DM Sans",Arial,sans
    <div class="filter-grid">
     <div class="filter-field"><label for="manualFarmArea">Town / PIN code</label><div class="inline-field"><input id="manualFarmArea" type="text" maxlength="80" placeholder="Enter town or 6-digit PIN"><button type="button" onclick="applyManualFarmArea()">Apply</button></div><small>Matches farmers' saved town, address or PIN.</small></div>
     <div class="filter-field"><label for="readyDateFilter">Ready / harvest date</label><div class="inline-field"><input id="readyDateFilter" type="date"><button type="button" onclick="applyReadyDateFilter()">Apply</button></div><small>Pre-booking opens 2 days before harvest. Past dates are unavailable.</small></div>
+    <div class="filter-field"><label for="seasonalFilter">Seasonal products</label><select id="seasonalFilter" onchange="updateFilterCount();loadProducts()"><option value="">All products</option><option value="active">Seasonal picks only</option></select><small>See products listed for their active season.</small></div>
    </div>
    <section id="categorySpecificFilters" class="filter-grid" style="margin-top:12px" aria-label="Category-specific filters"></section>
    <div class="filter-actions"><button type="button" class="nearby-button" id="enableNearbyLocation" onclick="enableNearbyFarmLocation()">📍 Use my location</button><button type="button" class="clear-filter" onclick="clearAllFilters()">Clear all filters</button></div>
@@ -192,8 +193,8 @@ let customerLocationConsent=false;
 let categoryFilterValues={};
 let farmerMap=new Map(),sellerMap=new Map();
 function toggleFilterPanel(force){const panel=document.getElementById("filterPanel"),button=document.getElementById("filterToggle");const open=typeof force==="boolean"?force:panel.hidden;panel.hidden=!open;button.setAttribute("aria-expanded",String(open));}
-function clearAllFilters(){manualFarmArea="";customerLocationConsent=false;categoryFilterValues={};const area=document.getElementById("manualFarmArea"),date=document.getElementById("readyDateFilter");if(area)area.value="";if(date)date.value="";const summary=document.getElementById("locationSummary");if(summary)summary.textContent="Location: Not selected";const note=document.getElementById("locationNote");if(note){note.hidden=true;note.textContent="";}updateFilterCount();loadProducts();}
-function updateFilterCount(){const count=(manualFarmArea?1:0)+(document.getElementById("readyDateFilter")?.value?1:0)+(customerLocationConsent?1:0)+Object.values(categoryFilterValues).filter(v=>v!==""&&v!==null&&v!==undefined).length;const badge=document.getElementById("filterCount");if(badge){badge.hidden=count===0;badge.textContent=String(count);}}
+function clearAllFilters(){manualFarmArea="";customerLocationConsent=false;categoryFilterValues={};const area=document.getElementById("manualFarmArea"),date=document.getElementById("readyDateFilter"),season=document.getElementById("seasonalFilter");if(area)area.value="";if(date)date.value="";if(season)season.value="";const summary=document.getElementById("locationSummary");if(summary)summary.textContent="Location: Not selected";const note=document.getElementById("locationNote");if(note){note.hidden=true;note.textContent="";}updateFilterCount();loadProducts();}
+function updateFilterCount(){const count=(manualFarmArea?1:0)+(document.getElementById("readyDateFilter")?.value?1:0)+(document.getElementById("seasonalFilter")?.value?1:0)+(customerLocationConsent?1:0)+Object.values(categoryFilterValues).filter(v=>v!==""&&v!==null&&v!==undefined).length;const badge=document.getElementById("filterCount");if(badge){badge.hidden=count===0;badge.textContent=String(count);}}
 
 const categoryFilterSpecs={
  "Vegetables":[["variety","Variety","text"],["organic","Organic","select:Yes,No"],["freshness","Freshness","select:Harvested today,1 day,2 days,3+ days"]],
@@ -299,7 +300,7 @@ async function loadProducts() {
 
   let query = db
     .from("products")
-    .select("id, farmer_id, seller_profile_id, seller_type, product_name, description, category, price_per_kg, base_price, customer_price, platform_margin, quantity_kg, harvest_date, ready_date, photo_url, price_unit, quantity_value, quantity_unit, availability_status, minimum_order_quantity, minimum_order_unit, product_attributes, animal_details")
+    .select("id, farmer_id, seller_profile_id, seller_type, product_name, description, category, price_per_kg, base_price, customer_price, platform_margin, quantity_kg, harvest_date, ready_date, photo_url, price_unit, quantity_value, quantity_unit, availability_status, minimum_order_quantity, minimum_order_unit, product_attributes, animal_details, is_seasonal, season_label, season_start_date, season_end_date")
     .eq("status", "approved");
 
   if (selectedCategory) {
@@ -331,9 +332,15 @@ async function loadProducts() {
   if(selectedSubcategory)data=(data||[]).filter(p=>String((p.product_attributes||{}).subcategory||"").toLowerCase()===selectedSubcategory.toLowerCase());
   const readyDateFilter=document.getElementById("readyDateFilter")?.value||"";
   if(readyDateFilter)data=(data||[]).filter(p=>(p.ready_date||p.harvest_date||"")===readyDateFilter);
+  const seasonalFilter=document.getElementById("seasonalFilter")?.value||"";
+  const todayForSeason=localDateString(new Date());
+  const isSeasonActive=p=>!!p.is_seasonal&&!!p.season_start_date&&!!p.season_end_date&&p.season_start_date<=todayForSeason&&p.season_end_date>=todayForSeason;
+  if(seasonalFilter==="active")data=(data||[]).filter(isSeasonActive);
   data=applyCategoryFilterData(data||[]);
   if (!data || data.length === 0) {
-    container.innerHTML = readyDateFilter
+    container.innerHTML = seasonalFilter==="active"
+      ? "<p class='message'>No active seasonal products right now. / தற்போது பருவகாலப் பொருட்கள் இல்லை.</p>"
+      : readyDateFilter
       ? "<p class='message'>No products are listed for this ready / harvest date. / இந்த தயாராகும் அல்லது அறுவடை தேதிக்கு பொருட்கள் இல்லை.</p>"
       : "<p class='message'>No approved products available yet. / அங்கீகரிக்கப்பட்ட பொருட்கள் இன்னும் இல்லை.</p>";
     return;
@@ -511,8 +518,9 @@ async function loadProducts() {
     const readyDate=product.ready_date||product.harvest_date||"";
     const opensOn=prebookingOpenDate(readyDate);
     const bookingWindowOpen=localDateString(new Date())>=opensOn;
-    if(remainingQuantity<=0){
-      bookButton.textContent="Fully Booked / முழுவதும் முன்பதிவு செய்யப்பட்டது";bookButton.disabled=true;
+    const isOutOfStock=remainingQuantity<=0||product.availability_status==="out_of_stock";
+    if(isOutOfStock){
+      bookButton.textContent="Out of Stock / இருப்பு இல்லை";bookButton.disabled=true;
     }else if(!bookingWindowOpen){
       bookButton.textContent="Pre-booking opens "+opensOn+" / முன்பதிவு தொடங்கும் தேதி "+opensOn;bookButton.disabled=true;
     }else{
@@ -533,6 +541,8 @@ async function loadProducts() {
       localStorage.setItem(key,JSON.stringify(cart));
       cartButton.textContent="✓ Added / சேர்க்கப்பட்டது";
     };
+    const notifyButton=document.createElement("button");notifyButton.type="button";notifyButton.className="book-button";notifyButton.style.marginTop="8px";notifyButton.style.background="#f1f7ed";notifyButton.style.color="#174d2b";notifyButton.textContent="🔔 Notify Me When Available / இருப்பு வந்தால் தெரிவிக்கவும்";
+    notifyButton.onclick=async()=>{const {data:sessionData}=await db.auth.getSession();if(!sessionData.session){location.href="customer-login.html?returnTo="+encodeURIComponent(location.pathname+location.search);return;}notifyButton.disabled=true;const {error}=await db.from("product_stock_alerts").upsert({user_id:sessionData.session.user.id,product_id:product.id,notified_at:null},{onConflict:"user_id,product_id"});if(error){notifyButton.disabled=false;alert("Could not save stock alert: "+error.message);return;}notifyButton.textContent="✓ Alert Saved / அறிவிப்பு பதிவு செய்யப்பட்டது";};
     const wishButton=document.createElement("button");
     wishButton.type="button";
     wishButton.className="book-button";
@@ -556,6 +566,7 @@ async function loadProducts() {
     const cardName=name.cloneNode(true);cardName.className="product-card-name";
     cardName.classList.add("product-card-heading");
     const categoryIcon=document.createElement("span");categoryIcon.className="product-category-icon";categoryIcon.setAttribute("aria-hidden","true");categoryIcon.textContent=productCategoryIcon(product);cardName.prepend(categoryIcon);
+    if(isSeasonActive(product)){const seasonBadge=document.createElement("span");seasonBadge.className="season-tag";seasonBadge.textContent=product.season_label||"Seasonal";cardName.appendChild(seasonBadge);}
     const cardSeller=farmerInfo.cloneNode(true);cardSeller.className="product-card-seller";
     const cardPrice=price.cloneNode(true);
     const openHint=document.createElement("p");openHint.className="product-card-open";openHint.textContent="View product details →";
@@ -568,11 +579,13 @@ async function loadProducts() {
       if(product.photo_url){const detailImage=document.createElement("img");detailImage.src=product.photo_url;detailImage.alt=product.product_name;modal.appendChild(detailImage);}
       const detailName=document.createElement("h2");detailName.textContent=product.product_name;modal.appendChild(detailName);
       [farmerInfo,ratingInfo,category,sellingMode,price,quantity,minOrder,harvest].forEach(el=>modal.appendChild(el.cloneNode(true)));
+      if(isSeasonActive(product)){const seasonInfo=document.createElement("p");seasonInfo.textContent="🌿 "+(product.season_label||"Seasonal product")+" · "+product.season_start_date+" to "+product.season_end_date;modal.appendChild(seasonInfo);}
       if(product.description){const detailDescription=document.createElement("p");detailDescription.textContent=product.description;modal.appendChild(detailDescription);}
       const details={...(product.product_attributes||{}),...(product.animal_details||{})};
       const detailLabels={variety:"Variety",organic:"Organic",freshness:"Freshness",ripeness:"Ripeness",grain_type:"Grain type",quality_grade:"Quality grade",pulse_type:"Pulse type",size:"Size",product_form:"Product form",source:"Source",purity:"Purity",egg_type:"Egg type",dairy_type:"Dairy type",fat_content:"Fat content",expiry_date:"Expiry date",spice_form:"Form",origin:"Origin",meat_type:"Meat type",cut_type:"Cut type",brand:"Brand",pack_size:"Pack size",dietary:"Dietary",product_type:"Product type",animal_type:"Animal",breed:"Breed",age:"Age",gender:"Gender",weight_kg:"Weight (kg)",milk_or_egg_details:"Milk / egg details",vaccination_health:"Vaccination / health"};
       Object.entries(details).forEach(([key,value])=>{if(value===null||value===undefined||value===""||["seller_type","selling_type","bulk_minimum_order_quantity","retail_minimum_order_quantity","minimum_order_quantity","minimum_order_unit","sale_only"].includes(key))return;const line=document.createElement("p");line.textContent=(detailLabels[key]||key.replace(/_/g," "))+": "+String(value);modal.appendChild(line);});
       const actionArea=document.createElement("div");actionArea.style.cssText="display:grid;gap:8px;margin-top:16px";
+      if(isOutOfStock){const notifyClone=notifyButton.cloneNode(true);notifyClone.onclick=notifyButton.onclick;notifyClone.disabled=notifyButton.disabled;actionArea.appendChild(notifyClone);}
       [bookButton,cartButton,wishButton].forEach(btn=>{const clone=btn.cloneNode(true);clone.onclick=btn.onclick;clone.disabled=btn.disabled;actionArea.appendChild(clone);});
       modal.appendChild(actionArea);overlay.appendChild(modal);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});document.body.appendChild(overlay);
       close.focus();
