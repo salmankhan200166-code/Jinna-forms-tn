@@ -542,7 +542,7 @@ async function loadProducts() {
       cartButton.textContent="✓ Added / சேர்க்கப்பட்டது";
     };
     const notifyButton=document.createElement("button");notifyButton.type="button";notifyButton.className="book-button";notifyButton.style.marginTop="8px";notifyButton.style.background="#f1f7ed";notifyButton.style.color="#174d2b";notifyButton.textContent="🔔 Notify Me When Available / இருப்பு வந்தால் தெரிவிக்கவும்";
-    notifyButton.onclick=async()=>{const {data:sessionData}=await db.auth.getSession();if(!sessionData.session){location.href="customer-login.html?returnTo="+encodeURIComponent(location.pathname+location.search);return;}notifyButton.disabled=true;const {error}=await db.from("product_stock_alerts").upsert({user_id:sessionData.session.user.id,product_id:product.id,notified_at:null},{onConflict:"user_id,product_id"});if(error){notifyButton.disabled=false;alert("Could not save stock alert: "+error.message);return;}notifyButton.textContent="✓ Alert Saved / அறிவிப்பு பதிவு செய்யப்பட்டது";};
+    notifyButton.onclick=async(event)=>{const target=event.currentTarget;const {data:sessionData}=await db.auth.getSession();if(!sessionData.session){location.href="customer-login.html?returnTo="+encodeURIComponent(location.pathname+location.search);return;}target.disabled=true;const {error}=await db.from("product_stock_alerts").upsert({user_id:sessionData.session.user.id,product_id:product.id,notified_at:null},{onConflict:"user_id,product_id"});if(error){target.disabled=false;alert("Could not save stock alert: "+error.message);return;}target.textContent="✓ Alert Saved / அறிவிப்பு பதிவு செய்யப்பட்டது";};
     const wishButton=document.createElement("button");
     wishButton.type="button";
     wishButton.className="book-button";
