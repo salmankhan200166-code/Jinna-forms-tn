@@ -1587,7 +1587,7 @@
         info.append(title, meta, detail);
         if (s.seller_type === "pet_shop") {
           const pet = document.createElement("p"); pet.className = "small";
-          pet.textContent = "Selling scope: Online only · Pet Shop Registration: " + (s.pet_shop_registration_number || "Missing") + " · Issued: " + (s.pet_shop_registration_issue_date || "Missing") + " · Valid until: " + (s.pet_shop_registration_expiry_date || "Missing") + " · Trade licence: " + (s.pet_trade_license_number || "Not provided") + " · Supplier: " + (s.pet_supplier_details || "Not provided");
+          pet.textContent = "Selling scope: Online only · Owner: " + (s.legal_name || "Missing") + " · Pet Shop Registration: " + (s.pet_shop_registration_number || "Missing") + " · Issued: " + (s.pet_shop_registration_issue_date || "Missing") + " · Valid until: " + (s.pet_shop_registration_expiry_date || "Missing") + " · Trade licence: " + (s.pet_trade_license_number || "Not provided") + " · Supplier: " + (s.pet_supplier_details || "Not provided");
           info.appendChild(pet);
           const docs = document.createElement("div"); docs.className = "profile-actions";
           const addDoc = (label, path) => { if (!path) return; const link = document.createElement("button"); link.type = "button"; link.textContent = "View " + label; link.onclick = async () => { const signed = await db.storage.from("pet_shop_documents").createSignedUrl(path, 300); if (signed.error) { alert("Could not open document: " + signed.error.message); return; } window.open(signed.data.signedUrl, "_blank", "noopener"); }; docs.appendChild(link); };
