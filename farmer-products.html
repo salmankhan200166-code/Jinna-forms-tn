@@ -219,6 +219,8 @@
           <option>Coconut &amp; Banana Products</option>
           <option>Oilseeds</option>
           <option>Honey</option>
+          <option>Honey &amp; Jaggery</option>
+          <option>Seeds &amp; Saplings</option>
           <option>Eggs</option>
           <option>Spices</option>
           <option>Chicken</option>
@@ -355,6 +357,62 @@
             <option value="Neem Seed">Neem Seed / வேப்பம் விதை</option>
             <option value="Pungam Seed">Pungam Seed / புங்கம் விதை</option>
           </select><small>Choose the matching oilseed so bulk buyers can filter listings.</small>
+        </div>
+
+        <div id="honeyJaggeryTypeWrap" hidden><label for="honeyJaggeryType">Honey / Jaggery Type / தேன் &amp; வெல்ல வகை</label><select id="honeyJaggeryType">
+            <option value="">Select honey or jaggery type</option>
+            <optgroup label="Honey / தேன்">
+              <option value="Forest Honey">Forest Honey / காட்டுத் தேன்</option>
+              <option value="Country Bee Honey">Country Bee Honey / நாட்டுத் தேன்</option>
+              <option value="Stingless Bee Honey">Stingless Bee Honey / கொசு வண்டுத் தேன்</option>
+              <option value="Raw Honey">Raw Honey / பதப்படுத்தாத தேன்</option>
+              <option value="Multifloral Honey">Multifloral Honey / பலமலர் தேன்</option>
+              <option value="Single-flower Honey">Single-flower Honey / ஒற்றை மலர்த் தேன்</option>
+            </optgroup>
+            <optgroup label="Jaggery / வெல்லம்">
+              <option value="Sugarcane Jaggery">Sugarcane Jaggery / கரும்பு வெல்லம்</option>
+              <option value="Palm Jaggery">Palm Jaggery / பனை வெல்லம் (கருப்பட்டி)</option>
+              <option value="Coconut Jaggery">Coconut Jaggery / தென்னை வெல்லம்</option>
+              <option value="Jaggery Powder">Jaggery Powder / வெல்லத் தூள்</option>
+              <option value="Palm Sugar Candy">Palm Sugar Candy / பனங்கற்கண்டு</option>
+              <option value="Country Sugar">Country Sugar / நாட்டுச் சர்க்கரை</option>
+              <option value="Sugarcane Jaggery Blocks">Sugarcane Jaggery Blocks / அச்சு வெல்லம்</option>
+              <option value="Liquid Jaggery">Liquid Jaggery / பாகு வெல்லம்</option>
+            </optgroup>
+          </select><small>Choose the matching honey or jaggery variety so buyers can filter listings.</small>
+        </div>
+
+        <div id="seedsSaplingsTypeWrap" hidden><label for="seedsSaplingsType">Seed / Sapling Type / விதை &amp; கன்று வகை</label><select id="seedsSaplingsType">
+            <option value="">Select seed or sapling type</option>
+            <optgroup label="Seeds / விதைகள்">
+              <option value="Paddy Seeds">Paddy Seeds / நெல் விதைகள்</option>
+              <option value="Maize Seeds">Maize Seeds / மக்காச்சோள விதைகள்</option>
+              <option value="Ragi Seeds">Ragi Seeds / கேழ்வரகு விதைகள்</option>
+              <option value="Cumbu Seeds">Cumbu Seeds / கம்பு விதைகள்</option>
+              <option value="Cholam Seeds">Cholam Seeds / சோளம் விதைகள்</option>
+              <option value="Groundnut Seeds">Groundnut Seeds / நிலக்கடலை விதைகள்</option>
+              <option value="Sesame Seeds">Sesame Seeds / எள் விதைகள்</option>
+              <option value="Sunflower Seeds">Sunflower Seeds / சூரியகாந்தி விதைகள்</option>
+              <option value="Pulses Seeds">Pulses Seeds / பயறு விதைகள்</option>
+              <option value="Vegetable Seeds">Vegetable Seeds / காய்கறி விதைகள்</option>
+              <option value="Flower Seeds">Flower Seeds / மலர் விதைகள்</option>
+              <option value="Fodder Seeds">Fodder Seeds / கால்நடைத் தீவன விதைகள்</option>
+            </optgroup>
+            <optgroup label="Saplings / கன்றுகள்">
+              <option value="Mango Saplings">Mango Saplings / மா கன்றுகள்</option>
+              <option value="Guava Saplings">Guava Saplings / கொய்யா கன்றுகள்</option>
+              <option value="Lemon Saplings">Lemon Saplings / எலுமிச்சை கன்றுகள்</option>
+              <option value="Coconut Saplings">Coconut Saplings / தென்னை கன்றுகள்</option>
+              <option value="Banana Suckers">Banana Suckers / வாழைக் கன்றுகள்</option>
+              <option value="Jackfruit Saplings">Jackfruit Saplings / பலா கன்றுகள்</option>
+              <option value="Amla Saplings">Amla Saplings / நெல்லி கன்றுகள்</option>
+              <option value="Drumstick Saplings">Drumstick Saplings / முருங்கைக் கன்றுகள்</option>
+              <option value="Teak Saplings">Teak Saplings / தேக்கு கன்றுகள்</option>
+              <option value="Neem Saplings">Neem Saplings / வேப்பங்கன்றுகள்</option>
+              <option value="Flower Plant Saplings">Flower Plant Saplings / பூச்செடி கன்றுகள்</option>
+              <option value="Vegetable Seedlings">Vegetable Seedlings / காய்கறி நாற்றுகள்</option>
+            </optgroup>
+          </select><small>Choose the matching seed or sapling variety so buyers can filter listings.</small>
         </div>
 
         <label>Description / விவரம்</label><textarea id="description" rows="3"></textarea>
@@ -639,8 +697,8 @@
             $("myProducts").append(wrap);
           });
         }
-        $("productForm").onsubmit = async e => { e.preventDefault(); const btn = $("submitBtn"); btn.disabled = true; try { if (!farmerId) throw new Error("Please login again."); const photo = $("photo").files[0]; if (!photo || photo.size > 15 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(photo.type)) throw new Error("JPG/PNG/WebP photo up to 15 MB only."); const base = Number($("price").value), qty = Number($("quantity").value); if (base <= 0 || qty <= 0) throw new Error("Enter valid price and quantity."); if ($("readyDate").value < $("readyDate").min) throw new Error("Past dates are not allowed."); const seasonal = $("seasonProduct").checked, seasonStart = $("seasonStartDate").value || null, seasonEnd = $("seasonEndDate").value || null; if (seasonal && (!seasonStart || !seasonEnd || seasonStart < todayLocal || seasonEnd < seasonStart)) throw new Error("Enter a valid seasonal date range."); const path = farmerId + "/" + Date.now() + "-" + Math.random().toString(36).slice(2); const up = await db.storage.from("product_photos").upload(path, photo, { upsert: false, contentType: photo.type }); if (up.error) throw up.error; const url = db.storage.from("product_photos").getPublicUrl(path).data.publicUrl; const payload = { farmer_id: farmerId, product_name: $("productName").value.trim(), category: $("category").value, product_attributes: $("category").value === "Fruits" ? { subcategory: $("fruitType").value } : $("category").value === "Greens" ? { subcategory: $("greensType").value } : $("category").value === "Grains" ? { subcategory: $("grainType").value } : $("category").value === "Pulses" ? { subcategory: $("pulseType").value } : ($("category").value === "Coconut" || $("category").value === "Coconut & Banana Products") ? { subcategory: $("coconutBananaType").value } : $("category").value === "Oilseeds" ? { subcategory: $("oilseedsType").value } : {}, description: $("description").value.trim(), photo_url: url, price_per_kg: base, base_price: base, customer_price: Number((base * 1.1).toFixed(2)), platform_margin: Number((base * .1).toFixed(2)), price_unit: $("priceUnit").value, quantity_kg: qty, quantity_value: qty, quantity_unit: $("quantityUnit").value, harvest_date: $("readyDate").value, ready_date: $("readyDate").value, is_seasonal: seasonal, season_label: seasonal ? ($("seasonLabel").value.trim() || "Seasonal") : null, season_start_date: seasonal ? seasonStart : null, season_end_date: seasonal ? seasonEnd : null, status: "pending", availability_status: "available" }; const ins = await db.from("products").insert(payload); if (ins.error) throw ins.error; $("productForm").reset(); $("seasonFields").hidden = true; $("seasonStartDate").required = false; $("seasonEndDate").required = false; $("seasonEndDate").min = todayLocal; pricePreview(); alert("Product submitted for admin approval."); await loadMyProducts(); } catch (err) { alert("Upload failed: " + err.message); } finally { btn.disabled = false; } };
-        const fruitTypeWrap = $("fruitTypeWrap"), fruitTypeSelect = $("fruitType"), greensTypeWrap = $("greensTypeWrap"), greensTypeSelect = $("greensType"), grainTypeWrap = $("grainTypeWrap"), grainTypeSelect = $("grainType"), pulseTypeWrap = $("pulseTypeWrap"), pulseTypeSelect = $("pulseType"), coconutBananaTypeWrap = $("coconutBananaTypeWrap"), coconutBananaTypeSelect = $("coconutBananaType"), oilseedsTypeWrap = $("oilseedsTypeWrap"), oilseedsTypeSelect = $("oilseedsType"), categorySelect = $("category"); function syncProductSubcategory() { const showFruit = categorySelect.value === "Fruits", showGreens = categorySelect.value === "Greens", showGrains = categorySelect.value === "Grains", showPulses = categorySelect.value === "Pulses", showCoconutBanana = categorySelect.value === "Coconut" || categorySelect.value === "Coconut & Banana Products", showOilseeds = categorySelect.value === "Oilseeds"; fruitTypeWrap.hidden = !showFruit; fruitTypeSelect.required = showFruit; greensTypeWrap.hidden = !showGreens; greensTypeSelect.required = showGreens; grainTypeWrap.hidden = !showGrains; grainTypeSelect.required = showGrains; pulseTypeWrap.hidden = !showPulses; pulseTypeSelect.required = showPulses; coconutBananaTypeWrap.hidden = !showCoconutBanana; coconutBananaTypeSelect.required = showCoconutBanana; oilseedsTypeWrap.hidden = !showOilseeds; oilseedsTypeSelect.required = showOilseeds; if (!showFruit) fruitTypeSelect.value = ""; if (!showGreens) greensTypeSelect.value = ""; if (!showGrains) grainTypeSelect.value = ""; if (!showPulses) pulseTypeSelect.value = ""; if (!showCoconutBanana) coconutBananaTypeSelect.value = ""; if (!showOilseeds) oilseedsTypeSelect.value = ""; } categorySelect.addEventListener("change", syncProductSubcategory); syncProductSubcategory();
+        $("productForm").onsubmit = async e => { e.preventDefault(); const btn = $("submitBtn"); btn.disabled = true; try { if (!farmerId) throw new Error("Please login again."); const photo = $("photo").files[0]; if (!photo || photo.size > 15 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(photo.type)) throw new Error("JPG/PNG/WebP photo up to 15 MB only."); const base = Number($("price").value), qty = Number($("quantity").value); if (base <= 0 || qty <= 0) throw new Error("Enter valid price and quantity."); if ($("readyDate").value < $("readyDate").min) throw new Error("Past dates are not allowed."); const seasonal = $("seasonProduct").checked, seasonStart = $("seasonStartDate").value || null, seasonEnd = $("seasonEndDate").value || null; if (seasonal && (!seasonStart || !seasonEnd || seasonStart < todayLocal || seasonEnd < seasonStart)) throw new Error("Enter a valid seasonal date range."); const path = farmerId + "/" + Date.now() + "-" + Math.random().toString(36).slice(2); const up = await db.storage.from("product_photos").upload(path, photo, { upsert: false, contentType: photo.type }); if (up.error) throw up.error; const url = db.storage.from("product_photos").getPublicUrl(path).data.publicUrl; const payload = { farmer_id: farmerId, product_name: $("productName").value.trim(), category: $("category").value, product_attributes: $("category").value === "Fruits" ? { subcategory: $("fruitType").value } : $("category").value === "Greens" ? { subcategory: $("greensType").value } : $("category").value === "Grains" ? { subcategory: $("grainType").value } : $("category").value === "Pulses" ? { subcategory: $("pulseType").value } : ($("category").value === "Coconut" || $("category").value === "Coconut & Banana Products") ? { subcategory: $("coconutBananaType").value } : $("category").value === "Oilseeds" ? { subcategory: $("oilseedsType").value } : ($("category").value === "Honey" || $("category").value === "Honey & Jaggery") ? { subcategory: $("honeyJaggeryType").value } : $("category").value === "Seeds & Saplings" ? { subcategory: $("seedsSaplingsType").value } : {}, description: $("description").value.trim(), photo_url: url, price_per_kg: base, base_price: base, customer_price: Number((base * 1.1).toFixed(2)), platform_margin: Number((base * .1).toFixed(2)), price_unit: $("priceUnit").value, quantity_kg: qty, quantity_value: qty, quantity_unit: $("quantityUnit").value, harvest_date: $("readyDate").value, ready_date: $("readyDate").value, is_seasonal: seasonal, season_label: seasonal ? ($("seasonLabel").value.trim() || "Seasonal") : null, season_start_date: seasonal ? seasonStart : null, season_end_date: seasonal ? seasonEnd : null, status: "pending", availability_status: "available" }; const ins = await db.from("products").insert(payload); if (ins.error) throw ins.error; $("productForm").reset(); $("seasonFields").hidden = true; $("seasonStartDate").required = false; $("seasonEndDate").required = false; $("seasonEndDate").min = todayLocal; pricePreview(); alert("Product submitted for admin approval."); await loadMyProducts(); } catch (err) { alert("Upload failed: " + err.message); } finally { btn.disabled = false; } };
+        const fruitTypeWrap = $("fruitTypeWrap"), fruitTypeSelect = $("fruitType"), greensTypeWrap = $("greensTypeWrap"), greensTypeSelect = $("greensType"), grainTypeWrap = $("grainTypeWrap"), grainTypeSelect = $("grainType"), pulseTypeWrap = $("pulseTypeWrap"), pulseTypeSelect = $("pulseType"), coconutBananaTypeWrap = $("coconutBananaTypeWrap"), coconutBananaTypeSelect = $("coconutBananaType"), oilseedsTypeWrap = $("oilseedsTypeWrap"), oilseedsTypeSelect = $("oilseedsType"), honeyJaggeryTypeWrap = $("honeyJaggeryTypeWrap"), honeyJaggeryTypeSelect = $("honeyJaggeryType"), seedsSaplingsTypeWrap = $("seedsSaplingsTypeWrap"), seedsSaplingsTypeSelect = $("seedsSaplingsType"), categorySelect = $("category"); function syncProductSubcategory() { const showFruit = categorySelect.value === "Fruits", showGreens = categorySelect.value === "Greens", showGrains = categorySelect.value === "Grains", showPulses = categorySelect.value === "Pulses", showCoconutBanana = categorySelect.value === "Coconut" || categorySelect.value === "Coconut & Banana Products", showOilseeds = categorySelect.value === "Oilseeds", showHoneyJaggery = categorySelect.value === "Honey" || categorySelect.value === "Honey & Jaggery", showSeedsSaplings = categorySelect.value === "Seeds & Saplings"; fruitTypeWrap.hidden = !showFruit; fruitTypeSelect.required = showFruit; greensTypeWrap.hidden = !showGreens; greensTypeSelect.required = showGreens; grainTypeWrap.hidden = !showGrains; grainTypeSelect.required = showGrains; pulseTypeWrap.hidden = !showPulses; pulseTypeSelect.required = showPulses; coconutBananaTypeWrap.hidden = !showCoconutBanana; coconutBananaTypeSelect.required = showCoconutBanana; oilseedsTypeWrap.hidden = !showOilseeds; oilseedsTypeSelect.required = showOilseeds; honeyJaggeryTypeWrap.hidden = !showHoneyJaggery; honeyJaggeryTypeSelect.required = showHoneyJaggery; seedsSaplingsTypeWrap.hidden = !showSeedsSaplings; seedsSaplingsTypeSelect.required = showSeedsSaplings; if (!showFruit) fruitTypeSelect.value = ""; if (!showGreens) greensTypeSelect.value = ""; if (!showGrains) grainTypeSelect.value = ""; if (!showPulses) pulseTypeSelect.value = ""; if (!showCoconutBanana) coconutBananaTypeSelect.value = ""; if (!showOilseeds) oilseedsTypeSelect.value = ""; if (!showHoneyJaggery) honeyJaggeryTypeSelect.value = ""; if (!showSeedsSaplings) seedsSaplingsTypeSelect.value = ""; } categorySelect.addEventListener("change", syncProductSubcategory); syncProductSubcategory();
         $("logoutBtn").onclick = async () => { await db.auth.signOut(); location.reload(); };
         (async () => { const { data } = await db.auth.getSession(); if (data.session) { try { await linkFarmer(); } catch (e) { $("authMsg").textContent = e.message; } } })();
 
