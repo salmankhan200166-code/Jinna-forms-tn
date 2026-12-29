@@ -586,11 +586,16 @@ async function loadProducts() {
   if(meatBrowse)meatBrowse.hidden=!isMeatLanding;
   if(isMeatLanding){
     container.hidden=true;
+    const intro=document.querySelector(".harvest-intro");
     const introTitle=document.querySelector(".harvest-intro h1");
     const introText=document.querySelector(".harvest-intro p");
+    const kicker=document.querySelector(".harvest-intro .harvest-kicker");
+    if(intro)intro.style.display="none";
     if(introTitle)introTitle.textContent="Meat & Poultry";
     if(introText)introText.textContent="Choose a category to browse approved meat and poultry products.";
-    const tools=document.querySelector(".harvest-tools");if(tools)tools.hidden=true;
+    if(kicker)kicker.textContent="MEAT · POULTRY · FRESH";
+    const tools=document.querySelector(".harvest-tools");
+    if(tools){tools.hidden=true;tools.style.display="none";}
     const meatFilters=document.getElementById("filterPanel");if(meatFilters)meatFilters.hidden=true;
     const retailPanel=document.getElementById("retailShoppingPanel");if(retailPanel)retailPanel.hidden=true;
     return;
