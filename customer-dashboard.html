@@ -52,6 +52,7 @@ body{background:#f5f6ef;color:#1b3023;font-family:"DM Sans",Arial,sans-serif;lin
 <main class="wrap">
 <section class="panel security-alert" id="newDeviceAlert" hidden role="alert"><h3>⚠️ New device sign-in / புதிய சாதன உள்நுழைவு</h3><p class="muted">A sign-in from a device not seen before was recorded for this account. If you do not recognize it, log out from all devices and contact Jinna Farms support. / முன்பு பயன்படுத்தாத சாதனத்திலிருந்து இந்தக் கணக்கில் உள்நுழைவு பதிவாகியுள்ளது. இது நீங்கள் செய்தது இல்லை என்றால், அனைத்து சாதனங்களிலிருந்தும் வெளியேறி Jinna Farms உதவியைத் தொடர்புகொள்ளவும்.</p><button class="btn" id="alertLogoutAll" type="button">Log out all devices / அனைத்து சாதனங்களிலிருந்தும் வெளியேறு</button></section>
 <section class="welcome dashboard-hero"><div class="hero-kicker">JINNA FARMS · CUSTOMER SPACE</div><h2 id="welcome">கணக்கு விவரம் ஏற்றப்படுகிறது...</h2><div class="muted" id="profileInfo"></div><div class="hero-note">Your account, orders and saved details — all together.</div></section>
+<section class="panel account-section" id="notificationsPanel"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 style="margin:0">🔔 Notifications / அறிவிப்புகள்</h3><button class="btn" id="markNotificationsRead" type="button">Mark all read / அனைத்தையும் படித்ததாக குறி</button></div><div id="customerNotifications" style="margin-top:12px"><div class="empty">Loading notifications...</div></div></section>
 <section class="panel" id="customerReferralPanel"><h3>🎁 Refer a Friend / நண்பரை அழைக்கவும்</h3><p class="muted" id="customerReferralCode">Loading your referral code...</p><button class="btn" id="copyCustomerReferral" type="button">Copy Referral Code</button><div class="muted" id="customerReferralHistory"></div></section>
 <nav class="account-grid" aria-label="Customer account sections">
 <a class="account-card" href="#profilePanel"><span class="account-icon">👤</span><span class="account-copy"><b>My Profile</b><small>Personal details and contact information</small></span><span class="account-arrow">↗</span></a>
@@ -112,6 +113,26 @@ const $=id=>document.getElementById(id);
 const statusText=s=>({pending:"நிர்வாக உறுதிப்படுத்தல் நிலுவையில்",confirmed:"உறுதி செய்யப்பட்டது",rejected:"நிராகரிக்கப்பட்டது",cancelled:"ரத்து செய்யப்பட்டது",completed:"நிறைவு பெற்றது",delivered:"வழங்கப்பட்டது"}[String(s||"").toLowerCase()]||s||"நிலை புதுப்பிக்கப்படவில்லை");
 const money=v=>"₹"+Number(v||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 let currentUser=null,customerRecordId=null;
+async function loadCustomerNotifications(){
+ const box=$("customerNotifications");box.replaceChildren();
+ const {data,error}=await db.from("user_notifications").select("id,title,message,read_at,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(40);
+ if(error){box.textContent="Notifications unavailable: "+error.message;return;}
+ if(!data?.length){box.innerHTML='<div class="empty">No notifications yet. / புதிய அறிவிப்புகள் இல்லை.</div>';return;}
+ data.forEach(n=>{
+  const item=document.createElement("article");item.className="order";if(!n.read_at)item.style.borderLeft="4px solid #2b7a42";
+  const title=document.createElement("b");title.textContent=n.title||"Jinna Farms update";
+  const message=document.createElement("p");message.className="muted";message.textContent=n.message||"";
+  const date=document.createElement("small");date.className="muted";date.textContent=new Date(n.created_at).toLocaleString("en-IN");
+  item.append(title,message,date);box.appendChild(item);
+ });
+ $("markNotificationsRead").onclick=async()=>{
+  const button=$("markNotificationsRead");button.disabled=true;
+  const {error}=await db.from("user_notifications").update({read_at:new Date().toISOString()}).eq("user_id",currentUser.id).is("read_at",null);
+  button.disabled=false;
+  if(error){alert("Could not update notifications: "+error.message);return;}
+  await loadCustomerNotifications();
+ };
+}
 async function loadCustomerReferral(){
  const codeBox=$("customerReferralCode"),history=$("customerReferralHistory");
  const {data:code,error}=await db.rpc("get_my_referral_code");
@@ -215,7 +236,7 @@ async function loadAddresses(){
  $("profileInfo").textContent=[p.data?.mobile||currentUser.phone,p.data?.email||currentUser.email].filter(Boolean).join(" • ");
  $("editName").value=p.data?.full_name||"";
  $("editMobile").value=p.data?.mobile||"";
- await loadCustomerReferral();await loadAddresses();await loadWishlist();await loadSupportTickets();await loadLoginHistory();
+ await loadCustomerReferral();await loadCustomerNotifications();await loadAddresses();await loadWishlist();await loadSupportTickets();await loadLoginHistory();
  const r=await db.from("booking").select("id,product_id,customer_mobile,total_amount,advance_amount,balance_amount,booking_status,payment_status,delivery_date,delivery_mode,delivery_recipient_name,delivery_mobile,delivery_address,delivery_village,delivery_district,delivery_pincode,delivery_fee,delivery_fee_payment,delivery_job_status,pickup_photo_url,delivery_photo_url,refund_status,refund_amount,refund_processed_at,refund_reason,refund_requested_at,created_at,cancellation_window_minutes,cancellation_deadline").eq("customer_user_id",currentUser.id).order("created_at",{ascending:false});
  const list=$("orders");list.replaceChildren();
  if(r.error){list.innerHTML='<div class="empty">முன்பதிவு விவரங்களை இப்போது ஏற்ற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.</div>';return;}
