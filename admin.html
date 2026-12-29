@@ -1574,17 +1574,26 @@
 
     async function loadSellerProfiles() {
       const list = document.getElementById("sellerProfiles"); list.textContent = "Loading seller registrations…";
-      const { data, error } = await db.from("seller_profiles").select("id,seller_type,display_name,business_name,legal_name,mobile,email,address,district,village,pincode,status,verified_seller,created_at").order("created_at", { ascending: false });
+      const { data, error } = await db.from("seller_profiles").select("id,seller_type,display_name,business_name,legal_name,mobile,email,address,district,village,pincode,status,verified_seller,created_at,pet_selling_scope,pet_shop_registration_number,pet_shop_registration_issue_date,pet_shop_registration_expiry_date,pet_shop_certificate_path,pet_trade_license_number,pet_trade_license_path,pet_supplier_details").order("created_at", { ascending: false });
       if (error) { list.textContent = "Could not load seller registrations: " + error.message; return; }
       list.replaceChildren();
       if (!data || !data.length) { list.textContent = "No seller registrations yet."; return; }
       data.forEach(s => {
         const card = document.createElement("div"); card.className = "farmer-card";
         const info = document.createElement("div");
-        const title = document.createElement("div"); title.className = "farmer-card-name"; title.textContent = (s.business_name || s.display_name) + " · " + ({ farmer: "Farmer", wholesale_shop: "Wholesale Shop", retail_shop: "Retail Shop", grocery_shop: "Grocery / Maligai Shop" }[s.seller_type] || s.seller_type);
+        const title = document.createElement("div"); title.className = "farmer-card-name"; title.textContent = (s.business_name || s.display_name) + " · " + ({ farmer: "Farmer", wholesale_shop: "Wholesale Shop", retail_shop: "Retail Shop", grocery_shop: "Grocery / Maligai Shop", pet_shop: "Pet Shop – Live Pets + Products" }[s.seller_type] || s.seller_type);
         const meta = document.createElement("div"); meta.className = "farmer-card-status"; meta.textContent = "Status: " + s.status + " · " + [s.village, s.district, s.pincode].filter(Boolean).join(", ");
         const detail = document.createElement("p"); detail.className = "small"; detail.textContent = "Contact: " + (s.mobile || "-") + " · " + (s.email || "-") + " · Address: " + (s.address || "-");
-        info.append(title, meta, detail); card.appendChild(info);
+        info.append(title, meta, detail);
+        if (s.seller_type === "pet_shop") {
+          const pet = document.createElement("p"); pet.className = "small";
+          pet.textContent = "Selling scope: Online only · Pet Shop Registration: " + (s.pet_shop_registration_number || "Missing") + " · Valid until: " + (s.pet_shop_registration_expiry_date || "Missing") + " · Trade licence: " + (s.pet_trade_license_number || "Not provided");
+          info.appendChild(pet);
+          const docs = document.createElement("div"); docs.className = "profile-actions";
+          const addDoc = (label, path) => { if (!path) return; const link = document.createElement("button"); link.type = "button"; link.textContent = "View " + label; link.onclick = async () => { const signed = await db.storage.from("pet_shop_documents").createSignedUrl(path, 300); if (signed.error) { alert("Could not open document: " + signed.error.message); return; } window.open(signed.data.signedUrl, "_blank", "noopener"); }; docs.appendChild(link); };
+          addDoc("Pet Shop Certificate", s.pet_shop_certificate_path); addDoc("Trade Licence", s.pet_trade_license_path); info.appendChild(docs);
+        }
+        card.appendChild(info);
         const actions = document.createElement("div"); actions.className = "profile-actions";
         if (adminRole === "owner") {
           if (s.status !== "approved") { const approve = document.createElement("button"); approve.textContent = "Approve & Verify"; approve.onclick = () => updateSellerProfileStatus(s.id, "approved"); actions.appendChild(approve); }
@@ -1596,6 +1605,14 @@
     }
     async function updateSellerProfileStatus(id, status) {
       if (adminRole !== "owner") { alert("Only the owner can approve seller businesses."); return; }
+      if (status === "approved") {
+        const { data: seller, error: lookupError } = await db.from("seller_profiles").select("seller_type,pet_shop_registration_number,pet_shop_registration_expiry_date,pet_shop_certificate_path").eq("id", id).single();
+        if (lookupError) { alert("Could not verify seller documents: " + lookupError.message); return; }
+        if (seller.seller_type === "pet_shop" && (!seller.pet_shop_registration_number || !seller.pet_shop_certificate_path || !seller.pet_shop_registration_expiry_date || seller.pet_shop_registration_expiry_date < new Date().toISOString().slice(0,10))) {
+          alert("Pet Shop cannot be approved: registration number, uploaded certificate and a current expiry date are required. Check the permitted species on the certificate before approving.");
+          return;
+        }
+      }
       if (!confirm((status === "approved" ? "Approve and verify" : status === "rejected" ? "Reject" : "Suspend") + " this seller business?")) return;
       const { error } = await db.from("seller_profiles").update({ status, verified_seller: status === "approved", rejection_reason: status === "rejected" ? "Not approved by Jinna Farms admin" : null, updated_at: new Date().toISOString() }).eq("id", id);
       if (error) { alert("Seller status update failed: " + error.message); return; }
