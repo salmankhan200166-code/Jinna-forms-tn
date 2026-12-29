@@ -538,11 +538,12 @@ function makeProductIcon(product){
 function renderCategoryFilterControls(category){
  const wrap=document.getElementById("categorySpecificFilters");if(!wrap)return;wrap.replaceChildren();
  const title=document.createElement("div");title.className="filter-field";const heading=document.createElement("b");heading.textContent=category?category+" filters":"Seller & price filters";title.appendChild(heading);wrap.appendChild(title);
- const addField=(key,label,type,choices)=>{const box=document.createElement("div");box.className="filter-field";const lab=document.createElement("label");lab.textContent=label;const input=type==="select"||type.startsWith("select:")?document.createElement("select"):document.createElement("input");if(input.tagName==="SELECT"){const empty=document.createElement("option");empty.value="";empty.textContent="Any";input.appendChild(empty);(type.startsWith("select:")?type.slice(7):choices||"").split(",").filter(Boolean).forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=key==="seller_type"?({farmer:"Farmer",wholesale_shop:"Wholesale Shop",retail_shop:"Retail Shop",grocery_shop:"Grocery Shop"}[v]||v):v;input.appendChild(o);});}else input.type=type;input.dataset.filterKey=key;input.value=categoryFilterValues[key]||"";lab.appendChild(input);box.appendChild(lab);wrap.appendChild(box);};
- addField("seller_type","Seller type","select:farmer,wholesale_shop,retail_shop,grocery_shop");
+ const addField=(key,label,type,choices)=>{const box=document.createElement("div");box.className="filter-field";const lab=document.createElement("label");lab.textContent=label;const input=type==="select"||type.startsWith("select:")?document.createElement("select"):document.createElement("input");if(input.tagName==="SELECT"){const empty=document.createElement("option");empty.value="";empty.textContent="Any";input.appendChild(empty);(type.startsWith("select:")?type.slice(7):choices||"").split(",").filter(Boolean).forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=key==="seller_type"?({farmer:"Farmer",wholesale_shop:"Wholesale Shop",retail_shop:"Retail Shop",grocery_shop:"Grocery Shop",pet_shop:"Pet Shop"}[v]||v):v;input.appendChild(o);});}else input.type=type;input.dataset.filterKey=key;input.value=categoryFilterValues[key]||"";lab.appendChild(input);box.appendChild(lab);wrap.appendChild(box);};
+ addField("seller_type","Seller type","select:farmer,wholesale_shop,retail_shop,grocery_shop,pet_shop");
  addField("verified_seller","Verified seller","select:Yes,No");
  addField("minPrice","Minimum price (₹)","number");addField("maxPrice","Maximum price (₹)","number");
- if(category==="Live Animals & Livestock"){addField("animal_type","Animal","select:Goat,Cow,Chicken,Dog,Cat");addField("breed","Breed","text");addField("age","Age","text");addField("gender","Gender","select:Male,Female");addField("minWeight","Minimum weight (kg)","number");addField("maxWeight","Maximum weight (kg)","number");addField("milk_or_egg_details","Milk capacity / Egg laying","text");addField("vaccinated","Vaccination","select:Yes,No");}
+ if(category==="Live Animals & Livestock"){addField("animal_type","Animal","select:Goat,Sheep,Cow,Buffalo,Chicken,Duck,Pig,Rabbit");addField("breed","Breed","text");addField("age","Age","text");addField("gender","Gender","select:Male,Female");addField("minWeight","Minimum weight (kg)","number");addField("maxWeight","Maximum weight (kg)","number");addField("milk_or_egg_details","Milk capacity / Egg laying","text");addField("vaccinated","Vaccination","select:Yes,No");}
+ else if(category==="Pets & Pet Supplies"){addField("animal_type","Pet type","select:Dog,Cat,Pet Bird,Fish,Small Pet");addField("breed","Breed","text");addField("age","Age","text");addField("gender","Gender","select:Male,Female");addField("vaccinated","Vaccination","select:Yes,No");}
  else (categoryFilterSpecs[category]||[]).forEach(spec=>addField(spec[0],spec[1],spec[2],spec[3]));
  const actions=document.createElement("div");actions.className="filter-field";const apply=document.createElement("button");apply.type="button";apply.textContent="Apply category filters";apply.onclick=()=>{categoryFilterValues=Object.fromEntries([...wrap.querySelectorAll("[data-filter-key]")].map(el=>[el.dataset.filterKey,el.value.trim()]).filter(x=>x[1]));updateFilterCount();loadProducts();};actions.appendChild(apply);wrap.appendChild(actions);
 }
@@ -681,7 +682,7 @@ async function loadProducts() {
   if(salesMode==="retail")data=(data||[]).filter(p=>{
     const sellerType=p.seller_type||"farmer";
     const sellingType=p.product_attributes?.selling_type||(sellerType==="farmer"||sellerType==="wholesale_shop"?"bulk":"retail");
-    return sellerType==="retail_shop"||sellerType==="grocery_shop"||((sellerType==="farmer"||sellerType==="wholesale_shop")&&(sellingType==="retail"||sellingType==="both"));
+    return sellerType==="retail_shop"||sellerType==="grocery_shop"||sellerType==="pet_shop"||((sellerType==="farmer"||sellerType==="wholesale_shop")&&(sellingType==="retail"||sellingType==="both"));
   });
   if(salesMode==="retail"){
     const scope=params.get("shop_scope")||"nearby";
@@ -843,7 +844,7 @@ async function loadProducts() {
     name.textContent = product.product_name;
     const farmer=farmerMap.get(String(product.farmer_id));
     const seller=sellerMap.get(String(product.seller_profile_id));
-    const sellerLabel=({farmer:"Farmer",wholesale_shop:"Wholesale Shop",retail_shop:"Retail Shop",grocery_shop:"Grocery Shop"})[product.seller_type||seller?.seller_type]||"Farmer";
+    const sellerLabel=({farmer:"Farmer",wholesale_shop:"Wholesale Shop",retail_shop:"Retail Shop",grocery_shop:"Grocery Shop",pet_shop:"Pet Shop"})[product.seller_type||seller?.seller_type]||"Farmer";
     const publicSellerName=seller?.display_name||seller?.business_name||farmer?.farmer_name||"Verified seller";
     const farmerInfo=document.createElement("p");
     farmerInfo.textContent=sellerLabel+": "+publicSellerName;
