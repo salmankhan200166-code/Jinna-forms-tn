@@ -354,7 +354,7 @@ async function loadProducts() {
     return;
   }
 
-  if(selectedSubcategory){const wanted=selectedSubcategory.trim().toLowerCase();data=(data||[]).filter(p=>String(p.product_attributes?.subcategory||"").trim().toLowerCase()===wanted);}
+  if(selectedSubcategory){const wanted=selectedSubcategory.trim().toLowerCase();data=(data||[]).filter(p=>String(p.product_attributes?.subcategory||"").trim().toLowerCase()===wanted||String(p.product_attributes?.group||"").trim().toLowerCase()===wanted);}
   const salesMode=params.get("mode");
   if(salesMode==="bulk")data=(data||[]).filter(p=>p.seller_type==="farmer"||p.seller_type==="wholesale_shop"||(!p.seller_type&&!!p.farmer_id));
   if(salesMode==="retail")data=(data||[]).filter(p=>p.seller_type==="retail_shop"||p.seller_type==="grocery_shop");
