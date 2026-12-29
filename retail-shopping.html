@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123d27"><title>Retail Shopping | Jinna Farms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#123d27;--green2:#1d5738;--cream:#f7f8f3;--ink:#203326;--muted:#718071;--line:#e5ebdf;--gold:#d8bd78}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:"DM Sans","Noto Sans Tamil",sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit}
+.top{background:#0d2d1d;color:#f4f5ed;text-align:center;padding:7px 12px;font-size:11px}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+.head{max-width:1180px;margin:auto;padding:12px 20px;display:grid;grid-template-columns:auto minmax(180px,1fr) auto;gap:18px;align-items:center}
+.brand{display:flex;gap:9px;align-items:center;color:var(--green)}.leaf{font-size:27px}.brand b{display:block;font:800 21px Georgia,serif}.brand small{display:block;font-size:9px;letter-spacing:1px;color:#849080}
+.search{display:flex;gap:6px;background:#f3f6ef;border:1px solid var(--line);border-radius:12px;padding:5px 6px 5px 12px}.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:8px;font-size:13px}.search button,.primary{border:0;background:var(--green);color:#fff;border-radius:9px;padding:9px 14px;font-weight:800}
+.actions{display:flex;gap:8px;align-items:center}.actions a,.lang{border:1px solid var(--line);background:#fff;color:var(--green);border-radius:9px;padding:9px 11px;font-size:12px;font-weight:700}.lang{cursor:pointer}
+main{max-width:1180px;margin:auto;padding:20px}
+.location{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-bottom:17px}.location label{font-size:12px;font-weight:800;color:var(--green)}.location input{flex:1;min-width:150px;border:1px solid #dce5d8;border-radius:8px;padding:9px 10px;font-size:12px}.location small{color:var(--muted);font-size:10px}
+.hero{border-radius:18px;overflow:hidden;min-height:175px;padding:28px;background:linear-gradient(90deg,#0c2f20e8,#0c2f2055),url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1400&q=85') center/cover;color:#fff;display:flex;align-items:center}.hero h1{font:800 clamp(27px,4vw,39px) Georgia,serif;margin:0 0 8px}.hero p{margin:0;color:#e8eee5;font-size:13px}.hero .tag{display:inline-block;color:#f0dfb4;font-size:10px;font-weight:800;letter-spacing:1.4px;margin-bottom:8px}
+.section{margin:25px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:13px}.section h2{font:800 23px Georgia,serif;color:var(--green);margin:0}.section p.sub{font-size:11px;color:var(--muted);margin:4px 0 0}.more{font-size:12px;color:var(--green2);font-weight:800}
+.categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.cat{position:relative;height:132px;border-radius:13px;overflow:hidden;background:#dce8d8}.cat img{width:100%;height:100%;object-fit:cover;transition:transform .25s}.cat:hover img{transform:scale(1.05)}.cat:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#092519d9,transparent 75%)}.cat span{position:absolute;z-index:1;left:12px;bottom:11px;color:#fff;font-size:13px;font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.shop,.product{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}.shop{padding:14px}.shop .mark{width:36px;height:36px;display:grid;place-items:center;background:#edf4e9;border-radius:10px;font-size:19px;margin-bottom:8px}.shop b{display:block;color:var(--green);font-size:13px}.shop small{display:block;color:var(--muted);font-size:10px;margin-top:4px;line-height:1.5}.product img{width:100%;height:130px;object-fit:cover;background:#f0f3ec}.product .info{padding:10px}.product b{display:block;font-size:12px;color:var(--green);min-height:32px}.price{font-weight:800;color:#1d5738;font-size:13px;margin-top:5px}.seller{font-size:10px;color:var(--muted);margin-top:4px}.product a{display:block;margin-top:9px;text-align:center;background:#edf4e9;color:var(--green);padding:7px;border-radius:8px;font-size:10px;font-weight:800}
+.empty{background:#fff;border:1px dashed #cad8c6;border-radius:12px;padding:20px;color:var(--muted);font-size:12px;text-align:center;grid-column:1/-1}
+footer{background:#0d2d1d;color:#d9e3d8;text-align:center;padding:25px 15px;font-size:11px;margin-top:35px}
+@media(max-width:750px){.head{grid-template-columns:1fr auto;gap:8px;padding:10px 12px}.search{grid-column:1/-1;grid-row:2}.actions{grid-column:2;grid-row:1}.actions a{padding:7px 8px;font-size:10px}main{padding:13px}.hero{min-height:150px;padding:21px}.categories{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cat{height:105px}.cat span{font-size:11px;left:8px;bottom:8px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.section h2{font-size:20px}.product img{height:112px}}
+@media(max-width:370px){.categories{grid-template-columns:repeat(2,minmax(0,1fr))}.brand b{font-size:18px}.actions a{font-size:9px;padding:7px 6px}}
+</style>
+</head>
+<body>
+<div class="top">Fresh local shopping · Retail sellers & grocery stores</div>
+<header><div class="head">
+<a class="brand" href="index.html"><span class="leaf">🌿</span><span><b>Jinna Farms</b><small>FROM FARM TO CUSTOMER</small></span></a>
+<form class="search" id="searchForm"><input id="searchBox" type="search" placeholder="Search vegetables, groceries and daily needs..." aria-label="Search products"><button type="submit">Search</button></form>
+<div class="actions"><button class="lang" id="langButton" type="button">தமிழ்</button><a href="cart.html">🛒 Cart</a></div>
+</div></header>
+<main>
+<div class="location"><label for="areaInput">📍 Delivery area</label><input id="areaInput" placeholder="Enter town, village or PIN code"><button class="primary" id="areaApply" type="button">Apply</button><small id="areaHint">Enter your area to see matching shops first.</small></div>
+<section class="hero"><div><span class="tag">EVERYDAY SHOPPING MADE SIMPLE</span><h1>Retail Shopping</h1><p>Shop everyday essentials from retail and grocery stores.</p></div></section>
+<section class="section"><div class="section-head"><div><h2>Shop by Category</h2><p class="sub">Choose what you need for home.</p></div><a class="more" href="customer-harvest.html?mode=retail">View all →</a></div>
+<div class="categories">
+<a class="cat" href="customer-harvest.html?mode=retail&category=Vegetables"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=500&q=80" alt="Vegetables"><span>Vegetables</span></a>
+<a class="cat" href="customer-harvest.html?mode=retail&category=Fruits"><img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=500&q=80" alt="Fruits"><span>Fruits</span></a>
+<a class="cat" href="customer-harvest.html?mode=retail&category=Rice%20%26%20Grains"><img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=500&q=80" alt="Rice and grains"><span>Rice & Grains</span></a>
+<a class="cat" href="customer-harvest.html?mode=retail&category=Spices"><img src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=500&q=80" alt="Spices"><span>Spices</span></a>
+<a class="cat" href="customer-harvest.html?mode=retail&category=Eggs%20%26%20Dairy"><img src="https://images.unsplash.com/photo-1518569656558-1f25e69d93d7?auto=format&fit=crop&w=500&q=80" alt="Eggs and dairy"><span>Eggs & Dairy</span></a>
+<a class="cat" href="customer-harvest.html?mode=retail&category=Grocery%20%26%20Home%20Essentials"><img src="https://images.unsplash.com/photo-1604719312566-8912e9c8a213?auto=format&fit=crop&w=500&q=80" alt="Grocery"><span>Grocery</span></a>
+<a class="cat" href="customer-harvest.html?mode=retail&category=Snacks%20%26%20Foods"><img src="https://images.unsplash.com/photo-1608198093002-ad4e005484f3?auto=format&fit=crop&w=500&q=80" alt="Snacks and foods"><span>Snacks & Foods</span></a>
+<a class="cat" href="customer-harvest.html?mode=retail&category=Home%20Essentials"><img src="https://images.unsplash.com/photo-1583947215259-38e31be8751f?auto=format&fit=crop&w=500&q=80" alt="Home essentials"><span>Home Essentials</span></a>
+</div></section>
+<section class="section"><div class="section-head"><div><h2>Retail & Grocery Shops</h2><p class="sub">Shops registered on Jinna Farms.</p></div><a class="more" href="customer-harvest.html?mode=retail">Browse products →</a></div><div class="cards" id="shops"><div class="empty">Loading shops...</div></div></section>
+<section class="section"><div class="section-head"><div><h2>Available Retail Products</h2><p class="sub">Approved products listed by retail and grocery shops.</p></div><a class="more" href="customer-harvest.html?mode=retail">View all →</a></div><div class="cards" id="products"><div class="empty">Loading products...</div></div></section>
+</main>
+<footer>Jinna Farms · From Farm to Customer<br>Retail Shopping is for Retail Shop and Grocery Shop sellers. Farm Products remains a separate wholesale section.</footer>
+<script>
+const SUPABASE_URL="https://kjjhvpcpkswrrsfgtifp.supabase.co";
+const SUPABASE_KEY="sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const $=id=>document.getElementById(id);
+let area="";
+function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function shopName(s){return s.display_name||s.business_name||"Retail Shop";}
+function matchesArea(s){if(!area)return true;const q=area.toLowerCase();return [s.village,s.district,s.pincode].some(v=>String(v||"").toLowerCase().includes(q));}
+async function loadShops(){
+ const box=$("shops");const {data,error}=await db.from("seller_public_directory").select("id,seller_type,display_name,business_name,district,village,pincode,verified_seller").in("seller_type",["retail_shop","grocery_shop"]);
+ if(error){box.innerHTML='<div class="empty">Shop details are temporarily unavailable. Browse approved retail products below.</div>';return;}
+ const rows=(data||[]).filter(matchesArea);
+ box.innerHTML="";
+ if(!rows.length){box.innerHTML='<div class="empty">No matching retail shops listed yet. Try another area or browse available products.</div>';return;}
+ rows.slice(0,8).forEach(s=>{const el=document.createElement("article");el.className="shop";const type=s.seller_type==="grocery_shop"?"Grocery Shop":"Retail Shop";el.innerHTML='<div class="mark">'+(s.seller_type==="grocery_shop"?"🛒":"🏪")+'</div><b>'+safeText(shopName(s))+'</b><small>'+type+(s.verified_seller?" · Verified seller":"")+'<br>'+safeText([s.village,s.district,s.pincode].filter(Boolean).join(", ")||"Location not provided")+'</small>';box.appendChild(el);});
+}
+async function loadProducts(){
+ const box=$("products");const {data,error}=await db.from("products").select("id,seller_profile_id,seller_type,product_name,category,customer_price,base_price,price_per_kg,price_unit,quantity_value,quantity_unit,photo_url").eq("status","approved").in("seller_type",["retail_shop","grocery_shop"]).order("created_at",{ascending:false}).limit(8);
+ if(error){box.innerHTML='<div class="empty">Products could not be loaded. Please use View all to browse.</div>';return;}
+ box.innerHTML="";
+ if(!data?.length){box.innerHTML='<div class="empty">No approved retail products are available yet. New listings will appear here after approval.</div>';return;}
+ const sellerIds=[...new Set(data.map(p=>p.seller_profile_id).filter(Boolean))];let sellers=[];
+ if(sellerIds.length){const result=await db.from("seller_public_directory").select("id,seller_type,display_name,business_name").in("id",sellerIds);if(!result.error)sellers=result.data||[];}
+ const sellerMap=new Map(sellers.map(s=>[String(s.id),s]));
+ data.forEach(p=>{const card=document.createElement("article");card.className="product";const img=document.createElement("img");img.src=p.photo_url||"https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=80";img.alt=p.product_name;img.loading="lazy";img.onerror=()=>img.src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=80";const info=document.createElement("div");info.className="info";const name=document.createElement("b");name.textContent=p.product_name;const price=document.createElement("div");price.className="price";const amount=p.customer_price??p.base_price??p.price_per_kg;price.textContent=amount==null?"Price on listing":"₹"+amount+(p.price_unit?" / "+p.price_unit:p.quantity_unit?" / "+p.quantity_unit:"");const seller=sellerMap.get(String(p.seller_profile_id));const who=document.createElement("div");who.className="seller";who.textContent=(seller?.display_name||seller?.business_name||"Retail seller")+" · "+(p.seller_type==="grocery_shop"?"Grocery Shop":"Retail Shop");const link=document.createElement("a");link.href="customer-harvest.html?mode=retail&search="+encodeURIComponent(p.product_name);link.textContent="View product";info.append(name,price,who,link);card.append(img,info);box.appendChild(card);});
+}
+$("searchForm").addEventListener("submit",e=>{e.preventDefault();const q=$("searchBox").value.trim();location.href="customer-harvest.html?mode=retail&search="+encodeURIComponent(q);});
+$("areaApply").addEventListener("click",()=>{area=$("areaInput").value.trim();$("areaHint").textContent=area?"Showing matching shop locations first where available.":"Enter your area to see matching shops first.";loadShops();});
+$("areaInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("areaApply").click();});
+$("langButton").addEventListener("click",()=>{const ta=document.documentElement.lang!=="ta";document.documentElement.lang=ta?"ta":"en";$("langButton").textContent=ta?"English":"தமிழ்";document.querySelector(".hero h1").textContent=ta?"சில்லறை ஷாப்பிங்":"Retail Shopping";document.querySelector(".hero p").textContent=ta?"அருகிலுள்ள சில்லறை மற்றும் மளிகைக் கடைகளில் அன்றாடப் பொருட்களை வாங்குங்கள்.":"Shop everyday essentials from retail and grocery stores.";});
+loadShops();loadProducts();
+</script>
+<script>if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
+</body></html>
