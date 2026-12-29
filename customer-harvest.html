@@ -339,8 +339,6 @@ async function loadProducts() {
     const introTitle=document.querySelector(".harvest-intro h1");if(introTitle)introTitle.textContent="Source Stock from Farmers & Wholesale Shops";
     const introText=document.querySelector(".harvest-intro p");if(introText)introText.textContent="Bulk stock for your shop. Compare approved farmers and wholesale sellers.";
   }
-  const selectedSubcategory=params.get("subcategory");
-  if(selectedSubcategory)data=(data||[]).filter(p=>String((p.product_attributes||{}).subcategory||"").toLowerCase()===selectedSubcategory.toLowerCase());
   const readyDateFilter=document.getElementById("readyDateFilter")?.value||"";
   if(readyDateFilter)data=(data||[]).filter(p=>(p.ready_date||p.harvest_date||"")===readyDateFilter);
   const seasonalSelect=document.getElementById("seasonalFilter");if(params.get("seasonal")==="1"&&seasonalSelect)seasonalSelect.value="active";const seasonalFilter=seasonalSelect?.value||"";
