@@ -1659,16 +1659,16 @@ section.textContent="Loading... / ஏற்றப்படுகிறது..."
 
 const {data,error}=await db
 .from("booking")
-.select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, order_type, payment_status, delivery_mode, delivery_recipient_name, delivery_mobile, delivery_address, delivery_village, delivery_district, delivery_pincode, delivery_fee, delivery_fee_payment, pickup_photo_url, delivery_photo_url, refund_status, refund_amount, refund_processed_at, refund_reason, refund_requested_at")
+.select("id, product_id, farmer_id, customer_name, customer_mobile, quantity_kg, total_amount, advance_amount, balance_amount, delivery_date, booking_status, order_type, payment_status, delivery_mode, delivery_recipient_name, delivery_mobile, delivery_address, delivery_village, delivery_district, delivery_pincode, delivery_fee, delivery_fee_payment, pickup_photo_url, delivery_photo_url, refund_status, refund_amount, refund_processed_at, refund_reason, refund_requested_at, admin_customer_confirmed, admin_farmer_confirmed, admin_customer_confirmed_at, admin_farmer_confirmed_at")
 .order("id",{ascending:false});
 
 if(error){
 section.textContent="Could not load bookings / முன்பதிவுகளை ஏற்ற முடியவில்லை: "+error.message;
 return;
 }
-
+const {data:farmerRows}=await db.from("Farmer").select("id,farmer_name,mobile");
+const farmerMap=new Map((farmerRows||[]).map(f=>[String(f.id),f]));
 section.replaceChildren();
-
 if(!data||data.length===0){
 section.textContent="No bookings yet / இதுவரை முன்பதிவுகள் இல்லை.";
 return;
@@ -1677,13 +1677,15 @@ return;
 data.forEach(booking=>{
 const item=document.createElement("div");
 item.className="item";
-
+const farmer=farmerMap.get(String(booking.farmer_id));
 const details=document.createElement("p");
 details.style.whiteSpace="pre-line";
 details.textContent=
 "Booking ID / முன்பதிவு எண்: "+booking.id+
-"\nCustomer / வாடிக்கையாளர்: "+booking.customer_name+
-"\nMobile / கைபேசி: "+booking.customer_mobile+
+"\nCustomer / வாடிக்கையாளர்: "+(booking.customer_name||"-")+
+"\nCustomer Mobile / வாடிக்கையாளர் கைபேசி: "+(booking.customer_mobile||"-")+
+"\nFarmer / விவசாயி: "+(farmer?.farmer_name||"-")+
+"\nFarmer Mobile / விவசாயி கைபேசி: "+(farmer?.mobile||"-")+
 "\nProduct ID / பொருள் எண்: "+booking.product_id+
 "\nOrder Type / ஆர்டர் வகை: "+(booking.order_type==="bulk"?"Bulk":booking.order_type==="retail"?"Retail":"-")+
 "\nQuantity / அளவு: "+booking.quantity_kg+" kg"+
@@ -1695,12 +1697,31 @@ details.textContent=
 "\nDelivery Fee / டெலிவரி கட்டணம்: ₹"+Number(booking.delivery_fee||0).toFixed(2)+
 "\nDelivery / விநியோக தேதி: "+booking.delivery_date+
 "\nBooking Status / முன்பதிவு நிலை: "+booking.booking_status+
+"\nCustomer phone confirmation: "+(booking.admin_customer_confirmed?"Completed":"Pending")+
+"\nFarmer phone confirmation: "+(booking.admin_farmer_confirmed?"Completed":"Pending")+
 "\nPayment Status / பணம் செலுத்திய நிலை: "+booking.payment_status+
 "\nRefund Status / பணத்திருப்பி நிலை: "+(booking.refund_status||"not applicable")+
 "\nRefund Amount / திருப்பிய தொகை: ₹"+Number(booking.refund_amount||0).toFixed(2)+
 "\nRefund Processed / செயலாக்க தேதி: "+(booking.refund_processed_at||"-");
-
 item.appendChild(details);
+
+const callRow=document.createElement("div");callRow.className="action-row";
+[[booking.customer_mobile,"Call Customer / வாடிக்கையாளரை அழை"],[farmer?.mobile,"Call Farmer / விவசாயியை அழை"]].forEach(([phone,label])=>{
+ if(!phone)return;
+ const call=document.createElement("a");call.href="tel:"+String(phone).replace(/[^0-9+]/g,"");call.textContent=label;call.className="refresh-btn";call.style.cssText="display:block;text-align:center;text-decoration:none;padding:12px;border-radius:9px;color:white;background:#246b38;font-weight:bold";
+ callRow.appendChild(call);
+});
+if(callRow.childNodes.length)item.appendChild(callRow);
+
+[["customer",booking.admin_customer_confirmed,"Customer Called & Confirmed / வாடிக்கையாளர் உறுதி"],["farmer",booking.admin_farmer_confirmed,"Farmer Called & Confirmed / விவசாயி உறுதி"]].forEach(([party,done,label])=>{
+ if(booking.booking_status!=="pending")return;
+ const btn=document.createElement("button");btn.type="button";btn.disabled=!!done;
+ btn.textContent=done?(party==="customer"?"✓ Customer Confirmed":"✓ Farmer Confirmed"):label;
+ if(done)btn.style.background="#6b8d70";
+ btn.onclick=()=>recordBookingPartyConfirmation(booking.id,party);
+ item.appendChild(btn);
+});
+
 [["Pickup Proof",booking.pickup_photo_url],["Delivery Proof",booking.delivery_photo_url]].forEach(([label,path])=>{
  if(!path)return;
  const proofButton=document.createElement("button");proofButton.className="refresh-btn";proofButton.textContent=label+" Photo";
@@ -1711,7 +1732,9 @@ const viewBooking=document.createElement("button");
 viewBooking.textContent="View Booking Details / முன்பதிவு விவரம் பார்க்க";
 viewBooking.onclick=()=>openRecordDetails("🛒 Booking #"+booking.id,[
 "Customer / வாடிக்கையாளர்: "+(booking.customer_name||"-"),
-"Mobile / கைபேசி: "+(booking.customer_mobile||"-"),
+"Customer Mobile / கைபேசி: "+(booking.customer_mobile||"-"),
+"Farmer / விவசாயி: "+(farmer?.farmer_name||"-"),
+"Farmer Mobile / கைபேசி: "+(farmer?.mobile||"-"),
 "Product ID / பொருள் எண்: "+booking.product_id,
 "Order Type / ஆர்டர் வகை: "+(booking.order_type==="bulk"?"Bulk":booking.order_type==="retail"?"Retail":"-"),
 "Quantity / அளவு: "+booking.quantity_kg+" kg",
@@ -1721,35 +1744,32 @@ viewBooking.onclick=()=>openRecordDetails("🛒 Booking #"+booking.id,[
 "Delivery Mode / பெறும் முறை: "+(booking.delivery_mode||"-"),
 "Delivery Address / டெலிவரி முகவரி: "+[booking.delivery_recipient_name,booking.delivery_mobile,booking.delivery_address,booking.delivery_village,booking.delivery_district,booking.delivery_pincode].filter(Boolean).join(", "),
 "Delivery Date / விநியோக தேதி: "+(booking.delivery_date||"-"),
+"Customer phone confirmation: "+(booking.admin_customer_confirmed?"Completed":"Pending"),
+"Farmer phone confirmation: "+(booking.admin_farmer_confirmed?"Completed":"Pending"),
 "Booking Status / முன்பதிவு நிலை: "+(booking.booking_status||"-"),
 "Payment Status / பணம் செலுத்திய நிலை: "+(booking.payment_status||"-")
 ],null,"bookingsPanel",booking.booking_status==="pending"?[
-{label:"Confirm Booking / உறுதிசெய்",onClick:()=>updateBookingStatus(booking.id,"confirmed")},
 {label:"Reject Booking / நிராகரி",className:"danger",onClick:()=>updateBookingStatus(booking.id,"rejected")}
 ]:[]);
 item.appendChild(viewBooking);
 if(booking.booking_status==="confirmed"&&booking.delivery_mode==="home_delivery"){addDeliveryAssignmentUI(item,booking);}
-
 if(booking.booking_status==="pending"){
-const actions=document.createElement("div");
-actions.className="action-row";
-
-const confirmBtn=document.createElement("button");
-confirmBtn.textContent="Confirm Booking / உறுதிசெய்";
-confirmBtn.onclick=()=>updateBookingStatus(booking.id,"confirmed");
-
-const rejectBtn=document.createElement("button");
-rejectBtn.textContent="Reject Booking / நிராகரி";
-rejectBtn.className="danger";
-rejectBtn.onclick=()=>updateBookingStatus(booking.id,"rejected");
-
-actions.appendChild(confirmBtn);
-actions.appendChild(rejectBtn);
-item.appendChild(actions);
+const rejectBtn=document.createElement("button");rejectBtn.textContent="Reject Booking / நிராகரி";rejectBtn.className="danger";
+rejectBtn.onclick=()=>updateBookingStatus(booking.id,"rejected");item.appendChild(rejectBtn);
 }
-
 section.appendChild(item);
 });
+}
+
+async function recordBookingPartyConfirmation(id,party){
+const label=party==="customer"?"customer":"farmer";
+if(!confirm("Have you called the "+label+" and received clear confirmation? / தொலைபேசியில் பேசி உறுதி பெற்றீர்களா?"))return;
+const {data,error}=await db.rpc("admin_record_booking_confirmation",{p_booking_id:id,p_party:party});
+if(error){alert("Could not record confirmation: "+error.message);return;}
+if(!data){alert("Booking not found or no longer pending.");return;}
+alert("Confirmation saved. Booking becomes confirmed only after BOTH customer and farmer confirm.");
+await loadBookings();
+await loadStockSummary();
 }
 
 async function updateBookingStatus(id,status){
