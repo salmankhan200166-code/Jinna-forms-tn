@@ -159,7 +159,7 @@ body{padding:0;background:#f6f8f2;color:#203629;font-family:"DM Sans",Arial,sans
    <div class="filter-grid">
     <div class="filter-field"><label for="manualFarmArea">Town / PIN code</label><div class="inline-field"><input id="manualFarmArea" type="text" maxlength="80" placeholder="Enter town or 6-digit PIN"><button type="button" onclick="applyManualFarmArea()">Apply</button></div><small>Matches farmers' saved town, address or PIN.</small></div>
     <div class="filter-field"><label for="readyDateFilter">Ready / harvest date</label><div class="inline-field"><input id="readyDateFilter" type="date"><button type="button" onclick="applyReadyDateFilter()">Apply</button></div><small>Pre-booking opens 2 days before harvest. Past dates are unavailable.</small></div>
-    <div class="filter-field"><label for="seasonalFilter">Seasonal products</label><select id="seasonalFilter" onchange="updateFilterCount();loadProducts()"><option value="">All products</option><option value="active">Seasonal picks only</option></select><small>See products listed for their active season.</small></div>
+    <div class="filter-field"><label for="seasonalFilter">Seasonal products / பருவகாலப் பொருட்கள்</label><select id="seasonalFilter" onchange="updateFilterCount();loadProducts()"><option value="">All products / அனைத்துப் பொருட்கள்</option><option value="active">Seasonal picks only / பருவகாலப் பொருட்கள் மட்டும்</option></select><small>See products listed for their active season / பருவத்தில் உள்ள பொருட்களைப் பார்க்கவும்.</small></div>
    </div>
    <section id="categorySpecificFilters" class="filter-grid" style="margin-top:12px" aria-label="Category-specific filters"></section>
    <div class="filter-actions"><button type="button" class="nearby-button" id="enableNearbyLocation" onclick="enableNearbyFarmLocation()">📍 Use my location</button><button type="button" class="clear-filter" onclick="clearAllFilters()">Clear all filters</button></div>
@@ -332,7 +332,7 @@ async function loadProducts() {
   if(selectedSubcategory)data=(data||[]).filter(p=>String((p.product_attributes||{}).subcategory||"").toLowerCase()===selectedSubcategory.toLowerCase());
   const readyDateFilter=document.getElementById("readyDateFilter")?.value||"";
   if(readyDateFilter)data=(data||[]).filter(p=>(p.ready_date||p.harvest_date||"")===readyDateFilter);
-  const seasonalFilter=document.getElementById("seasonalFilter")?.value||"";
+  const seasonalSelect=document.getElementById("seasonalFilter");if(params.get("seasonal")==="1"&&seasonalSelect)seasonalSelect.value="active";const seasonalFilter=seasonalSelect?.value||"";
   const todayForSeason=localDateString(new Date());
   const isSeasonActive=p=>!!p.is_seasonal&&!!p.season_start_date&&!!p.season_end_date&&p.season_start_date<=todayForSeason&&p.season_end_date>=todayForSeason;
   if(seasonalFilter==="active")data=(data||[]).filter(isSeasonActive);
