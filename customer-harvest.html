@@ -377,7 +377,7 @@ async function loadProducts() {
     let candidates=[];
     if(pinNeedle.length===6)candidates=[...farmerMap.values()].filter(f=>String(f.pincode||"")===pinNeedle);
     if(!candidates.length)candidates=[...farmerMap.values()].filter(f=>f.village&&String(f.village).toLowerCase().includes(needle));
-    if(!candidates.length)candidates=[...farmerMap.values()].filter(f=>f.address&&String(f.address).toLowerCase().includes(needle)&&!(f.district&&String(f.district).toLowerCase().includes(needle)));
+    if(!candidates.length)candidates=[...farmerMap.values()].filter(f=>f.district&&String(f.district).toLowerCase().includes(needle));
     candidates.forEach(f=>manualMatchedFarmerIds.add(String(f.id)));
     const located=candidates.filter(f=>f.farm_latitude!==null&&f.farm_latitude!==undefined&&f.farm_longitude!==null&&f.farm_longitude!==undefined&&Number.isFinite(Number(f.farm_latitude))&&Number.isFinite(Number(f.farm_longitude)));
     if(located.length){
