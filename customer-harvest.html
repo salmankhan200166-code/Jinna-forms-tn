@@ -326,6 +326,11 @@ async function loadProducts() {
     return;
   }
 
+  const salesMode=params.get("mode");
+  if(salesMode==="bulk")data=(data||[]).filter(p=>p.seller_type==="farmer"||p.seller_type==="wholesale_shop"||(!p.seller_type&&!!p.farmer_id));
+  if(salesMode==="retail")data=(data||[]).filter(p=>p.seller_type==="retail_shop"||p.seller_type==="grocery_shop");
+  if(salesMode==="bulk"){const t=document.querySelector(".harvest-intro h1");if(t)t.textContent="Farm Products · Bulk Orders / மொத்த விற்பனை";}
+  if(salesMode==="retail"){const t=document.querySelector(".harvest-intro h1");if(t)t.textContent="Retail Shopping / சில்லறை விற்பனை";const p=document.querySelector(".harvest-intro p");if(p)p.textContent="Buy smaller quantities for everyday home needs."}
   const purchaseForSellerId=params.get("purchase_for_seller");
   if(purchaseForSellerId){
     data=(data||[]).filter(p=>p.seller_type==="farmer"||p.seller_type==="wholesale_shop"||(!p.seller_type&&!!p.farmer_id));
