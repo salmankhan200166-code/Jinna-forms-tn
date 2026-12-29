@@ -71,7 +71,18 @@ async function loadShops(){
  rows.slice(0,8).forEach(s=>{const el=document.createElement("article");el.className="shop";const type=s.seller_type==="grocery_shop"?"Grocery Shop":"Retail Shop";el.innerHTML='<div class="mark">'+(s.seller_type==="grocery_shop"?"🛒":"🏪")+'</div><b>'+safeText(shopName(s))+'</b><small>'+type+(s.verified_seller?" · Verified seller":"")+'<br>'+safeText([s.village,s.district,s.pincode].filter(Boolean).join(", ")||"Location not provided")+'</small>';box.appendChild(el);});
 }
 async function loadProducts(){
- const box=$("products");const {data,error}=await db.from("products").select("id,seller_profile_id,seller_type,product_name,category,customer_price,base_price,price_per_kg,price_unit,quantity_value,quantity_unit,photo_url").eq("status","approved").in("seller_type",["retail_shop","grocery_shop"]).neq("category","Meat & Poultry").order("created_at",{ascending:false}).limit(8);
+ const box=$("products");const {data:rawData,error}=await db.from("products").select("id,seller_profile_id,seller_type,product_name,category,product_attributes,customer_price,base_price,price_per_kg,price_unit,quantity_value,quantity_unit,photo_url").eq("status","approved").in("seller_type",["retail_shop","grocery_shop"]).order("created_at",{ascending:false});
+  const data=(rawData||[]).filter(p=>{
+   const category=String(p.category||"").toLowerCase();
+   const attrs=p.product_attributes&&typeof p.product_attributes==="object"?p.product_attributes:{};
+   const subcategory=String(attrs.subcategory||attrs.group||"").toLowerCase();
+   const meatType=String(attrs.meat_type||attrs.meatType||"").toLowerCase();
+   const name=String(p.product_name||"").toLowerCase();
+   const isEggDairy=/egg|dairy/.test(category)||/egg/.test(subcategory);
+   const meatCategory=/meat|poultry/.test(category)||/meat|poultry/.test(subcategory)||!!meatType;
+   const meatName=!isEggDairy&&/\\b(chicken|mutton|lamb|beef|pork|duck meat|quail meat|meat|poultry)\\b/.test(name);
+   return !meatCategory&&!meatName;
+  }).slice(0,8);
  if(error){box.innerHTML='<div class="empty">Products could not be loaded. Please use View all to browse.</div>';return;}
  box.innerHTML="";
  if(!data?.length){box.innerHTML='<div class="empty">No approved retail products are available yet. New listings will appear here after approval.</div>';return;}
