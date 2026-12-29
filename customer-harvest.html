@@ -576,15 +576,26 @@ function distanceKm(a,b){
 async function loadProducts() {
   const dateFilterControl=document.getElementById("readyDateFilter");if(dateFilterControl)dateFilterControl.min=localDateString(new Date());
   const container = document.getElementById("products");
-  let customerLocation = manualFarmArea || !customerLocationConsent ? null : await getCustomerCoordinates();
   const locationNote=document.getElementById("locationNote");
 
   const params = new URLSearchParams(window.location.search);
   const selectedCategory = params.get("category");
   const selectedSubcategory = params.get("subcategory");
-   const meatBrowse=document.getElementById("meatBrowse");
-   if(meatBrowse)meatBrowse.hidden=!(selectedCategory==="Meat & Poultry"&&!selectedSubcategory);
-   if(selectedCategory==="Meat & Poultry"&&!selectedSubcategory){container.hidden=true;const meatFilters=document.getElementById("filterPanel");if(meatFilters)meatFilters.hidden=true;const retailPanel=document.getElementById("retailShoppingPanel");if(retailPanel)retailPanel.hidden=true;return;}
+  const meatBrowse=document.getElementById("meatBrowse");
+  const isMeatLanding=selectedCategory==="Meat & Poultry"&&!selectedSubcategory;
+  if(meatBrowse)meatBrowse.hidden=!isMeatLanding;
+  if(isMeatLanding){
+    container.hidden=true;
+    const introTitle=document.querySelector(".harvest-intro h1");
+    const introText=document.querySelector(".harvest-intro p");
+    if(introTitle)introTitle.textContent="Meat & Poultry";
+    if(introText)introText.textContent="Choose a category to browse approved meat and poultry products.";
+    const tools=document.querySelector(".harvest-tools");if(tools)tools.hidden=true;
+    const meatFilters=document.getElementById("filterPanel");if(meatFilters)meatFilters.hidden=true;
+    const retailPanel=document.getElementById("retailShoppingPanel");if(retailPanel)retailPanel.hidden=true;
+    return;
+  }
+  let customerLocation = manualFarmArea || !customerLocationConsent ? null : await getCustomerCoordinates();
   if(params.get("browse")==="Farm Products"||params.get("browse")==="Vegetables"||params.get("browse")==="Fruits"||params.get("browse")==="Greens"||params.get("browse")==="Grains"||params.get("browse")==="Pulses"||params.get("browse")==="Coconut & Banana Products"||params.get("browse")==="Oilseeds"||params.get("browse")==="Honey & Jaggery"||params.get("browse")==="Seeds & Saplings"||params.get("browse")==="Organic Fertilizers"||params.get("browse")==="Other Farm Products"||params.get("browse")==="Eggs & Dairy"||params.get("browse")==="Spices"||params.get("browse")==="Flowers"){
     const isVegetables=params.get("browse")==="Vegetables";
     const isFruits=params.get("browse")==="Fruits";
