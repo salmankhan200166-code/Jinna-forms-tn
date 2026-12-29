@@ -30,7 +30,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const publicDb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 async function loadFarmers(){
   const container = document.getElementById("farmers");
-  const {data,error} = await publicDb.from("approved_farmers").select("id, farmer_name, address, profile_photo_url").order("farmer_name");
+  const {data,error} = await publicDb.from("approved_farmers").select("id, farmer_name, village, district, profile_photo_url").order("farmer_name");
   if(error){container.textContent="Unable to load farmers. Please try again.";console.error(error);return;}
   container.replaceChildren();
   if(!data || data.length===0){container.textContent="No approved farmers yet.";return;}
