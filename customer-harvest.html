@@ -205,7 +205,7 @@ body{padding:0;background:#f6f8f2;color:#203629;font-family:"DM Sans",Arial,sans
   <a class="retail-category-card" href="customer-harvest.html?mode=retail&category=Greens"><img loading="lazy" src="https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=700&q=80" alt="Greens"><span>Greens</span></a>
   <a class="retail-category-card" href="customer-harvest.html?mode=retail&category=Eggs%20%26%20Dairy"><img loading="lazy" src="https://images.unsplash.com/photo-1518569656558-1f25e69d93d7?auto=format&fit=crop&w=700&q=80" alt="Eggs and dairy"><span>Eggs & Dairy</span></a>
   <a class="retail-category-card" href="customer-harvest.html?mode=retail&category=Grains"><img loading="lazy" src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=700&q=80" alt="Grains"><span>Rice & Grains</span></a>
-  <a class="retail-category-card" href="customer-harvest.html?mode=retail&category=Pulses"><img loading="lazy" src="https://images.unsplash.com/photo-1515543904379-3d757dom?auto=format&fit=crop&w=700&q=80" alt="Pulses"><span>Pulses</span></a>
+  <a class="retail-category-card" href="customer-harvest.html?mode=retail&category=Pulses"><img loading="lazy" src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=700&q=80" alt="Pulses"><span>Pulses</span></a>
   <a class="retail-category-card" href="customer-harvest.html?mode=retail&category=Spices"><img loading="lazy" src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=700&q=80" alt="Spices"><span>Spices & Masala</span></a>
   <a class="retail-category-card" href="customer-harvest.html?mode=retail&category=Grocery"><img loading="lazy" src="https://images.unsplash.com/photo-1604719312566-8912e9c8a213?auto=format&fit=crop&w=700&q=80" alt="Grocery"><span>Grocery</span></a>
   <a class="retail-category-card" href="customer-harvest.html?mode=retail&category=Oil"><img loading="lazy" src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=700&q=80" alt="Cooking oil"><span>Oil & Ghee</span></a>
@@ -862,8 +862,6 @@ async function loadProducts() {
     cartButton.type="button";cartButton.className="book-button";cartButton.style.marginTop="8px";
     cartButton.textContent="🛒 Add to Cart / கூடையில் சேர்";
     cartButton.onclick=async()=>{
-      const {data:sessionData}=await db.auth.getSession();
-      if(!sessionData.session){location.href="customer-login.html?returnTo="+encodeURIComponent(location.pathname+location.search);return;}
       const purchaseSellerId=new URLSearchParams(window.location.search).get("purchase_for_seller");if(purchaseSellerId)localStorage.setItem("jinna-purchase-for-seller",purchaseSellerId);else localStorage.removeItem("jinna-purchase-for-seller");
       const key="jinna-farms-cart";let cart=[];
       try{cart=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(cart))cart=[];}catch(e){cart=[];}
