@@ -1608,7 +1608,7 @@
       if (status === "approved") {
         const { data: seller, error: lookupError } = await db.from("seller_profiles").select("seller_type,pet_shop_registration_number,pet_shop_registration_issue_date,pet_shop_registration_expiry_date,pet_shop_certificate_path").eq("id", id).single();
         if (lookupError) { alert("Could not verify seller documents: " + lookupError.message); return; }
-        if (seller.seller_type === "pet_shop" && (!seller.pet_shop_registration_number || !seller.pet_shop_certificate_path || !seller.pet_shop_registration_issue_date || seller.pet_shop_registration_issue_date > new Date().toISOString().slice(0,10) || !seller.pet_shop_registration_expiry_date || seller.pet_shop_registration_expiry_date < new Date().toISOString().slice(0,10))) {
+        if (seller.seller_type === "pet_shop" && (!seller.pet_shop_registration_number || !seller.pet_shop_certificate_path || !seller.pet_shop_registration_issue_date || seller.pet_shop_registration_issue_date > new Date().toISOString().slice(0,10) || !seller.pet_shop_registration_expiry_date || seller.pet_shop_registration_expiry_date < new Date().toISOString().slice(0,10) || seller.pet_shop_registration_expiry_date < seller.pet_shop_registration_issue_date)) {
           alert("Pet Shop cannot be approved: registration number, uploaded certificate and a current expiry date are required. Check the permitted species on the certificate before approving.");
           return;
         }
