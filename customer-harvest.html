@@ -366,13 +366,18 @@ const categoryFilterSpecs={
  "Fruits":[["variety","Variety","text"],["ripeness","Ripeness","select:Raw,Half ripe,Ripe"],["organic","Organic","select:Yes,No"]],
  "Grains":[["variety","Variety","text"],["grain_type","Grain type","text"],["quality_grade","Quality grade","select:Standard,Premium"]],
  "Pulses":[["variety","Variety","text"],["pulse_type","Pulse type","text"],["organic","Organic","select:Yes,No"]],
- "Coconut":[["size","Size","select:Small,Medium,Large"],["product_form","Product form","select:Whole,Kernel,Oil,Other"]],
- "Honey":[["source","Source","text"],["purity","Purity","select:Raw,Filtered"]],
+ "Coconut & Banana Products":[["subcategory","Product variety","text"],["product_group","Product group","select:Coconut,Banana"],["product_form","Product form","select:Whole,Kernel,Oil,Husk,Shell,Rope,Fresh fruit,Stem,Flower,Leaf"]],
+ "Honey & Jaggery":[["subcategory","Product variety","text"],["source","Source","text"],["purity","Purity","select:Raw,Filtered"]],
  "Eggs & Dairy":[["egg_type","Egg type","select:Country,Commercial,Duck,Quail"],["size","Egg size","select:Small,Medium,Large"],["dairy_type","Dairy type","select:Cow milk,Buffalo milk,Curd,Ghee,Other"],["fat_content","Fat content","text"],["expiry_date","Expiry date","date"]],
  "Spices":[["spice_form","Form","select:Whole,Powder,Fresh,Dried"],["origin","Origin","text"]],
  "Meat & Poultry":[["meat_type","Meat type","select:Chicken,Mutton,Beef,Fish,Other"],["cut_type","Cut type","text"],["freshness","Freshness","select:Fresh,Chilled,Frozen"]],
  "Grocery & Home Essentials":[["brand","Brand","text"],["pack_size","Pack size","text"],["expiry_date","Expiry date","date"],["dietary","Dietary","select:Regular,Organic,Gluten-free,Other"]],
- "Other Farm Products":[["product_type","Product type","text"],["quality_grade","Quality grade","text"]]
+ "Other Farm Products":[["subcategory","Product variety","text"],["product_type","Product type","text"],["quality_grade","Quality grade","text"]],
+ "Greens":[["subcategory","Product variety","text"],["organic","Organic","select:Yes,No"],["freshness","Freshness","select:Harvested today,1 day,2 days,3+ days"]],
+ "Oilseeds":[["subcategory","Product variety","text"],["quality_grade","Quality grade","select:Standard,Premium"]],
+ "Flowers":[["subcategory","Flower variety","text"],["grade","Grade","text"]],
+ "Seeds & Saplings":[["subcategory","Seed / sapling type","text"],["seed_class","Seed class","select:Certified,Truthful labelled,Local"]],
+ "Organic Fertilizers":[["subcategory","Fertilizer type","text"],["form","Form","select:Powder,Granules,Liquid"]]
 };
 function productCategoryIcon(product){
  const sub=String(product?.product_attributes?.subcategory||"").toLowerCase();
@@ -418,7 +423,7 @@ function applyCategoryFilterData(data){
   if(f.milk_or_egg_details&&!String(animal.milk_or_egg_details||"").toLowerCase().includes(f.milk_or_egg_details.toLowerCase()))return false;
   if(f.minWeight&&Number(animal.weight_kg||0)<Number(f.minWeight))return false;if(f.maxWeight&&Number(animal.weight_kg||0)>Number(f.maxWeight))return false;
   if(f.vaccinated){const has=!!String(animal.vaccination_health||"").trim();if((f.vaccinated==="Yes")!==has)return false;}
-  for(const [key,value] of Object.entries(f)){if(!value||["seller_type","verified_seller","minPrice","maxPrice","animal_type","breed","age","gender","minWeight","maxWeight","milk_or_egg_details","vaccinated"].includes(key))continue;const actual=attrs[key];if(actual===undefined||!String(actual).toLowerCase().includes(String(value).toLowerCase()))return false;}
+  for(const [key,value] of Object.entries(f)){if(!value||["seller_type","verified_seller","minPrice","maxPrice","animal_type","breed","age","gender","minWeight","maxWeight","milk_or_egg_details","vaccinated"].includes(key))continue;const actual=key==="subcategory"?(attrs.subcategory||""):attrs[key];if(actual===undefined||!String(actual).toLowerCase().includes(String(value).toLowerCase()))return false;}
   return true;
  });
 }
@@ -518,7 +523,7 @@ async function loadProducts() {
     return;
   }
 
-  if(selectedSubcategory){const wanted=selectedSubcategory.trim().toLowerCase();data=(data||[]).filter(p=>String(p.product_attributes?.subcategory||"").trim().toLowerCase()===wanted||String(p.product_attributes?.group||"").trim().toLowerCase()===wanted);}
+  if(selectedSubcategory){const wanted=selectedSubcategory.trim().toLowerCase();data=(data||[]).filter(p=>String(p.product_attributes?.subcategory||"").trim().toLowerCase()===wanted||String(p.product_attributes?.group||p.product_attributes?.product_group||"").trim().toLowerCase()===wanted||String(p.product_attributes?.subcategory||"").trim().toLowerCase().includes(wanted));}
   const salesMode=params.get("mode");
   if(salesMode==="bulk")data=(data||[]).filter(p=>p.seller_type==="farmer"||p.seller_type==="wholesale_shop"||(!p.seller_type&&!!p.farmer_id));
   if(salesMode==="retail")data=(data||[]).filter(p=>p.seller_type==="retail_shop"||p.seller_type==="grocery_shop");
