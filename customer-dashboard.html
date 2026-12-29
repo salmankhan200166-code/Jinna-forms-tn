@@ -229,6 +229,11 @@ async function loadAddresses(){
   const details=document.createElement("p");details.className="muted";
   details.textContent="மொத்தம்: "+money(x.total_amount)+" | முன்பணம்: "+money(x.advance_amount)+" | மீதம்: "+money(x.balance_amount)+" | கட்டணம்: "+(x.payment_status||"நிலுவை")+" | வழங்கும் தேதி: "+(x.delivery_date||"பின்னர் தெரிவிக்கப்படும்")+(x.delivery_mode==="home_delivery"?" | Delivery: "+[x.delivery_recipient_name,x.delivery_mobile,x.delivery_address,x.delivery_village,x.delivery_district,x.delivery_pincode].filter(Boolean).join(", ")+" | Delivery Fee: "+(Number(x.delivery_fee||0)>0?"₹"+Number(x.delivery_fee).toFixed(2):"Awaiting quote / கட்டண முன்மொழிவு நிலுவை"):" | Farmer Pickup / பண்ணையில் பெற்றுக்கொள்")+" | Refund: "+(x.refund_status||"not applicable")+" · ₹"+Number(x.refund_amount||0).toFixed(2)+(x.refund_processed_at?" · "+new Date(x.refund_processed_at).toLocaleDateString("en-IN"):"");
   card.append(details);
+  if(String(x.booking_status||"").toLowerCase()==="pending"){
+   const confirmNote=document.createElement("p");confirmNote.className="muted";
+   confirmNote.textContent="Jinna Farms Admin will call you and the farmer to verify the order and product availability. Your booking becomes confirmed only after both sides agree. Please communicate through Jinna Farms website support only.";
+   card.append(confirmNote);
+  }
   [["Pickup Proof",x.pickup_photo_url],["Delivery Proof",x.delivery_photo_url]].forEach(([label,path])=>{
    if(!path)return;
    const proofButton=document.createElement("button");proofButton.className="btn";proofButton.textContent=label+" Photo / புகைப்படம்";
