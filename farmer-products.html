@@ -1,496 +1,955 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#123d27">
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Farmer Dashboard & Product Upload | Jinna Farms</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.write('<script src=&quot;https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js&quot;><\\/script>')"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<style>
-*{box-sizing:border-box}body{margin:0;padding:16px;background:#f2f7ee;color:#203326;font-family:Arial,sans-serif}.wrap{max-width:620px;margin:auto}.panel{background:#fff;padding:20px;border-radius:16px;margin:14px 0;box-shadow:0 3px 14px #0001}h1,h2{color:#246b38;text-align:center}label{display:block;font-weight:700;margin:13px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #ccd7c9;border-radius:9px;font-size:16px}button,.link{display:block;width:100%;padding:13px;border:0;border-radius:9px;background:#28743b;color:white;font-weight:bold;margin-top:14px;text-align:center;text-decoration:none}button:disabled{opacity:.6}.muted{color:#667568;font-size:13px}.notice{background:#eef7e9;padding:12px;border-radius:10px;line-height:1.6}.hidden{display:none}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:500px){.row{grid-template-columns:1fr}}
-.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{background:#f3f8ef;border:1px solid #dce8d8;border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:6px}.stat b{font-size:22px;color:#174d2b}.stat span{font-size:12px;color:#627266}@media(max-width:620px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head><body><main class="wrap">
-<h1>🌱 Jinna Farms</h1>
-<section class="panel" id="authPanel"><h2>Farmer Login</h2>
-<label>Email</label><input id="email" type="email" autocomplete="username" required>
-<label>Password</label><input id="password" type="password" autocomplete="current-password" required>
-<button id="loginBtn" type="button">Login</button><button id="resetPasswordBtn" type="button" aria-live="polite">Forgot Password? / கடவுச்சொல் மறந்துவிட்டதா?</button><div id="resetPanel" class="notice hidden"><label for="newPassword">New Password / புதிய கடவுச்சொல்</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password"><button id="saveNewPasswordBtn" type="button">Save New Password / புதிய கடவுச்சொல்லை சேமி</button></div><button id="signupBtn" type="button">Create Account / புதிய கணக்கு</button>
-<p class="muted">உங்கள் Farmer Registration-ல் கொடுத்த அதே email பயன்படுத்தவும். Email verification தேவைப்பட்டால் inbox-ஐப் பார்க்கவும்.</p><p id="authMsg" class="notice"></p>
-</section>
-<section class="panel" id="farmerOrdersPanel" hidden>
-<h2>Confirmed Orders / உறுதிசெய்யப்பட்ட ஆர்டர்கள்</h2>
-<div id="farmerOrders">Loading...</div>
-<button type="button" class="secondary" id="refreshFarmerOrders">Refresh Orders / புதுப்பி</button>
-</section>
-<section class="panel" id="farmerReportPanel" hidden>
-<h2>Sales & Earnings Report / விற்பனை மற்றும் வருமான அறிக்கை</h2>
-<label for="farmerReportPeriod">Report Period / அறிக்கை காலம்</label>
-<select id="farmerReportPeriod"><option value="all">All Time / அனைத்தும்</option><option value="daily">Today / இன்று</option><option value="weekly">Last 7 Days / கடந்த 7 நாட்கள்</option><option value="monthly">Last 30 Days / கடந்த 30 நாட்கள்</option></select>
-<div id="farmerReportSummary" class="notice"></div>
-<div id="farmerReportList">Loading...</div>
-<button type="button" class="secondary" id="downloadFarmerExcel">Download Excel / Excel பதிவிறக்கம்</button>
-<button type="button" class="secondary" id="downloadFarmerReport">Download CSV / CSV பதிவிறக்கம்</button>
-<button type="button" class="secondary" id="printFarmerReport">Print / Save PDF</button>
-<p class="muted">Amounts shown are booking records, not proof of payment or payout. Final payment tracking will be added in the Payment stage.</p>
-</section>
-<section class="panel" id="farmerStats" hidden>
-<h2>My Farm Dashboard / எனது பண்ணை Dashboard</h2>
-<div class="stats-grid">
-<div class="stat"><b id="statBookings">—</b><span>Total Bookings / மொத்த முன்பதிவுகள்</span></div>
-<div class="stat"><b id="statActive">—</b><span>Active / நடைபெறுபவை</span></div>
-<div class="stat"><b id="statCompleted">—</b><span>Completed / முடிந்தவை</span></div>
-<div class="stat"><b id="statEarnings">₹—</b><span>Estimated Farmer Balance / விவசாயிக்கான மதிப்பீட்டுத் தொகை</span></div>
-</div><p class="muted" id="statsNote">Booking totals are based on current booking records. Actual payout/payment is handled in the final payment stage.</p>
-</section>
-<section class="panel hidden" id="dashPanel"><h2>Product Upload / பொருள் பதிவு</h2><p id="farmerWelcome"></p><div class="notice" id="farmReferralInfo">Loading referral details...</div><div class="notice"><b>Farm location / பண்ணை இருப்பிடம்</b><p id="farmLocationNote">Share your approximate location so nearby customers can find your products.</p><button type="button" class="secondary" id="shareFarmLocation">📍 Share Farm Location</button><label for="farmPincode">Farm PIN Code / பண்ணை அஞ்சல் குறியீடு</label><input id="farmPincode" type="text" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" placeholder="6-digit PIN code"><button type="button" class="secondary" id="saveFarmPincode">Save Farm PIN / PIN சேமி</button><p id="farmPincodeNote" class="muted" aria-live="polite">Add your farm PIN so customers can search by PIN code.</p></div>
-<div class="notice">நீங்கள் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும். உங்கள் அடிப்படை விலையிலிருந்து பிடித்தம் செய்யப்படாது.<br>உதாரணம்: ₹1,000 + ₹100 = வாடிக்கையாளர் விலை ₹1,100. வாடிக்கையாளர் முன்பதிவில் ₹100 Jinna Farms-க்கு; மீதி ₹1,000 உங்களுக்கு delivery நேரத்தில்.</div>
-<form id="productForm">
-<label>Product Name / பொருள் பெயர்</label><input id="productName" required maxlength="100">
-<label>Category / வகை</label><select id="category" required>
-<option value="">Select</option><option>Vegetables</option><option>Fruits</option><option>Greens</option>
-<option>Grains</option><option>Pulses</option><option>Coconut</option><option>Honey</option><option>Eggs</option><option>Spices</option><option>Chicken</option><option>Mutton</option><option>Beef</option><option>Sea Meat</option></select>
-<div id="fruitTypeWrap" hidden><label for="fruitType">Fruit Type / பழ வகை</label><select id="fruitType"><option value="">Select fruit type</option><option value="Mango">Mango / மாம்பழம்</option><option value="Banana">Banana / வாழைப்பழம்</option><option value="Guava">Guava / கொய்யாப்பழம்</option><option value="Papaya">Papaya / பப்பாளி</option><option value="Jackfruit">Jackfruit / பலாப்பழம்</option><option value="Sapota / Chikoo">Sapota / Chikoo / சப்போட்டா</option><option value="Watermelon">Watermelon / தர்பூசணி</option><option value="Muskmelon">Muskmelon / முலாம்பழம்</option><option value="Grapes">Grapes / திராட்சை</option><option value="Pomegranate">Pomegranate / மாதுளை</option><option value="Lemon">Lemon / எலுமிச்சை</option><option value="Amla / Gooseberry">Amla / Gooseberry / நெல்லிக்காய்</option><option value="Jamun">Jamun / நாவற்பழம்</option><option value="Custard Apple">Custard Apple / சீதாப்பழம்</option><option value="Wood Apple">Wood Apple / விளாம்பழம்</option><option value="Indian Jujube">Indian Jujube / இலந்தைப்பழம்</option><option value="Palmyra Fruit / Nungu">Palmyra Fruit / Nungu / நுங்கு</option><option value="Fig">Fig / அத்திப்பழம்</option><option value="Pineapple">Pineapple / அன்னாசிப்பழம்</option><option value="Dragon Fruit">Dragon Fruit / டிராகன் பழம்</option><option value="Avocado">Avocado / அவகாடோ</option><option value="Strawberry">Strawberry / ஸ்ட்ராபெர்ரி</option><option value="Hill Orange">Hill Orange / மலை ஆரஞ்சு</option><option value="Pear">Pear / பேரிக்காய்</option><option value="Plum">Plum / பிளம் பழம்</option></select><small>Choose the matching fruit so buyers can filter listings.</small></div>
-<div id="greensTypeWrap" hidden><label for="greensType">Greens Type / கீரை வகை</label><select id="greensType"><option value="">Select greens type</option><option value="Arai Keerai">Arai Keerai / அரை கீரை</option><option value="Siru Keerai">Siru Keerai / சிறு கீரை</option><option value="Mulai Keerai">Mulai Keerai / முளைக் கீரை</option><option value="Thandu Keerai">Thandu Keerai / தண்டு கீரை</option><option value="Pasalai Keerai">Pasalai Keerai / பசலைக் கீரை</option><option value="Ponnanganni Keerai">Ponnanganni Keerai / பொன்னாங்கண்ணி கீரை</option><option value="Mudakathan Keerai">Mudakathan Keerai / முடக்கத்தான் கீரை</option><option value="Manathakkali Keerai">Manathakkali Keerai / மணத்தக்காளி கீரை</option><option value="Agathi Keerai">Agathi Keerai / அகத்திக் கீரை</option><option value="Murungai Keerai">Murungai Keerai / முருங்கைக் கீரை</option><option value="Vendhaya Keerai">Vendhaya Keerai / வெந்தயக் கீரை</option><option value="Pulicha Keerai">Pulicha Keerai / புளிச்சக் கீரை</option><option value="Karisalankanni Keerai">Karisalankanni Keerai / கரிசலாங்கண்ணி கீரை</option><option value="Vallarai Keerai">Vallarai Keerai / வல்லாரைக் கீரை</option><option value="Thuthuvalai Keerai">Thuthuvalai Keerai / தூதுவளை கீரை</option><option value="Coriander Leaves">Coriander Leaves / கொத்தமல்லித் தழை</option><option value="Mint Leaves">Mint Leaves / புதினா</option><option value="Curry Leaves">Curry Leaves / கறிவேப்பிலை</option><option value="Dill Leaves">Dill Leaves / சதகுப்பை கீரை</option><option value="Gongura">Gongura / கொங்குரா</option></select><small>Choose the matching greens so buyers can filter listings.</small></div>
-<div id="grainTypeWrap" hidden><label for="grainType">Grain Type / தானிய வகை</label><select id="grainType"><option value="">Select grain type</option><option value="Paddy">Paddy / நெல்</option><option value="Maize">Maize / மக்காச்சோளம்</option><option value="Sorghum">Sorghum / சோளம்</option><option value="Pearl Millet">Pearl Millet / கம்பு</option><option value="Finger Millet">Finger Millet / கேழ்வரகு</option><option value="Foxtail Millet">Foxtail Millet / தினை</option><option value="Little Millet">Little Millet / சாமை</option><option value="Kodo Millet">Kodo Millet / வரகு</option><option value="Barnyard Millet">Barnyard Millet / குதிரைவாலி</option><option value="Proso Millet">Proso Millet / பனிவரகு</option><option value="Browntop Millet">Browntop Millet / பிரவுன்டாப் சிறுதானியம்</option><option value="Wheat">Wheat / கோதுமை</option><option value="Barley">Barley / பார்லி</option><option value="Traditional Rice Varieties">Traditional Rice Varieties / பாரம்பரிய நெல் வகைகள்</option></select><small>Choose the matching grain so bulk buyers can filter listings.</small></div><div id="pulseTypeWrap" hidden><label for="pulseType">Pulse Type / பயறு வகை</label><select id="pulseType"><option value="">Select pulse type</option><option value="Red Gram">Red Gram / துவரை</option><option value="Black Gram">Black Gram / உளுந்து</option><option value="Green Gram">Green Gram / பாசிப்பயறு</option><option value="Cowpea">Cowpea / தட்டைப்பயறு</option><option value="Horse Gram">Horse Gram / கொள்ளு</option><option value="Bengal Gram">Bengal Gram / கொண்டைக்கடலை</option><option value="Field Bean">Field Bean / மொச்சை</option><option value="Moth Bean">Moth Bean / நரிப்பயறு</option><option value="Peas">Peas / பட்டாணி</option></select><small>Choose the matching pulse so bulk buyers can filter listings.</small></div>
-
-<label>Description / விவரம்</label><textarea id="description" rows="3"></textarea>
-<label>Product Photo (Max 15 MB; JPG/PNG/WebP)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
-<div class="row"><div><label>Farmer Base Price (₹)</label><input id="price" type="number" min="0.01" step="0.01" required></div><div><label>Price Unit</label><select id="priceUnit"><option value="kg">per kg</option><option value="piece">per item</option><option value="animal">per animal</option><option value="dozen">per dozen</option><option value="litre">per litre</option><option value="bag">per bag</option></select></div></div>
-<div class="row"><div><label>Available Quantity</label><input id="quantity" type="number" min="0.01" step="0.01" required></div><div><label>Quantity Unit</label><select id="quantityUnit"><option value="kg">kg</option><option value="piece">items</option><option value="animal">animals</option><option value="dozen">dozens</option><option value="litre">litres</option><option value="bag">bags</option></select></div></div>
-<label>Ready / Harvest Date</label><input id="readyDate" type="date" required>
-<div class="notice"><label><input id="seasonProduct" type="checkbox" style="width:auto"> 🌿 Mark as seasonal product / பருவகாலப் பொருள்</label><div id="seasonFields" hidden><label>Season name (optional)</label><input id="seasonLabel" maxlength="60" placeholder="e.g. Mango season / மாம்பழ சீசன்"><div class="row"><div><label>Season starts</label><input id="seasonStartDate" type="date"></div><div><label>Season ends</label><input id="seasonEndDate" type="date"></div></div><small>Customers see the seasonal badge only between these dates.</small></div></div>
-<label class="muted"><input id="policy" type="checkbox" style="width:auto" required> 10% Jinna Farms pricing policy-ஐ ஏற்கிறேன்.</label>
-<p id="pricePreview" class="notice"></p><button id="submitBtn">Submit for Admin Approval</button></form>
-<h2>My Products</h2><div id="myProducts">Loading...</div><button id="logoutBtn" type="button">Logout</button></section>
-<a class="link" href="index.html">← Homepage</a></main>
-<script>
-(async()=>{
-async function ensureSupabaseLoaded(){
- if(window.supabase&&window.supabase.createClient)return;
- const sources=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"];
- let lastError;
- for(const src of sources){
-  try{await new Promise((resolve,reject)=>{const script=document.createElement("script");let done=false;const finish=(ok,error)=>{if(done)return;done=true;clearTimeout(timer);if(ok)resolve();else{script.remove();reject(error||new Error("Could not load login service."));}};const timer=setTimeout(()=>finish(false,new Error("Login service loading timed out. Check internet and refresh.")),10000);script.src=src;script.async=true;script.onload=()=>finish(true);script.onerror=()=>finish(false,new Error("Login service CDN unavailable."));document.head.appendChild(script);});
-   if(window.supabase&&window.supabase.createClient)return;
-  }catch(error){lastError=error;}
- }
- throw lastError||new Error("Login service unavailable. Check internet and refresh.");
-}
-document.getElementById("authMsg").textContent="Connecting to login service...";
-try{
- await ensureSupabaseLoaded();
-const URL="https://kjjhvpcpkswrrsfgtifp.supabase.co",KEY="sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
-const db=window.supabase.createClient(URL,KEY);
-let farmerId=null,farmer=null;
-const $=id=>document.getElementById(id);
-function withFarmerTimeout(promise,label,ms=15000){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timed out. Please try again.")),ms);})]).finally(()=>clearTimeout(timer));}
-let farmerLoginBusy=false;
-const today=new Date();$("readyDate").min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
-const todayLocal=$("readyDate").min;$("seasonStartDate").min=todayLocal;$("seasonEndDate").min=todayLocal;$("seasonProduct").addEventListener("change",()=>{$("seasonFields").hidden=!$("seasonProduct").checked;$("seasonStartDate").required=$("seasonProduct").checked;$("seasonEndDate").required=$("seasonProduct").checked;});$("seasonStartDate").addEventListener("change",()=>{$("seasonEndDate").min=$("seasonStartDate").value||todayLocal;});
-function pricePreview(){const p=Number($("price").value)||0;$("pricePreview").textContent="Customer price: ₹"+(p*1.1).toFixed(2)+" / "+$("priceUnit").value+" (includes 10% Jinna Farms)";}
-$("price").addEventListener("input",pricePreview);$("priceUnit").addEventListener("change",pricePreview);
-$("saveFarmPincode").onclick=async()=>{
- const pincode=$("farmPincode").value.trim();
- if(!/^[1-9][0-9]{5}$/.test(pincode)){$("farmPincodeNote").textContent="Enter a valid 6-digit PIN code / சரியான 6 இலக்க PIN உள்ளிடவும்.";return;}
- $("saveFarmPincode").disabled=true;
- const {data,error}=await db.rpc("set_my_farm_pincode",{p_pincode:pincode});
- $("saveFarmPincode").disabled=false;
- $("farmPincodeNote").textContent=error?"Could not save farm PIN: "+error.message:data?"Farm PIN saved. Customers can search by this PIN. / பண்ணை PIN சேமிக்கப்பட்டது.":"No approved farmer profile found.";
-};
-$("shareFarmLocation").onclick=()=>{
- if(!navigator.geolocation){$("farmLocationNote").textContent="Location is not supported on this device.";return;}
- $("farmLocationNote").textContent="Getting approximate location…";
- navigator.geolocation.getCurrentPosition(async position=>{
-  const {data,error}=await db.rpc("set_my_farm_location",{p_latitude:position.coords.latitude,p_longitude:position.coords.longitude});
-  if(error){$("farmLocationNote").textContent="Could not save location: "+error.message;return;}
-  $("farmLocationNote").textContent=data?"Farm location saved approximately ✓":"No approved farmer profile was found for this login.";
- },error=>{$("farmLocationNote").textContent="Location not shared: "+error.message;},{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
-};
-async function loadFarmerReferralInfo(){
- const box=$("farmReferralInfo");if(!box)return;
- const {data:code,error}=await db.rpc("get_my_referral_code");
- if(error){box.textContent="Referral code unavailable: "+error.message;return;}
- const {data:userData}=await db.auth.getUser();
- const {data:rows,error:rowsError}=await db.from("referral_signups").select("referred_type,reward_amount,status,created_at").eq("referrer_user_id",userData.user.id).order("created_at",{ascending:false}).limit(30);
- box.replaceChildren();
- const title=document.createElement("b");title.textContent="🎁 Your Farmer Referral Code: "+code;
- const copy=document.createElement("button");copy.type="button";copy.className="secondary";copy.textContent="Copy Code";copy.onclick=async()=>{try{await navigator.clipboard.writeText(code);copy.textContent="Copied ✓";}catch(e){copy.textContent=code;}};
- const history=document.createElement("p");history.textContent=rowsError?"Referral history unavailable.":!rows?.length?"No referrals yet. Share your code with other farmers and customers.":rows.map(x=>x.referred_type+" · ₹"+Number(x.reward_amount||0).toFixed(2)+" · "+x.status).join(" | ");
- box.append(title,copy,history);
-}
-async function linkFarmer(){
- const {data,error}=await withFarmerTimeout(db.rpc("link_farmer_account"),"Farmer account link",12000);
- if(error)throw error;
- if(!data)throw new Error("No matching farmer registration was found for this login. Use the same email as your approved Farmer Registration.");
- farmerId=data;
- const q=await withFarmerTimeout(db.from("Farmer").select("farmer_name,status,referred_by_code,pincode").eq("id",farmerId).single(),"Farmer profile lookup",12000);
- if(q.error)throw q.error;
- farmer=q.data;
- if(!farmer)throw new Error("Farmer profile could not be found. Please contact Jinna Farms support.");
- $("farmPincode").value=farmer.pincode||"";
- if(farmer.status!=="approved")throw new Error("Farmer approval is required before uploading products.");
- if(farmer.referred_by_code){
-  withFarmerTimeout(db.rpc("apply_referral_code",{p_code:farmer.referred_by_code,p_referred_type:"farmer"}),"Referral processing",5000)
-   .then(result=>{if(result.error)console.warn("Referral code was not applied",result.error);})
-   .catch(e=>console.warn("Referral processing skipped",e.message));
- }
- $("farmerWelcome").textContent="Welcome, "+farmer.farmer_name+" — your dashboard is ready.";
- $("authPanel").classList.add("hidden");
- $("dashPanel").classList.remove("hidden");
- const tasks=[["referral",loadFarmerReferralInfo],["products",loadMyProducts],["stats",loadFarmerStats],["report",loadFarmerReport],["orders",loadFarmerOrders]];
- Promise.allSettled(tasks.map(async([name,fn])=>{
-  try{await withFarmerTimeout(Promise.resolve().then(fn),name+" loading",12000);}
-  catch(e){
-   console.error("Farmer "+name+" load failed:",e);
-   const target=name==="products"?$("myProducts"):name==="orders"?$("farmerOrders"):name==="report"?$("farmerReportList"):name==="stats"?$("statsNote"):$("farmReferralInfo");
-   if(target)target.textContent=name+" could not be loaded. Refresh to retry.";
-  }
- }));
-}
-async function login(){
- if(farmerLoginBusy)return;
- farmerLoginBusy=true;
- const button=$("loginBtn");
- button.disabled=true;
- $("authMsg").textContent="Checking login...";
- try{
-  const {error}=await withFarmerTimeout(db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value}),"Password login",18000);
-  if(error)throw error;
-  $("authMsg").textContent="Login successful. Opening your farmer dashboard...";
-  await linkFarmer();
- }finally{
-  farmerLoginBusy=false;
-  button.disabled=false;
- }
-}
-$("resetPasswordBtn").addEventListener("click",async()=>{
- try{
-  const email=$("email").value.trim();
-  if(!email){$("authMsg").textContent="முதலில் உங்கள் Farmer Registration email உள்ளிடுங்கள்.";return;}
-  $("resetPasswordBtn").disabled=true;$("authMsg").textContent="Password reset email அனுப்பப்படுகிறது...";
-  const redirectTo="https://salmankhan200166-code.github.io/Jinna-forms-tn/farmer-products.html";
-  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
-  if(error)throw error;
-  $("authMsg").textContent="Password reset link உங்கள் email-க்கு அனுப்பப்பட்டுள்ளது. Inbox / Spam பார்க்கவும்.";
- }catch(e){$("authMsg").textContent="Password reset அனுப்ப முடியவில்லை: "+e.message;}
- finally{$("resetPasswordBtn").disabled=false;}
-});
-$("saveNewPasswordBtn").onclick=async()=>{
- try{
-  const password=$("newPassword").value;
-  if(password.length<8){$("authMsg").textContent="குறைந்தது 8 எழுத்துகள் கொண்ட புதிய password உள்ளிடுங்கள்.";return;}
-  $("saveNewPasswordBtn").disabled=true;
-  const {error}=await db.auth.updateUser({password});
-  if(error)throw error;
-  $("resetPanel").classList.add("hidden");$("authMsg").textContent="Password மாற்றப்பட்டது. இப்போது புதிய password மூலம் login செய்யலாம்.";
-  $("password").value=password;
- }catch(e){$("authMsg").textContent="Password மாற்ற முடியவில்லை: "+e.message;}
- finally{$("saveNewPasswordBtn").disabled=false;}
-};
-db.auth.onAuthStateChange((event,session)=>{
- if(event==="PASSWORD_RECOVERY"&&session){$("resetPanel").classList.remove("hidden");$("authMsg").textContent="புதிய password அமைக்கவும்.";}
-});
-$("loginBtn").onclick=async()=>{try{$("authMsg").textContent="Signing in...";await login();}catch(e){$("authMsg").textContent=e.message||"Login failed. Please try again.";}};
-$("signupBtn").onclick=async()=>{try{const {data,error}=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value});if(error)throw error;$("authMsg").textContent=data.session?"Account created. Linking farmer...":"Account created. Email verification link sent. Verify, then login.";if(data.session)await linkFarmer();}catch(e){$("authMsg").textContent=e.message;}};
-async function loadFarmerOrders(){
- const panel=$("farmerOrdersPanel");panel.hidden=false;
- const box=$("farmerOrders");box.textContent="Loading confirmed orders...";
- const {data,error}=await db.rpc("get_farmer_orders");
- box.replaceChildren();
- if(error){box.textContent="Orders unavailable: "+error.message;return;}
- if(!data?.length){box.textContent="No confirmed bookings yet / உறுதிசெய்யப்பட்ட முன்பதிவுகள் இல்லை.";return;}
- data.forEach(order=>{
-  const card=document.createElement("div");card.className="notice";
-  const detail=document.createElement("p");
-  detail.textContent="#"+order.booking_id+" · "+(order.product_name||"Product")+" · Qty: "+order.quantity_kg+" · Total: ₹"+Number(order.total_amount||0).toFixed(2)+" · Delivery: "+(order.delivery_date||"-")+" · Status: "+order.booking_status;
-  card.appendChild(detail);
-  const privacy=document.createElement("small");
-  privacy.textContent="Customer contact and personal details are kept private by Jinna Farms. For any order query, contact Jinna Farms Admin only.";
-  privacy.style.display="block";privacy.style.color="#526b58";card.appendChild(privacy);
-  box.appendChild(card);
- });
-}
-
-$("refreshFarmerOrders").onclick=loadFarmerOrders;
-let farmerReportRows=[];
-function getFarmerReportRows(){
- const period=$("farmerReportPeriod")?.value||"all";
- if(period==="all")return farmerReportRows;
- const now=new Date(),start=new Date(now);
- if(period==="daily")start.setHours(0,0,0,0);
- else if(period==="weekly")start.setDate(start.getDate()-7);
- else if(period==="monthly")start.setDate(start.getDate()-30);
- return farmerReportRows.filter(row=>row.created_at&&new Date(row.created_at)>=start);
-}
-function renderFarmerReport(){
- const rows=getFarmerReportRows(),box=$("farmerReportList"),summary=$("farmerReportSummary");
- box.replaceChildren();
- const total=rows.reduce((s,x)=>s+Number(x.total_amount||0),0),balance=rows.reduce((s,x)=>s+Number(x.balance_amount||0),0);
- summary.textContent="Bookings: "+rows.length+" · Booking value: ₹"+total.toFixed(2)+" · Estimated farmer balance: ₹"+balance.toFixed(2)+" · Not a payout statement.";
- if(!rows.length){box.textContent="No bookings in this period / இந்தக் காலத்தில் முன்பதிவுகள் இல்லை.";return;}
- rows.forEach(row=>{const item=document.createElement("div");item.className="notice";item.textContent="#"+row.booking_id+" · "+(row.product_name||"Product")+" · Qty "+row.quantity_kg+" · Total ₹"+Number(row.total_amount||0).toFixed(2)+" · Farmer balance ₹"+Number(row.balance_amount||0).toFixed(2)+" · "+row.booking_status;box.appendChild(item);});
-}
-async function loadFarmerReport(){
- const panel=$("farmerReportPanel");panel.hidden=false;
- const {data,error}=await db.rpc("get_farmer_booking_report");
- if(error){$("farmerReportList").textContent="Report unavailable: "+error.message;return;}
- farmerReportRows=data||[];
- renderFarmerReport();
-}
-$("farmerReportPeriod").onchange=renderFarmerReport;
-$("printFarmerReport").onclick=()=>window.print();
-$("downloadFarmerExcel").onclick=()=>{
- const rowsData=getFarmerReportRows();
- if(!rowsData.length)return alert("No report data to export.");
- if(!window.XLSX)return $("downloadFarmerReport").click();
- const rows=[["Booking ID","Product","Quantity","Total","Advance Recorded","Farmer Balance Estimate","Status","Date"],...rowsData.map(x=>[x.booking_id,x.product_name,x.quantity_kg,x.total_amount,x.advance_amount,x.balance_amount,x.booking_status,x.created_at])];
- const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
- ws["!cols"]=[{wch:14},{wch:24},{wch:12},{wch:14},{wch:16},{wch:24},{wch:18},{wch:22}];
- XLSX.utils.book_append_sheet(wb,ws,"Farmer Report");
- XLSX.writeFile(wb,"jinna-farms-farmer-report.xlsx");
-};
-$("downloadFarmerReport").onclick=()=>{
- const rowsData=getFarmerReportRows();
- if(!rowsData.length)return alert("No report data available.");
- const rows=[["Booking ID","Product","Quantity","Total","Advance Recorded","Farmer Balance Estimate","Status","Date"],...rowsData.map(x=>[x.booking_id,x.product_name,x.quantity_kg,x.total_amount,x.advance_amount,x.balance_amount,x.booking_status,x.created_at])];
- const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
- const url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"}));
- const a=document.createElement("a");a.href=url;a.download="jinna-farms-farmer-report.csv";a.click();URL.revokeObjectURL(url);
-};
-async function loadFarmerStats(){
- const box=$("farmerStats");box.hidden=false;
- const {data,error}=await db.rpc("get_farmer_dashboard_summary");
- if(error){$("statsNote").textContent="Dashboard summary unavailable: "+error.message;return;}
- const s=Array.isArray(data)?data[0]:data;
- if(!s)return;
- $("statBookings").textContent=Number(s.total_bookings||0).toLocaleString("en-IN");
- $("statActive").textContent=Number(s.active_bookings||0).toLocaleString("en-IN");
- $("statCompleted").textContent=Number(s.completed_bookings||0).toLocaleString("en-IN");
- $("statEarnings").textContent="₹"+Number(s.estimated_farmer_amount||0).toLocaleString("en-IN",{maximumFractionDigits:2});
-}
-async function loadMyProducts(){const {data,error}=await db.from("products").select("id,product_name,category,description,status,customer_price,base_price,price_per_kg,price_unit,quantity_value,quantity_kg,quantity_unit,ready_date,is_seasonal,season_label,season_start_date,season_end_date").eq("farmer_id",farmerId).order("created_at",{ascending:false});if(error){$("myProducts").textContent=error.message;return;}$("myProducts").replaceChildren();if(!data.length){$("myProducts").textContent="No products yet.";return;}data.forEach(p=>{
- const wrap=document.createElement("div");wrap.className="notice";
- const d=document.createElement("p");d.textContent=p.product_name+" | "+p.status+" | Customer ₹"+Number(p.customer_price||0).toFixed(2)+"/"+p.price_unit+" | Qty "+p.quantity_value+" "+p.quantity_unit+" | Ready "+(p.ready_date||"-")+(p.is_seasonal?" | 🌿 "+(p.season_label||"Seasonal")+" ("+(p.season_start_date||"-")+" to "+(p.season_end_date||"-")+")":"");wrap.append(d);
- if(p.status==="approved"){
-  const request=document.createElement("button");request.type="button";request.className="secondary";request.textContent="Request Product Edit / பொருள் திருத்தக் கோரிக்கை";
-  request.onclick=async()=>{
-   const pending=await db.from("product_change_requests").select("id").eq("product_id",p.id).eq("status","pending").limit(1);
-   if(pending.error){alert(pending.error.message);return;}
-   if(pending.data?.length){alert("An edit request is already waiting for admin review.");return;}
-   const productName=prompt("New product name:",p.product_name);if(productName===null)return;
-   const category=prompt("New category:",p.category||"");if(category===null)return;
-   const description=prompt("New description:",p.description||"");if(description===null)return;
-   const basePrice=prompt("New base price (per "+(p.price_unit||"kg")+"):",String(p.base_price||p.price_per_kg||""));if(basePrice===null)return;
-   const quantity=prompt("New total quantity ("+(p.quantity_unit||"kg")+"):",String(p.quantity_kg||p.quantity_value||""));if(quantity===null)return;
-   const readyDate=prompt("New ready / harvest date (YYYY-MM-DD):",p.ready_date||"");if(readyDate===null)return;
-   const base=Number(basePrice),qty=Number(quantity),today=new Date().toISOString().slice(0,10);
-   if(!productName.trim()||!category.trim()||!Number.isFinite(base)||base<=0||!Number.isFinite(qty)||qty<=0||!/^\d{4}-\d{2}-\d{2}$/.test(readyDate)||readyDate<today){alert("Enter valid product details, positive price/quantity and a date from today onward.");return;}
-   const changes={product_name:productName.trim(),category:category.trim(),description:description.trim(),base_price:base,quantity_kg:qty,ready_date:readyDate};
-   const {error}=await db.from("product_change_requests").insert({product_id:p.id,farmer_id:farmerId,requested_changes:changes,status:"pending"});
-   if(error){alert("Request failed: "+error.message);return;}
-   request.disabled=true;request.textContent="Edit Request Pending / கோரிக்கை நிலுவையில்";
-   alert("Your product edit request was sent for owner approval.");
-  };
-  wrap.append(request);
- }
- $("myProducts").append(wrap);
-});}
-$("productForm").onsubmit=async e=>{e.preventDefault();const btn=$("submitBtn");btn.disabled=true;try{if(!farmerId)throw new Error("Please login again.");const photo=$("photo").files[0];if(!photo||photo.size>15*1024*1024||!["image/jpeg","image/png","image/webp"].includes(photo.type))throw new Error("JPG/PNG/WebP photo up to 15 MB only.");const base=Number($("price").value),qty=Number($("quantity").value);if(base<=0||qty<=0)throw new Error("Enter valid price and quantity.");if($("readyDate").value<$("readyDate").min)throw new Error("Past dates are not allowed.");const seasonal=$("seasonProduct").checked,seasonStart=$("seasonStartDate").value||null,seasonEnd=$("seasonEndDate").value||null;if(seasonal&&(!seasonStart||!seasonEnd||seasonStart<todayLocal||seasonEnd<seasonStart))throw new Error("Enter a valid seasonal date range.");const path=farmerId+"/"+Date.now()+"-"+Math.random().toString(36).slice(2);const up=await db.storage.from("product_photos").upload(path,photo,{upsert:false,contentType:photo.type});if(up.error)throw up.error;const url=db.storage.from("product_photos").getPublicUrl(path).data.publicUrl;const payload={farmer_id:farmerId,product_name:$("productName").value.trim(),category:$("category").value,product_attributes:$("category").value==="Fruits"?{subcategory:$("fruitType").value}:$("category").value==="Greens"?{subcategory:$("greensType").value}:$("category").value==="Grains"?{subcategory:$("grainType").value}:$("category").value==="Pulses"?{subcategory:$("pulseType").value}:{},description:$("description").value.trim(),photo_url:url,price_per_kg:base,base_price:base,customer_price:Number((base*1.1).toFixed(2)),platform_margin:Number((base*.1).toFixed(2)),price_unit:$("priceUnit").value,quantity_kg:qty,quantity_value:qty,quantity_unit:$("quantityUnit").value,harvest_date:$("readyDate").value,ready_date:$("readyDate").value,is_seasonal:seasonal,season_label:seasonal?($("seasonLabel").value.trim()||"Seasonal"):null,season_start_date:seasonal?seasonStart:null,season_end_date:seasonal?seasonEnd:null,status:"pending",availability_status:"available"};const ins=await db.from("products").insert(payload);if(ins.error)throw ins.error;$("productForm").reset();$("seasonFields").hidden=true;$("seasonStartDate").required=false;$("seasonEndDate").required=false;$("seasonEndDate").min=todayLocal;pricePreview();alert("Product submitted for admin approval.");await loadMyProducts();}catch(err){alert("Upload failed: "+err.message);}finally{btn.disabled=false;}};
-const fruitTypeWrap=$("fruitTypeWrap"),fruitTypeSelect=$("fruitType"),greensTypeWrap=$("greensTypeWrap"),greensTypeSelect=$("greensType"),grainTypeWrap=$("grainTypeWrap"),grainTypeSelect=$("grainType"),pulseTypeWrap=$("pulseTypeWrap"),pulseTypeSelect=$("pulseType"),categorySelect=$("category");function syncProductSubcategory(){const showFruit=categorySelect.value==="Fruits",showGreens=categorySelect.value==="Greens",showGrains=categorySelect.value==="Grains",showPulses=categorySelect.value==="Pulses";fruitTypeWrap.hidden=!showFruit;fruitTypeSelect.required=showFruit;greensTypeWrap.hidden=!showGreens;greensTypeSelect.required=showGreens;grainTypeWrap.hidden=!showGrains;grainTypeSelect.required=showGrains;pulseTypeWrap.hidden=!showPulses;pulseTypeSelect.required=showPulses;if(!showFruit)fruitTypeSelect.value="";if(!showGreens)greensTypeSelect.value="";if(!showGrains)grainTypeSelect.value="";if(!showPulses)pulseTypeSelect.value="";}categorySelect.addEventListener("change",syncProductSubcategory);syncProductSubcategory();
-$("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload();};
-(async()=>{const {data}=await db.auth.getSession();if(data.session){try{await linkFarmer();}catch(e){$("authMsg").textContent=e.message;}}})();
-
-}catch(initError){console.error("Jinna Farms login initialization failed:",initError);document.getElementById("authMsg").textContent="Login page could not connect: "+(initError.message||"Please refresh and try again.");}
-})();
-</script><style id="jf-theme-style">
-html[data-jf-theme="dark"]{color-scheme:dark}
-html[data-jf-theme="dark"] body{background:#101a14!important;color:#e7eee8!important}
-html[data-jf-theme="dark"] header,html[data-jf-theme="dark"] nav,html[data-jf-theme="dark"] main,html[data-jf-theme="dark"] section,html[data-jf-theme="dark"] article,html[data-jf-theme="dark"] .container,html[data-jf-theme="dark"] .card,html[data-jf-theme="dark"] .panel,html[data-jf-theme="dark"] .form-box,html[data-jf-theme="dark"] .dashboard-card,html[data-jf-theme="dark"] .product-card,html[data-jf-theme="dark"] .farmer,html[data-jf-theme="dark"] .modal-content{background-color:#19271e!important;color:#e7eee8!important;border-color:#34483a!important}
-html[data-jf-theme="dark"] h1,html[data-jf-theme="dark"] h2,html[data-jf-theme="dark"] h3,html[data-jf-theme="dark"] h4,html[data-jf-theme="dark"] label,html[data-jf-theme="dark"] p,html[data-jf-theme="dark"] small,html[data-jf-theme="dark"] span{border-color:#34483a}
-html[data-jf-theme="dark"] input,html[data-jf-theme="dark"] select,html[data-jf-theme="dark"] textarea{background:#101a14!important;color:#f2f5f2!important;border-color:#526456!important}
-html[data-jf-theme="dark"] a:not(.btn-primary):not(.product-cta){color:#d8bd78}
-html[data-jf-theme="dark"] table,html[data-jf-theme="dark"] th,html[data-jf-theme="dark"] td{background-color:#19271e!important;color:#e7eee8!important;border-color:#34483a!important}
-#jf-theme-toggle{position:fixed;right:16px;bottom:16px;z-index:99999;border:1px solid #d8bd78;border-radius:999px;background:#123d27;color:#fff;padding:10px 15px;font:600 13px/1.2 Arial,sans-serif;box-shadow:0 5px 20px #0003;cursor:pointer}
-html[data-jf-theme="dark"] #jf-theme-toggle{background:#d8bd78;color:#172b20}
-@media(max-width:480px){#jf-theme-toggle{right:10px;bottom:10px;padding:9px 12px;font-size:12px}}
-</style>
-<script id="jf-theme-script">
-(function(){
-  const key="jinna-farms-theme";
-  const saved=localStorage.getItem(key);
-  const initial=saved==="dark"?"dark":"light";
-  document.documentElement.setAttribute("data-jf-theme",initial);
-  function addToggle(){
-    if(document.getElementById("jf-theme-toggle"))return;
-    const btn=document.createElement("button");
-    btn.id="jf-theme-toggle";
-    btn.type="button";
-    function paint(){
-      const dark=document.documentElement.getAttribute("data-jf-theme")==="dark";
-      btn.textContent=dark?"☀️ Light / வெளிச்சம்":"🌙 Dark / இருள்";
-      btn.setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme");
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#123d27">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Farmer Dashboard & Product Upload | Jinna Farms</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+    onerror="document.write('<script src=&quot;https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js&quot;><\\/script>')"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box
     }
-    btn.addEventListener("click",function(){
-      const next=document.documentElement.getAttribute("data-jf-theme")==="dark"?"light":"dark";
-      document.documentElement.setAttribute("data-jf-theme",next);
-      localStorage.setItem(key,next);
-      paint();
-    });
-    document.body.appendChild(btn);
-    paint();
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addToggle);else addToggle();
-})();
-</script>
-<style id="jf-mobile-floating-controls-fix">
-@media(max-width:600px){
- body{padding-bottom:125px!important}
- #jf-language-toggle,#jf-theme-toggle{
-  display:inline-flex!important;
-  width:auto!important;
-  min-width:0!important;
-  max-width:calc(100vw - 24px)!important;
-  align-items:center!important;
-  justify-content:center!important;
-  white-space:nowrap!important;
-  left:auto!important;
-  right:12px!important;
- }
- #jf-language-toggle{bottom:68px!important;padding:8px 14px!important}
- #jf-theme-toggle{bottom:12px!important;padding:9px 14px!important}
-}
-</style>
-<style id="jf-language-style">
-#jf-language-toggle{position:fixed;right:16px;bottom:68px;z-index:99999;border:1px solid #d8bd78;border-radius:999px;background:#fffdf5;color:#123d27;padding:9px 14px;font:700 13px Arial,sans-serif;box-shadow:0 5px 20px #0002;cursor:pointer}
-html[data-jf-theme="dark"] #jf-language-toggle{background:#19271e;color:#f1d99c}
-@media(max-width:480px){#jf-language-toggle{right:10px;bottom:62px;padding:8px 11px;font-size:12px}}
-</style>
-<script id="jf-language-script">
-(function(){
- const KEY="jinna-farms-language-v2";
- let language=localStorage.getItem(KEY)===null?"en":(localStorage.getItem(KEY)==="ta"?"ta":"en");
- const textOriginals=new WeakMap(),attrOriginals=new WeakMap();
- const taToEn={"வாடிக்கையாளர் கணக்கு":"Customer Account","விவசாயியிடமிருந்து நேரடியாக உங்களுக்கு":"Direct from farmers to you","வாடிக்கையாளர் Dashboard":"Customer Dashboard","Email மூலம் உள்நுழைவு":"Sign in with Email","முழுப் பெயர்":"Full Name","10 இலக்க கைபேசி எண்":"10-digit mobile number","கணக்கை உருவாக்கு":"Create Account","பின்னால்":"Back","கைபேசி எண்":"Mobile Number","மின்னஞ்சல்":"Email","முகவரி":"Address","நிறுவன முகவரி":"Company Address","நிறுவனத்தின் பெயர்":"Company Name","நிறுவன கைபேசி எண்":"Company Mobile Number","முகப்புப் பக்கம்":"Home","பொருட்களை வாங்க":"Shop Products","முன்பதிவை Track செய்ய":"Track Booking","எனது சுயவிவரம்":"My Profile","எனது முகவரிகள்":"My Addresses","முகவரி பெயர்":"Address Label","பெறுபவர் பெயர்":"Recipient Name","முழு முகவரி":"Full Address","கிராமம்":"Village","மாவட்டம்":"District","முகவரியைச் சேமி":"Save Address","விருப்பப் பொருட்கள்":"Wishlist","உதவி மையம்":"Support Centre","உதவி கோரிக்கை அனுப்பு":"Send Support Request","கணக்கு விவரம் ஏற்றப்படுகிறது...":"Loading account details...","ஏற்றப்படுகிறது...":"Loading...","விவசாயிகளுக்கான பதிவு பக்கம்":"Farmer Registration Page","விவசாயி பதிவு":"Farmer Registration","Jinna Farms-ல் இணைந்து உங்கள் விளைபொருட்களை வாடிக்கையாளர்களிடம் கொண்டு செல்லுங்கள்.":"Join Jinna Farms and bring your farm products to customers.","புகைப்படம் 15 MB-க்கு குறைவாக இருக்க வேண்டும்.":"Photo must be smaller than 15 MB.","தனிநபர் Delivery Partner பதிவு":"Individual Delivery Partner Registration","Transport Company பதிவு":"Transport Company Registration","சேவை மாவட்டங்களைத் தேர்வு செய்யவும்":"Select service districts","மாவட்டங்கள் தேர்வு செய்யப்படவில்லை":"No districts selected","பதிவைச் சமர்ப்பிக்கவும்":"Submit Registration","நிறுவனப் பதிவைச் சமர்ப்பிக்கவும்":"Submit Company Registration","எனது வாகனங்கள்":"My Vehicles","வாகனங்கள் இல்லை.":"No vehicles registered yet.","விவசாயி உள்நுழைவு":"Farmer Login","உங்கள் Farmer Registration-ல் கொடுத்த அதே email பயன்படுத்தவும். Email verification தேவைப்பட்டால் inbox-ஐப் பார்க்கவும்.":"Use the same email you provided during Farmer Registration. Check your inbox if email verification is required.","வாடிக்கையாளர் ஆர்டர்கள்":"Customer Orders","விற்பனை மற்றும் வருமான அறிக்கை":"Sales & Earnings Report","எனது பண்ணை Dashboard":"My Farm Dashboard","பொருள் பதிவு":"Product Upload","நீங்கள் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும். உங்கள் அடிப்படை விலையிலிருந்து பிடித்தம் செய்யப்படாது.":"10% is added to your base price. Nothing is deducted from your base price.","எந்தப் பகுதியை நிர்வகிக்க விரும்புகிறீர்களோ அதைத் தேர்வு செய்யுங்கள்.":"Select the section you want to manage.","பொருட்களின் இருப்பு விவரம்":"Product stock details","வாடிக்கையாளர் முன்பதிவுகள்":"Customer bookings","விவசாயி பதிவுகள்":"Farmer registrations","பொருள் அனுமதிகள்":"Product approvals","டெலிவரி பங்குதாரர் பதிவுகள்":"Delivery partner registrations","வாகனச் சரிபார்ப்பு":"Vehicle verification","விற்பனை மற்றும் அறிக்கைகள்":"Sales and reports","மதிப்பீடுகள்":"Reviews","வாடிக்கையாளர் உதவி கோரிக்கைகள்":"Customer support tickets","வாடிக்கையாளர்கள்":"Customers","போக்குவரத்து நிறுவனங்கள்":"Transport companies","முகப்பு":"Home","நிர்வாக உறுதிப்படுத்தல் நிலுவையில்":"Awaiting admin confirmation","உறுதி செய்யப்பட்டது":"Confirmed","நிராகரிக்கப்பட்டது":"Rejected","ரத்து செய்யப்பட்டது":"Cancelled","நிறைவு பெற்றது":"Completed","வழங்கப்பட்டது":"Delivered","உங்கள் பதிவு Jinna Farms குழுவால் சரிபார்க்கப்படும்.":"Your registration will be reviewed by the Jinna Farms team.","சரிபார்ப்பு முடிந்த பிறகே பதிவு உறுதி செய்யப்படும்.":"Registration is confirmed only after verification."};
- const enToTa={"Login":"உள்நுழைவு","Customer Account":"வாடிக்கையாளர் கணக்கு","Direct from farmers to you":"விவசாயியிடமிருந்து நேரடியாக உங்களுக்கு","Customer Dashboard":"வாடிக்கையாளர் Dashboard","Sign in with Email":"Email மூலம் உள்நுழைவு","Full Name":"முழுப் பெயர்","10-digit mobile number":"10 இலக்க கைபேசி எண்","Create Account":"கணக்கை உருவாக்கு","Back":"பின்னால்","Mobile Number":"கைபேசி எண்","Address":"முகவரி","Home":"முகப்பு","Shop Products":"பொருட்களை வாங்க","Track Booking":"முன்பதிவை Track செய்ய","My Profile":"எனது சுயவிவரம்","My Addresses":"எனது முகவரிகள்","Address Label":"முகவரி பெயர்","Recipient Name":"பெறுபவர் பெயர்","Full Address":"முழு முகவரி","Village":"கிராமம்","District":"மாவட்டம்","Save Address":"முகவரியைச் சேமி","Wishlist":"விருப்பப் பொருட்கள்","Support Centre":"உதவி மையம்","Send Support Request":"உதவி கோரிக்கை அனுப்பு","Loading account details...":"கணக்கு விவரம் ஏற்றப்படுகிறது...","Loading...":"ஏற்றப்படுகிறது...","Farmer Registration Page":"விவசாயிகளுக்கான பதிவு பக்கம்","Farmer Registration":"விவசாயி பதிவு","Individual Delivery Partner Registration":"தனிநபர் Delivery Partner பதிவு","Transport Company Registration":"Transport Company பதிவு","Select service districts":"சேவை மாவட்டங்களைத் தேர்வு செய்யவும்","No districts selected":"மாவட்டங்கள் தேர்வு செய்யப்படவில்லை","Submit Registration":"பதிவைச் சமர்ப்பிக்கவும்","Submit Company Registration":"நிறுவனப் பதிவைச் சமர்ப்பிக்கவும்","My Vehicles":"எனது வாகனங்கள்","Farmer Login":"விவசாயி உள்நுழைவு","Customer Orders":"வாடிக்கையாளர் ஆர்டர்கள்","Sales & Earnings Report":"விற்பனை மற்றும் வருமான அறிக்கை","My Farm Dashboard":"எனது பண்ணை Dashboard","Product Upload":"பொருள் பதிவு","Product stock details":"பொருட்களின் இருப்பு விவரம்","Customer bookings":"வாடிக்கையாளர் முன்பதிவுகள்","Farmer registrations":"விவசாயி பதிவுகள்","Product approvals":"பொருள் அனுமதிகள்","Vehicle verification":"வாகனச் சரிபார்ப்பு","Sales and reports":"விற்பனை மற்றும் அறிக்கைகள்","Reviews":"மதிப்பீடுகள்","Customers":"வாடிக்கையாளர்கள்","Transport companies":"போக்குவரத்து நிறுவனங்கள்","Confirmed":"உறுதி செய்யப்பட்டது","Rejected":"நிராகரிக்கப்பட்டது","Cancelled":"ரத்து செய்யப்பட்டது","Completed":"நிறைவு பெற்றது","Delivered":"வழங்கப்பட்டது"};
- Object.assign(taToEn,{
- "அனைத்து சாதனங்களிலிருந்தும் வெளியேறு":"Log out from all devices",
- "சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடுங்கள்.":"Enter a valid 10-digit mobile number.",
- "முழுப் பெயரை உள்ளிடுங்கள்.":"Enter your full name.",
- "Login session கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.":"Login session was not found. Please try again.",
- "கணக்கு உருவாக்கப்படுகிறது...":"Creating account...",
- "Verification email அனுப்பப்பட்டுள்ளது. Email verify செய்த பிறகு Login செய்யுங்கள்.":"Verification email sent. Verify your email before logging in.",
- 
- 
- 
- "உள்நுழைகிறது...":"Signing in...",
- "புதிய கணக்கிற்கு முழுப் பெயர் தேவை.":"A full name is required for a new account.",
- "JPG, PNG, WEBP மட்டும். அதிகபட்சம் 15 MB.":"JPG, PNG or WEBP only. Maximum 15 MB.",
- "என் தகவல்கள் சரியானவை. நான் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும்; என் விலையிலிருந்து பிடித்தம் செய்யப்படாது என்பதை ஏற்கிறேன்.":"I confirm my information is correct. I accept that 10% will be added to my base price and nothing will be deducted from my price.",
- "பொருட்கள் ஏற்றப்படுகின்றன...":"Loading products...",
- "முன்பதிவு நிலுவையில் உள்ளது":"Booking is pending",
- "வாடிக்கையாளர் கணக்கு | Jinna Farms":"Customer Account | Jinna Farms",
- "வாடிக்கையாளர் Dashboard | Jinna Farms":"Customer Dashboard | Jinna Farms"
- });
- Object.assign(enToTa,{
- "Log out from all devices":"அனைத்து சாதனங்களிலிருந்தும் வெளியேறு",
- "Enter a valid 10-digit mobile number.":"சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடுங்கள்.",
- "Enter your full name.":"முழுப் பெயரை உள்ளிடுங்கள்.",
- "Login session was not found. Please try again.":"Login session கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.",
- "Creating account...":"கணக்கு உருவாக்கப்படுகிறது...",
- 
- 
- 
- "Signing in...":"உள்நுழைகிறது...",
- "A full name is required for a new account.":"புதிய கணக்கிற்கு முழுப் பெயர் தேவை.",
- "Loading products...":"பொருட்கள் ஏற்றப்படுகின்றன..."
- });
- 
- const siteTaToEn={"எந்தப் பகுதியை நிர்வகிக்க விரும்புகிறீர்களோ அதைத் தேர்வு செய்யுங்கள்.":"Choose the section you want to manage.","பொருட்களின் இருப்பு விவரம்":"Product stock details","வாடிக்கையாளர் முன்பதிவுகள்":"Customer bookings","விவசாயி பதிவுகள்":"Farmer registrations","பொருள் அனுமதிகள்":"Product approvals","விவசாயி திருத்தக் கோரிக்கைகள்":"Farmer edit requests","டெலிவரி பங்குதாரர் பதிவுகள்":"Delivery partner registrations","வாகனச் சரிபார்ப்பு":"Vehicle verification","விற்பனை மற்றும் அறிக்கைகள்":"Sales and reports","மதிப்பீடுகள்":"Reviews","வாடிக்கையாளர் உதவி கோரிக்கைகள்":"Customer support requests","வாடிக்கையாளர்கள்":"Customers","புதிய சாதன உள்நுழைவுகள்":"New device sign-ins","போக்குவரத்து நிறுவனங்கள்":"Transport companies","சலுகைகள் மற்றும் கூப்பன்கள்":"Offers and coupons","பரிந்துரை வெகுமதிகள்":"Referral rewards","உதவி வீடியோக்கள்":"Help videos","நிர்வாக செயல்பாட்டு பதிவுகள்":"Admin activity logs","டெலிவரி கட்டண முன்மொழிவுகள்":"Delivery fee proposals","வாடிக்கையாளர் கணக்கு":"Customer Account","கணக்கு விவரம் ஏற்றப்படுகிறது...":"Loading account details...","பொருட்களை வாங்க":"Shop Products","முகப்புப் பக்கம்":"Home","ஏற்றப்படுகிறது...":"Loading...","எனது முன்பதிவுகள்":"My Bookings","இந்தக் கணக்கில் செய்யப்பட்ட முன்பதிவுகள் இங்கே காட்டப்படும்.":"Bookings made with this account will appear here.","உதவி":"Help","விவசாயியிடமிருந்து நேரடியாக உங்களுக்கு":"Direct from farmers to you","கணக்கை உருவாக்கு":"Create Account","பின்னால்":"Back","புதிய கணக்கு உருவாக்கு":"Create a New Account","உங்களுக்கு விருப்பமான உள்நுழைவு முறையைத் தேர்வு செய்யுங்கள்.":"Choose your preferred sign-in method.","← முகப்புப் பக்கம்":"← Home","கைபேசி எண்ணைச் சரிபார்க்கவும்.":"Verify mobile number.","சேவை மாவட்டங்களைத் தேர்வு செய்யவும் ▾":"Select service districts ▾","மாவட்டங்கள் தேர்வு செய்யப்படவில்லை":"No districts selected","பதிவைச் சமர்ப்பிக்கவும்":"Submit Registration","நிறுவன கைபேசி எண்ணைச் சரிபார்க்கவும்.":"Verify company mobile number.","நிறுவனப் பதிவைச் சமர்ப்பிக்கவும்":"Submit Company Registration","நீங்கள் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும். உங்கள் அடிப்படை விலையிலிருந்து பிடித்தம் செய்யப்படாது.":"10% is added to the base price you set. Nothing is deducted from your base price.","விவசாயிகளுக்கான பதிவு பக்கம்":"Farmer Registration Page","என் தகவல்கள் சரியானவை. நான் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும்; என் விலையிலிருந்து பிடித்தம் செய்யப்படாது என்பதை ஏற்கிறேன்.":"I confirm that my information is correct. I agree that 10% will be added to the base price I set, and nothing will be deducted from my price.","உங்கள் தேவைக்கு ஏற்ற வகைகள்":"Shop by Category","பண்ணையிலிருந்து கிடைக்கும் பல்வேறு பொருட்களைப் பாருங்கள்.":"Explore a range of products from local farms.","அனைத்து பொருட்களும் →":"All Products →","காய்கறிகள்":"Vegetables","பழங்கள்":"Fruits","அரிசி & தானியங்கள்":"Rice & Grains","பயறு வகைகள்":"Pulses","தேங்காய்":"Coconut","தேன் & வெல்லம்":"Honey & Jaggery","முட்டை & பால்":"Eggs & Dairy","மசாலா பொருட்கள்":"Spices","நாட்டு மாடு":"Native Cattle","ஆடுகள்":"Goats","கோழிகள்":"Chickens","நேர்மை, வெளிப்படைத்தன்மை, விவசாயிகளுக்கு ஆதரவு.":"Trust, transparency and support for farmers.","விவசாயிக்கு நேரடி வாய்ப்பு":"Direct Opportunities for Farmers","உங்கள் விளைபொருட்களை அதிக வாடிக்கையாளர்களிடம் கொண்டு செல்ல உதவும் சந்தை.":"A marketplace that helps you reach more customers with your produce.","விலை வெளிப்படைத்தன்மை":"Transparent Pricing","அடிப்படை விலை மற்றும் தளக் கட்டண விவரங்கள் தெளிவாகக் காட்டப்படும்.":"Base prices and platform fees are displayed clearly.","ஒப்புதல் பெற்ற பதிவுகள்":"Approved Listings","வெளியிடப்படும் முன் பொருள் பதிவுகள் நிர்வாகத்தால் பரிசீலிக்கப்படும்.":"Product listings are reviewed by the admin before publication.","எப்படி செயல்படுகிறது?":"How It Works","விவசாயியிடமிருந்து உங்கள் வீட்டிற்கு — எளிய வழி.":"A simple journey from farm to your home.","விவசாயி பதிவு செய்கிறார்":"The Farmer Registers","விவசாயி தனது பொருட்கள், விலை, இருப்பு மற்றும் புகைப்படங்களைப் பதிவிடுகிறார்.":"The farmer lists products, prices, stock and photos.","நீங்கள் தேர்வு செய்கிறீர்கள்":"You Choose","பொருள் விவரங்கள் மற்றும் அறுவடைத் தேதியைப் பார்த்து முன்பதிவு செய்யலாம்.":"You can pre-book after checking product details and harvest dates.","டெலிவரி ஏற்பாடு செய்யப்படும்":"Delivery Is Arranged","வாடிக்கையாளர் கருத்துகள்":"Customer Reviews","உண்மையான ஆர்டர்களுக்குப் பிறகு பகிரப்படும் மதிப்பீடுகள்.":"Reviews shared after genuine orders.","முடிக்கப்பட்ட ஆர்டர்களுக்கான சரிபார்க்கப்பட்ட மதிப்பீடுகள் கிடைத்ததும் இங்கே காட்டப்படும்.":"Verified reviews for completed orders will appear here when available.","உங்கள் விளைபொருட்களை ஆன்லைனில் பட்டியலிட்டு, புதிய வாடிக்கையாளர்களை அடையுங்கள்.":"List your farm produce online and reach new customers.","விவசாயியாக பதிவு செய்க →":"Register as a Farmer →","விவசாயியும் வாடிக்கையாளரும் இணையும் நம்பிக்கையான சந்தை.":"A trusted marketplace connecting farmers and customers.","விரைவு இணைப்புகள்":"Quick Links","முகப்பு":"Home","பொருட்கள்":"Products","முன்பதிவு நிலை":"Booking Status","கணக்கு & பதிவு":"Accounts & Registration","வாடிக்கையாளர் உள்நுழைவு":"Customer Login","விவசாயி பதிவு":"Farmer Registration","விவசாயி உள்நுழைவு":"Farmer Login","டெலிவரி பங்குதாரர்":"Delivery Partner","உதவி & தகவல்":"Help & Information","தொடர்பு":"Contact"};
- const siteEnToTa={"Choose the section you want to manage.":"எந்தப் பகுதியை நிர்வகிக்க விரும்புகிறீர்களோ அதைத் தேர்வு செய்யுங்கள்.","Product stock details":"பொருட்களின் இருப்பு விவரம்","Customer bookings":"வாடிக்கையாளர் முன்பதிவுகள்","Farmer registrations":"விவசாயி பதிவுகள்","Product approvals":"பொருள் அனுமதிகள்","Farmer edit requests":"விவசாயி திருத்தக் கோரிக்கைகள்","Delivery partner registrations":"டெலிவரி பங்குதாரர் பதிவுகள்","Vehicle verification":"வாகனச் சரிபார்ப்பு","Sales and reports":"விற்பனை மற்றும் அறிக்கைகள்","Reviews":"மதிப்பீடுகள்","Customer support requests":"வாடிக்கையாளர் உதவி கோரிக்கைகள்","Customers":"வாடிக்கையாளர்கள்","New device sign-ins":"புதிய சாதன உள்நுழைவுகள்","Transport companies":"போக்குவரத்து நிறுவனங்கள்","Offers and coupons":"சலுகைகள் மற்றும் கூப்பன்கள்","Referral rewards":"பரிந்துரை வெகுமதிகள்","Help videos":"உதவி வீடியோக்கள்","Admin activity logs":"நிர்வாக செயல்பாட்டு பதிவுகள்","Delivery fee proposals":"டெலிவரி கட்டண முன்மொழிவுகள்","Customer Account":"வாடிக்கையாளர் கணக்கு","Loading account details...":"கணக்கு விவரம் ஏற்றப்படுகிறது...","Shop Products":"பொருட்களை வாங்க","Home":"முகப்பு","Loading...":"ஏற்றப்படுகிறது...","My Bookings":"எனது முன்பதிவுகள்","Bookings made with this account will appear here.":"இந்தக் கணக்கில் செய்யப்பட்ட முன்பதிவுகள் இங்கே காட்டப்படும்.","Help":"உதவி","Direct from farmers to you":"விவசாயியிடமிருந்து நேரடியாக உங்களுக்கு","Create Account":"கணக்கை உருவாக்கு","Back":"பின்னால்","Create a New Account":"புதிய கணக்கு உருவாக்கு","Choose your preferred sign-in method.":"உங்களுக்கு விருப்பமான உள்நுழைவு முறையைத் தேர்வு செய்யுங்கள்.","← Home":"← முகப்புப் பக்கம்","Verify mobile number.":"கைபேசி எண்ணைச் சரிபார்க்கவும்.","Select service districts ▾":"சேவை மாவட்டங்களைத் தேர்வு செய்யவும் ▾","No districts selected":"மாவட்டங்கள் தேர்வு செய்யப்படவில்லை","Submit Registration":"பதிவைச் சமர்ப்பிக்கவும்","Verify company mobile number.":"நிறுவன கைபேசி எண்ணைச் சரிபார்க்கவும்.","Submit Company Registration":"நிறுவனப் பதிவைச் சமர்ப்பிக்கவும்","10% is added to the base price you set. Nothing is deducted from your base price.":"நீங்கள் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும். உங்கள் அடிப்படை விலையிலிருந்து பிடித்தம் செய்யப்படாது.","Farmer Registration Page":"விவசாயிகளுக்கான பதிவு பக்கம்","I confirm that my information is correct. I agree that 10% will be added to the base price I set, and nothing will be deducted from my price.":"என் தகவல்கள் சரியானவை. நான் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும்; என் விலையிலிருந்து பிடித்தம் செய்யப்படாது என்பதை ஏற்கிறேன்.","Shop by Category":"உங்கள் தேவைக்கு ஏற்ற வகைகள்","Explore a range of products from local farms.":"பண்ணையிலிருந்து கிடைக்கும் பல்வேறு பொருட்களைப் பாருங்கள்.","All Products →":"அனைத்து பொருட்களும் →","Vegetables":"காய்கறிகள்","Fruits":"பழங்கள்","Rice & Grains":"அரிசி & தானியங்கள்","Pulses":"பயறு வகைகள்","Coconut":"தேங்காய்","Honey & Jaggery":"தேன் & வெல்லம்","Eggs & Dairy":"முட்டை & பால்","Spices":"மசாலா பொருட்கள்","Native Cattle":"நாட்டு மாடு","Goats":"ஆடுகள்","Chickens":"கோழிகள்","Trust, transparency and support for farmers.":"நேர்மை, வெளிப்படைத்தன்மை, விவசாயிகளுக்கு ஆதரவு.","Direct Opportunities for Farmers":"விவசாயிக்கு நேரடி வாய்ப்பு","A marketplace that helps you reach more customers with your produce.":"உங்கள் விளைபொருட்களை அதிக வாடிக்கையாளர்களிடம் கொண்டு செல்ல உதவும் சந்தை.","Transparent Pricing":"விலை வெளிப்படைத்தன்மை","Base prices and platform fees are displayed clearly.":"அடிப்படை விலை மற்றும் தளக் கட்டண விவரங்கள் தெளிவாகக் காட்டப்படும்.","Approved Listings":"ஒப்புதல் பெற்ற பதிவுகள்","Product listings are reviewed by the admin before publication.":"வெளியிடப்படும் முன் பொருள் பதிவுகள் நிர்வாகத்தால் பரிசீலிக்கப்படும்.","How It Works":"எப்படி செயல்படுகிறது?","A simple journey from farm to your home.":"விவசாயியிடமிருந்து உங்கள் வீட்டிற்கு — எளிய வழி.","The Farmer Registers":"விவசாயி பதிவு செய்கிறார்","The farmer lists products, prices, stock and photos.":"விவசாயி தனது பொருட்கள், விலை, இருப்பு மற்றும் புகைப்படங்களைப் பதிவிடுகிறார்.","You Choose":"நீங்கள் தேர்வு செய்கிறீர்கள்","You can pre-book after checking product details and harvest dates.":"பொருள் விவரங்கள் மற்றும் அறுவடைத் தேதியைப் பார்த்து முன்பதிவு செய்யலாம்.","Delivery Is Arranged":"டெலிவரி ஏற்பாடு செய்யப்படும்","Customer Reviews":"வாடிக்கையாளர் கருத்துகள்","Reviews shared after genuine orders.":"உண்மையான ஆர்டர்களுக்குப் பிறகு பகிரப்படும் மதிப்பீடுகள்.","Verified reviews for completed orders will appear here when available.":"முடிக்கப்பட்ட ஆர்டர்களுக்கான சரிபார்க்கப்பட்ட மதிப்பீடுகள் கிடைத்ததும் இங்கே காட்டப்படும்.","List your farm produce online and reach new customers.":"உங்கள் விளைபொருட்களை ஆன்லைனில் பட்டியலிட்டு, புதிய வாடிக்கையாளர்களை அடையுங்கள்.","Register as a Farmer →":"விவசாயியாக பதிவு செய்க →","A trusted marketplace connecting farmers and customers.":"விவசாயியும் வாடிக்கையாளரும் இணையும் நம்பிக்கையான சந்தை.","Quick Links":"விரைவு இணைப்புகள்","Products":"பொருட்கள்","Booking Status":"முன்பதிவு நிலை","Accounts & Registration":"கணக்கு & பதிவு","Customer Login":"வாடிக்கையாளர் உள்நுழைவு","Farmer Registration":"விவசாயி பதிவு","Farmer Login":"விவசாயி உள்நுழைவு","Delivery Partner":"டெலிவரி பங்குதாரர்","Help & Information":"உதவி & தகவல்","Contact":"தொடர்பு"};
- Object.assign(taToEn,siteTaToEn); Object.assign(enToTa,siteEnToTa);
- function choose(raw){
-  if(typeof raw!=="string")return raw;
-  let value=raw;
-  const dictionary=language==="ta"?enToTa:taToEn;
-  for(const [source,target] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length)){if(value.includes(source))value=value.split(source).join(target);}
-  if(!/[\u0B80-\u0BFF]/.test(value))return value;
-  const parts=value.split(/\s*\/\s*/);
-  if(parts.length<2)return value;
-  return (parts.find(part=>language==="ta"?/[\u0B80-\u0BFF]/.test(part):!/[\u0B80-\u0BFF]/.test(part))||value).trim();
- }
- function apply(){
-  document.title=choose(document.title);
-  const nativeAlert=window.alert.bind(window);
-  const nativeConfirm=window.confirm.bind(window);
-  const nativePrompt=window.prompt.bind(window);
-  if(!window.__jfLanguageDialogs){
-   window.alert=(message)=>nativeAlert(choose(String(message)));
-   window.confirm=(message)=>nativeConfirm(choose(String(message)));
-   window.prompt=(message,defaultValue)=>nativePrompt(choose(String(message)),defaultValue);
-   window.__jfLanguageDialogs=true;
-  }
-  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-  let node;
-  while(node=walker.nextNode()){
-   const parent=node.parentElement;
-   if(!parent||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/i.test(parent.tagName))continue;
-   if(!textOriginals.has(node))textOriginals.set(node,node.nodeValue);
-   const translated=choose(textOriginals.get(node));
-   if(node.nodeValue!==translated)node.nodeValue=translated;
-  }
-  document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el=>{
-   if(!attrOriginals.has(el))attrOriginals.set(el,{placeholder:el.getAttribute("placeholder"),title:el.getAttribute("title"),aria:el.getAttribute("aria-label")});
-   const original=attrOriginals.get(el);
-   if(original.placeholder!==null&&el.getAttribute("placeholder")!==choose(original.placeholder))el.setAttribute("placeholder",choose(original.placeholder));
-   if(original.title!==null&&el.getAttribute("title")!==choose(original.title))el.setAttribute("title",choose(original.title));
-   if(original.aria!==null&&el.getAttribute("aria-label")!==choose(original.aria))el.setAttribute("aria-label",choose(original.aria));
-  });
-  document.documentElement.lang=language;
-  const button=document.getElementById("jf-language-toggle");
-  if(button){const label=language==="ta"?"English":"தமிழ்";if(button.textContent!==label)button.textContent=label;}
- }
- function init(){
-  if(!document.getElementById("jf-language-toggle")){
-   const button=document.createElement("button");button.type="button";button.id="jf-language-toggle";
-   button.addEventListener("click",()=>{language=language==="ta"?"en":"ta";localStorage.setItem(KEY,language);apply();});
-   document.body.appendChild(button);
-  }
-  apply();
-  new MutationObserver(()=>apply()).observe(document.body,{childList:true,subtree:true});
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-})();
-</script>
-<script id="jf-pwa-register">
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").catch(error => console.warn("Jinna Farms offline support unavailable:", error));
-  });
-}
-</script>
-<script id="jinna-home-brand-link">
-(function(){
-  function linkBrandToHome(){
-    var candidates=document.querySelectorAll('header .brand,header h1,header h2,.top .brand,.top h1,.top h2,.header .brand,.header h1,.brand,.harvest-brand,body > h1,body > h2,main h1,main h2,h1,h2');
-    var brand=null;
-    for(var i=0;i<candidates.length;i++){
-      var el=candidates[i];
-      if(/Jinna\s*Farms/i.test(el.textContent||'') && !el.closest('a')){brand=el;break;}
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #f2f7ee;
+      color: #203326;
+      font-family: Arial, sans-serif
     }
-    if(!brand)return;
-    var link=document.createElement('a');
-    link.href='./index.html';
-    link.setAttribute('aria-label','Jinna Farms - Home');
-    link.style.color='inherit';
-    link.style.textDecoration='none';
-    link.style.cursor='pointer';
-    while(brand.firstChild)link.appendChild(brand.firstChild);
-    brand.appendChild(link);
-    brand.style.cursor='pointer';
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',linkBrandToHome,{once:true});
-  else linkBrandToHome();
-})();
-</script>
+
+    .wrap {
+      max-width: 620px;
+      margin: auto
+    }
+
+    .panel {
+      background: #fff;
+      padding: 20px;
+      border-radius: 16px;
+      margin: 14px 0;
+      box-shadow: 0 3px 14px #0001
+    }
+
+    h1,
+    h2 {
+      color: #246b38;
+      text-align: center
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin: 13px 0 6px
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccd7c9;
+      border-radius: 9px;
+      font-size: 16px
+    }
+
+    button,
+    .link {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 9px;
+      background: #28743b;
+      color: white;
+      font-weight: bold;
+      margin-top: 14px;
+      text-align: center;
+      text-decoration: none
+    }
+
+    button:disabled {
+      opacity: .6
+    }
+
+    .muted {
+      color: #667568;
+      font-size: 13px
+    }
+
+    .notice {
+      background: #eef7e9;
+      padding: 12px;
+      border-radius: 10px;
+      line-height: 1.6
+    }
+
+    .hidden {
+      display: none
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    @media(max-width:500px) {
+      .row {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px
+    }
+
+    .stat {
+      background: #f3f8ef;
+      border: 1px solid #dce8d8;
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .stat b {
+      font-size: 22px;
+      color: #174d2b
+    }
+
+    .stat span {
+      font-size: 12px;
+      color: #627266
+    }
+
+    @media(max-width:620px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+    <h1>🌱 Jinna Farms</h1>
+    <section class="panel" id="authPanel">
+      <h2>Farmer Login</h2>
+      <label>Email</label><input id="email" type="email" autocomplete="username" required>
+      <label>Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <button id="loginBtn" type="button">Login</button><button id="resetPasswordBtn" type="button"
+        aria-live="polite">Forgot Password? / கடவுச்சொல் மறந்துவிட்டதா?</button>
+      <div id="resetPanel" class="notice hidden"><label for="newPassword">New Password / புதிய கடவுச்சொல்</label><input
+          id="newPassword" type="password" minlength="8" autocomplete="new-password"><button id="saveNewPasswordBtn"
+          type="button">Save New Password / புதிய கடவுச்சொல்லை சேமி</button></div><button id="signupBtn"
+        type="button">Create Account / புதிய கணக்கு</button>
+      <p class="muted">உங்கள் Farmer Registration-ல் கொடுத்த அதே email பயன்படுத்தவும். Email verification தேவைப்பட்டால்
+        inbox-ஐப் பார்க்கவும்.</p>
+      <p id="authMsg" class="notice"></p>
+    </section>
+    <section class="panel" id="farmerOrdersPanel" hidden>
+      <h2>Confirmed Orders / உறுதிசெய்யப்பட்ட ஆர்டர்கள்</h2>
+      <div id="farmerOrders">Loading...</div>
+      <button type="button" class="secondary" id="refreshFarmerOrders">Refresh Orders / புதுப்பி</button>
+    </section>
+    <section class="panel" id="farmerReportPanel" hidden>
+      <h2>Sales & Earnings Report / விற்பனை மற்றும் வருமான அறிக்கை</h2>
+      <label for="farmerReportPeriod">Report Period / அறிக்கை காலம்</label>
+      <select id="farmerReportPeriod">
+        <option value="all">All Time / அனைத்தும்</option>
+        <option value="daily">Today / இன்று</option>
+        <option value="weekly">Last 7 Days / கடந்த 7 நாட்கள்</option>
+        <option value="monthly">Last 30 Days / கடந்த 30 நாட்கள்</option>
+      </select>
+      <div id="farmerReportSummary" class="notice"></div>
+      <div id="farmerReportList">Loading...</div>
+      <button type="button" class="secondary" id="downloadFarmerExcel">Download Excel / Excel பதிவிறக்கம்</button>
+      <button type="button" class="secondary" id="downloadFarmerReport">Download CSV / CSV பதிவிறக்கம்</button>
+      <button type="button" class="secondary" id="printFarmerReport">Print / Save PDF</button>
+      <p class="muted">Amounts shown are booking records, not proof of payment or payout. Final payment tracking will be
+        added in the Payment stage.</p>
+    </section>
+    <section class="panel" id="farmerStats" hidden>
+      <h2>My Farm Dashboard / எனது பண்ணை Dashboard</h2>
+      <div class="stats-grid">
+        <div class="stat"><b id="statBookings">—</b><span>Total Bookings / மொத்த முன்பதிவுகள்</span></div>
+        <div class="stat"><b id="statActive">—</b><span>Active / நடைபெறுபவை</span></div>
+        <div class="stat"><b id="statCompleted">—</b><span>Completed / முடிந்தவை</span></div>
+        <div class="stat"><b id="statEarnings">₹—</b><span>Estimated Farmer Balance / விவசாயிக்கான மதிப்பீட்டுத்
+            தொகை</span></div>
+      </div>
+      <p class="muted" id="statsNote">Booking totals are based on current booking records. Actual payout/payment is
+        handled in the final payment stage.</p>
+    </section>
+    <section class="panel hidden" id="dashPanel">
+      <h2>Product Upload / பொருள் பதிவு</h2>
+      <p id="farmerWelcome"></p>
+      <div class="notice" id="farmReferralInfo">Loading referral details...</div>
+      <div class="notice"><b>Farm location / பண்ணை இருப்பிடம்</b>
+        <p id="farmLocationNote">Share your approximate location so nearby customers can find your products.</p><button
+          type="button" class="secondary" id="shareFarmLocation">📍 Share Farm Location</button><label
+          for="farmPincode">Farm PIN Code / பண்ணை அஞ்சல் குறியீடு</label><input id="farmPincode" type="text"
+          inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" placeholder="6-digit PIN code"><button type="button"
+          class="secondary" id="saveFarmPincode">Save Farm PIN / PIN சேமி</button>
+        <p id="farmPincodeNote" class="muted" aria-live="polite">Add your farm PIN so customers can search by PIN code.
+        </p>
+      </div>
+      <div class="notice">நீங்கள் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும். உங்கள் அடிப்படை
+        விலையிலிருந்து பிடித்தம் செய்யப்படாது.<br>உதாரணம்: ₹1,000 + ₹100 = வாடிக்கையாளர் விலை ₹1,100. வாடிக்கையாளர்
+        முன்பதிவில் ₹100 Jinna Farms-க்கு; மீதி ₹1,000 உங்களுக்கு delivery நேரத்தில்.</div>
+      <form id="productForm">
+        <label>Product Name / பொருள் பெயர்</label><input id="productName" required maxlength="100">
+        <label>Category / வகை</label><select id="category" required>
+          <option value="">Select</option>
+          <option>Vegetables</option>
+          <option>Fruits</option>
+          <option>Greens</option>
+          <option>Grains</option>
+          <option>Pulses</option>
+          <option>Coconut</option>
+          <option>Coconut &amp; Banana Products</option>
+          <option>Oilseeds</option>
+          <option>Honey</option>
+          <option>Eggs</option>
+          <option>Spices</option>
+          <option>Chicken</option>
+          <option>Mutton</option>
+          <option>Beef</option>
+          <option>Sea Meat</option>
+        </select>
+        <div id="fruitTypeWrap" hidden><label for="fruitType">Fruit Type / பழ வகை</label><select id="fruitType">
+            <option value="">Select fruit type</option>
+            <option value="Mango">Mango / மாம்பழம்</option>
+            <option value="Banana">Banana / வாழைப்பழம்</option>
+            <option value="Guava">Guava / கொய்யாப்பழம்</option>
+            <option value="Papaya">Papaya / பப்பாளி</option>
+            <option value="Jackfruit">Jackfruit / பலாப்பழம்</option>
+            <option value="Sapota / Chikoo">Sapota / Chikoo / சப்போட்டா</option>
+            <option value="Watermelon">Watermelon / தர்பூசணி</option>
+            <option value="Muskmelon">Muskmelon / முலாம்பழம்</option>
+            <option value="Grapes">Grapes / திராட்சை</option>
+            <option value="Pomegranate">Pomegranate / மாதுளை</option>
+            <option value="Lemon">Lemon / எலுமிச்சை</option>
+            <option value="Amla / Gooseberry">Amla / Gooseberry / நெல்லிக்காய்</option>
+            <option value="Jamun">Jamun / நாவற்பழம்</option>
+            <option value="Custard Apple">Custard Apple / சீதாப்பழம்</option>
+            <option value="Wood Apple">Wood Apple / விளாம்பழம்</option>
+            <option value="Indian Jujube">Indian Jujube / இலந்தைப்பழம்</option>
+            <option value="Palmyra Fruit / Nungu">Palmyra Fruit / Nungu / நுங்கு</option>
+            <option value="Fig">Fig / அத்திப்பழம்</option>
+            <option value="Pineapple">Pineapple / அன்னாசிப்பழம்</option>
+            <option value="Dragon Fruit">Dragon Fruit / டிராகன் பழம்</option>
+            <option value="Avocado">Avocado / அவகாடோ</option>
+            <option value="Strawberry">Strawberry / ஸ்ட்ராபெர்ரி</option>
+            <option value="Hill Orange">Hill Orange / மலை ஆரஞ்சு</option>
+            <option value="Pear">Pear / பேரிக்காய்</option>
+            <option value="Plum">Plum / பிளம் பழம்</option>
+          </select><small>Choose the matching fruit so buyers can filter listings.</small></div>
+        <div id="greensTypeWrap" hidden><label for="greensType">Greens Type / கீரை வகை</label><select id="greensType">
+            <option value="">Select greens type</option>
+            <option value="Arai Keerai">Arai Keerai / அரை கீரை</option>
+            <option value="Siru Keerai">Siru Keerai / சிறு கீரை</option>
+            <option value="Mulai Keerai">Mulai Keerai / முளைக் கீரை</option>
+            <option value="Thandu Keerai">Thandu Keerai / தண்டு கீரை</option>
+            <option value="Pasalai Keerai">Pasalai Keerai / பசலைக் கீரை</option>
+            <option value="Ponnanganni Keerai">Ponnanganni Keerai / பொன்னாங்கண்ணி கீரை</option>
+            <option value="Mudakathan Keerai">Mudakathan Keerai / முடக்கத்தான் கீரை</option>
+            <option value="Manathakkali Keerai">Manathakkali Keerai / மணத்தக்காளி கீரை</option>
+            <option value="Agathi Keerai">Agathi Keerai / அகத்திக் கீரை</option>
+            <option value="Murungai Keerai">Murungai Keerai / முருங்கைக் கீரை</option>
+            <option value="Vendhaya Keerai">Vendhaya Keerai / வெந்தயக் கீரை</option>
+            <option value="Pulicha Keerai">Pulicha Keerai / புளிச்சக் கீரை</option>
+            <option value="Karisalankanni Keerai">Karisalankanni Keerai / கரிசலாங்கண்ணி கீரை</option>
+            <option value="Vallarai Keerai">Vallarai Keerai / வல்லாரைக் கீரை</option>
+            <option value="Thuthuvalai Keerai">Thuthuvalai Keerai / தூதுவளை கீரை</option>
+            <option value="Coriander Leaves">Coriander Leaves / கொத்தமல்லித் தழை</option>
+            <option value="Mint Leaves">Mint Leaves / புதினா</option>
+            <option value="Curry Leaves">Curry Leaves / கறிவேப்பிலை</option>
+            <option value="Dill Leaves">Dill Leaves / சதகுப்பை கீரை</option>
+            <option value="Gongura">Gongura / கொங்குரா</option>
+          </select><small>Choose the matching greens so buyers can filter listings.</small></div>
+        <div id="grainTypeWrap" hidden><label for="grainType">Grain Type / தானிய வகை</label><select id="grainType">
+            <option value="">Select grain type</option>
+            <option value="Paddy">Paddy / நெல்</option>
+            <option value="Maize">Maize / மக்காச்சோளம்</option>
+            <option value="Sorghum">Sorghum / சோளம்</option>
+            <option value="Pearl Millet">Pearl Millet / கம்பு</option>
+            <option value="Finger Millet">Finger Millet / கேழ்வரகு</option>
+            <option value="Foxtail Millet">Foxtail Millet / தினை</option>
+            <option value="Little Millet">Little Millet / சாமை</option>
+            <option value="Kodo Millet">Kodo Millet / வரகு</option>
+            <option value="Barnyard Millet">Barnyard Millet / குதிரைவாலி</option>
+            <option value="Proso Millet">Proso Millet / பனிவரகு</option>
+            <option value="Browntop Millet">Browntop Millet / பிரவுன்டாப் சிறுதானியம்</option>
+            <option value="Wheat">Wheat / கோதுமை</option>
+            <option value="Barley">Barley / பார்லி</option>
+            <option value="Traditional Rice Varieties">Traditional Rice Varieties / பாரம்பரிய நெல் வகைகள்</option>
+          </select><small>Choose the matching grain so bulk buyers can filter listings.</small></div>
+        <div id="pulseTypeWrap" hidden><label for="pulseType">Pulse Type / பயறு வகை</label><select id="pulseType">
+            <option value="">Select pulse type</option>
+            <option value="Red Gram">Red Gram / துவரை</option>
+            <option value="Black Gram">Black Gram / உளுந்து</option>
+            <option value="Green Gram">Green Gram / பாசிப்பயறு</option>
+            <option value="Cowpea">Cowpea / தட்டைப்பயறு</option>
+            <option value="Horse Gram">Horse Gram / கொள்ளு</option>
+            <option value="Bengal Gram">Bengal Gram / கொண்டைக்கடலை</option>
+            <option value="Field Bean">Field Bean / மொச்சை</option>
+            <option value="Moth Bean">Moth Bean / நரிப்பயறு</option>
+            <option value="Peas">Peas / பட்டாணி</option>
+          </select><small>Choose the matching pulse so bulk buyers can filter listings.</small></div>
+        <div id="coconutBananaTypeWrap" hidden><label for="coconutBananaType">Coconut / Banana Type / தேங்காய் &amp;
+            வாழை வகை</label><select id="coconutBananaType">
+            <option value="">Select coconut or banana type</option>
+            <optgroup label="Coconut Varieties &amp; Products / தேங்காய் வகைகள்">
+              <option value="Tender Coconut">Tender Coconut / இளநீர் தேங்காய்</option>
+              <option value="Mature Coconut">Mature Coconut / முற்றிய தேங்காய்</option>
+              <option value="Copra">Copra / கொப்பரை</option>
+              <option value="Coconut Kernel">Coconut Kernel / தேங்காய் பருப்பு</option>
+              <option value="Coconut Husk Fiber">Coconut Husk Fiber / தேங்காய் நார் மட்டை</option>
+              <option value="Coconut Shell">Coconut Shell / தேங்காய் ஓடு</option>
+              <option value="Coir Rope">Coir Rope / மஞ்சி கயிறு</option>
+              <option value="Coconut Sapling">Coconut Sapling / தென்னங்கன்று</option>
+              <option value="Coconut Oil">Coconut Oil / தேங்காய் எண்ணெய்</option>
+            </optgroup>
+            <optgroup label="Banana Varieties &amp; Products / வாழை வகைகள்">
+              <option value="Poovan">Poovan / பூவன்</option>
+              <option value="Nendran">Nendran / நேந்திரன்</option>
+              <option value="Rasthali">Rasthali / ரஸ்தாளி</option>
+              <option value="Robusta">Robusta / ரொபஸ்டா</option>
+              <option value="Monthan">Monthan / மொந்தன்</option>
+              <option value="Red Banana">Red Banana / செவ்வாழை</option>
+              <option value="Karpuravalli">Karpuravalli / கற்பூரவள்ளி</option>
+              <option value="Ney Poovan">Ney Poovan / நெய் பூவன்</option>
+              <option value="Matti">Matti / மட்டி</option>
+              <option value="Peyan">Peyan / பேயன்</option>
+              <option value="Virupakshi">Virupakshi / விருபாட்சி</option>
+              <option value="Hill Banana">Hill Banana / மலை வாழை</option>
+              <option value="Banana Flower">Banana Flower / வாழைப்பூ</option>
+              <option value="Banana Stem">Banana Stem / வாழைத்தண்டு</option>
+              <option value="Banana Leaf">Banana Leaf / வாழை இலை</option>
+            </optgroup>
+          </select><small>Choose the matching coconut or banana variety so bulk buyers can filter listings.</small>
+        </div>
+
+        <div id="oilseedsTypeWrap" hidden><label for="oilseedsType">Oilseed Type / எண்ணெய் வித்து வகை</label><select id="oilseedsType">
+            <option value="">Select oilseed type</option>
+            <option value="Groundnut">Groundnut / நிலக்கடலை</option>
+            <option value="Sesame">Sesame (Gingelly) / எள்</option>
+            <option value="Sunflower">Sunflower / சூரியகாந்தி</option>
+            <option value="Castor">Castor / ஆமணக்கு</option>
+            <option value="Soybean">Soybean / சோயாபீன்</option>
+            <option value="Mustard">Mustard / கடுகு</option>
+            <option value="Safflower">Safflower / குசும்பா</option>
+            <option value="Niger Seed">Niger Seed / கார்கழி விதை</option>
+            <option value="Flaxseed">Flaxseed (Linseed) / ஆளிவிதை</option>
+            <option value="Cotton Seed">Cotton Seed / பருத்தி விதை</option>
+            <option value="Neem Seed">Neem Seed / வேப்பம் விதை</option>
+            <option value="Pungam Seed">Pungam Seed / புங்கம் விதை</option>
+          </select><small>Choose the matching oilseed so bulk buyers can filter listings.</small>
+        </div>
+
+        <label>Description / விவரம்</label><textarea id="description" rows="3"></textarea>
+        <label>Product Photo (Max 15 MB; JPG/PNG/WebP)</label><input id="photo" type="file"
+          accept="image/jpeg,image/png,image/webp" required>
+        <div class="row">
+          <div><label>Farmer Base Price (₹)</label><input id="price" type="number" min="0.01" step="0.01" required>
+          </div>
+          <div><label>Price Unit</label><select id="priceUnit">
+              <option value="kg">per kg</option>
+              <option value="piece">per item</option>
+              <option value="animal">per animal</option>
+              <option value="dozen">per dozen</option>
+              <option value="litre">per litre</option>
+              <option value="bag">per bag</option>
+            </select></div>
+        </div>
+        <div class="row">
+          <div><label>Available Quantity</label><input id="quantity" type="number" min="0.01" step="0.01" required>
+          </div>
+          <div><label>Quantity Unit</label><select id="quantityUnit">
+              <option value="kg">kg</option>
+              <option value="piece">items</option>
+              <option value="animal">animals</option>
+              <option value="dozen">dozens</option>
+              <option value="litre">litres</option>
+              <option value="bag">bags</option>
+            </select></div>
+        </div>
+        <label>Ready / Harvest Date</label><input id="readyDate" type="date" required>
+        <div class="notice"><label><input id="seasonProduct" type="checkbox" style="width:auto"> 🌿 Mark as seasonal
+            product / பருவகாலப் பொருள்</label>
+          <div id="seasonFields" hidden><label>Season name (optional)</label><input id="seasonLabel" maxlength="60"
+              placeholder="e.g. Mango season / மாம்பழ சீசன்">
+            <div class="row">
+              <div><label>Season starts</label><input id="seasonStartDate" type="date"></div>
+              <div><label>Season ends</label><input id="seasonEndDate" type="date"></div>
+            </div><small>Customers see the seasonal badge only between these dates.</small>
+          </div>
+        </div>
+        <label class="muted"><input id="policy" type="checkbox" style="width:auto" required> 10% Jinna Farms pricing
+          policy-ஐ ஏற்கிறேன்.</label>
+        <p id="pricePreview" class="notice"></p><button id="submitBtn">Submit for Admin Approval</button>
+      </form>
+      <h2>My Products</h2>
+      <div id="myProducts">Loading...</div><button id="logoutBtn" type="button">Logout</button>
+    </section>
+    <a class="link" href="index.html">← Homepage</a>
+  </main>
+  <script>
+    (async () => {
+      async function ensureSupabaseLoaded() {
+        if (window.supabase && window.supabase.createClient) return;
+        const sources = ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"];
+        let lastError;
+        for (const src of sources) {
+          try {
+            await new Promise((resolve, reject) => { const script = document.createElement("script"); let done = false; const finish = (ok, error) => { if (done) return; done = true; clearTimeout(timer); if (ok) resolve(); else { script.remove(); reject(error || new Error("Could not load login service.")); } }; const timer = setTimeout(() => finish(false, new Error("Login service loading timed out. Check internet and refresh.")), 10000); script.src = src; script.async = true; script.onload = () => finish(true); script.onerror = () => finish(false, new Error("Login service CDN unavailable.")); document.head.appendChild(script); });
+            if (window.supabase && window.supabase.createClient) return;
+          } catch (error) { lastError = error; }
+        }
+        throw lastError || new Error("Login service unavailable. Check internet and refresh.");
+      }
+      document.getElementById("authMsg").textContent = "Connecting to login service...";
+      try {
+        await ensureSupabaseLoaded();
+        const URL = "https://kjjhvpcpkswrrsfgtifp.supabase.co", KEY = "sb_publishable_xmU4kT-EJawQNHjyiDzlmQ_K3mLj4FM";
+        const db = window.supabase.createClient(URL, KEY);
+        let farmerId = null, farmer = null;
+        const $ = id => document.getElementById(id);
+        function withFarmerTimeout(promise, label, ms = 15000) { let timer; return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(label + " timed out. Please try again.")), ms); })]).finally(() => clearTimeout(timer)); }
+        let farmerLoginBusy = false;
+        const today = new Date(); $("readyDate").min = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        const todayLocal = $("readyDate").min; $("seasonStartDate").min = todayLocal; $("seasonEndDate").min = todayLocal; $("seasonProduct").addEventListener("change", () => { $("seasonFields").hidden = !$("seasonProduct").checked; $("seasonStartDate").required = $("seasonProduct").checked; $("seasonEndDate").required = $("seasonProduct").checked; }); $("seasonStartDate").addEventListener("change", () => { $("seasonEndDate").min = $("seasonStartDate").value || todayLocal; });
+        function pricePreview() { const p = Number($("price").value) || 0; $("pricePreview").textContent = "Customer price: ₹" + (p * 1.1).toFixed(2) + " / " + $("priceUnit").value + " (includes 10% Jinna Farms)"; }
+        $("price").addEventListener("input", pricePreview); $("priceUnit").addEventListener("change", pricePreview);
+        $("saveFarmPincode").onclick = async () => {
+          const pincode = $("farmPincode").value.trim();
+          if (!/^[1-9][0-9]{5}$/.test(pincode)) { $("farmPincodeNote").textContent = "Enter a valid 6-digit PIN code / சரியான 6 இலக்க PIN உள்ளிடவும்."; return; }
+          $("saveFarmPincode").disabled = true;
+          const { data, error } = await db.rpc("set_my_farm_pincode", { p_pincode: pincode });
+          $("saveFarmPincode").disabled = false;
+          $("farmPincodeNote").textContent = error ? "Could not save farm PIN: " + error.message : data ? "Farm PIN saved. Customers can search by this PIN. / பண்ணை PIN சேமிக்கப்பட்டது." : "No approved farmer profile found.";
+        };
+        $("shareFarmLocation").onclick = () => {
+          if (!navigator.geolocation) { $("farmLocationNote").textContent = "Location is not supported on this device."; return; }
+          $("farmLocationNote").textContent = "Getting approximate location…";
+          navigator.geolocation.getCurrentPosition(async position => {
+            const { data, error } = await db.rpc("set_my_farm_location", { p_latitude: position.coords.latitude, p_longitude: position.coords.longitude });
+            if (error) { $("farmLocationNote").textContent = "Could not save location: " + error.message; return; }
+            $("farmLocationNote").textContent = data ? "Farm location saved approximately ✓" : "No approved farmer profile was found for this login.";
+          }, error => { $("farmLocationNote").textContent = "Location not shared: " + error.message; }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
+        };
+        async function loadFarmerReferralInfo() {
+          const box = $("farmReferralInfo"); if (!box) return;
+          const { data: code, error } = await db.rpc("get_my_referral_code");
+          if (error) { box.textContent = "Referral code unavailable: " + error.message; return; }
+          const { data: userData } = await db.auth.getUser();
+          const { data: rows, error: rowsError } = await db.from("referral_signups").select("referred_type,reward_amount,status,created_at").eq("referrer_user_id", userData.user.id).order("created_at", { ascending: false }).limit(30);
+          box.replaceChildren();
+          const title = document.createElement("b"); title.textContent = "🎁 Your Farmer Referral Code: " + code;
+          const copy = document.createElement("button"); copy.type = "button"; copy.className = "secondary"; copy.textContent = "Copy Code"; copy.onclick = async () => { try { await navigator.clipboard.writeText(code); copy.textContent = "Copied ✓"; } catch (e) { copy.textContent = code; } };
+          const history = document.createElement("p"); history.textContent = rowsError ? "Referral history unavailable." : !rows?.length ? "No referrals yet. Share your code with other farmers and customers." : rows.map(x => x.referred_type + " · ₹" + Number(x.reward_amount || 0).toFixed(2) + " · " + x.status).join(" | ");
+          box.append(title, copy, history);
+        }
+        async function linkFarmer() {
+          const { data, error } = await withFarmerTimeout(db.rpc("link_farmer_account"), "Farmer account link", 12000);
+          if (error) throw error;
+          if (!data) throw new Error("No matching farmer registration was found for this login. Use the same email as your approved Farmer Registration.");
+          farmerId = data;
+          const q = await withFarmerTimeout(db.from("Farmer").select("farmer_name,status,referred_by_code,pincode").eq("id", farmerId).single(), "Farmer profile lookup", 12000);
+          if (q.error) throw q.error;
+          farmer = q.data;
+          if (!farmer) throw new Error("Farmer profile could not be found. Please contact Jinna Farms support.");
+          $("farmPincode").value = farmer.pincode || "";
+          if (farmer.status !== "approved") throw new Error("Farmer approval is required before uploading products.");
+          if (farmer.referred_by_code) {
+            withFarmerTimeout(db.rpc("apply_referral_code", { p_code: farmer.referred_by_code, p_referred_type: "farmer" }), "Referral processing", 5000)
+              .then(result => { if (result.error) console.warn("Referral code was not applied", result.error); })
+              .catch(e => console.warn("Referral processing skipped", e.message));
+          }
+          $("farmerWelcome").textContent = "Welcome, " + farmer.farmer_name + " — your dashboard is ready.";
+          $("authPanel").classList.add("hidden");
+          $("dashPanel").classList.remove("hidden");
+          const tasks = [["referral", loadFarmerReferralInfo], ["products", loadMyProducts], ["stats", loadFarmerStats], ["report", loadFarmerReport], ["orders", loadFarmerOrders]];
+          Promise.allSettled(tasks.map(async ([name, fn]) => {
+            try { await withFarmerTimeout(Promise.resolve().then(fn), name + " loading", 12000); }
+            catch (e) {
+              console.error("Farmer " + name + " load failed:", e);
+              const target = name === "products" ? $("myProducts") : name === "orders" ? $("farmerOrders") : name === "report" ? $("farmerReportList") : name === "stats" ? $("statsNote") : $("farmReferralInfo");
+              if (target) target.textContent = name + " could not be loaded. Refresh to retry.";
+            }
+          }));
+        }
+        async function login() {
+          if (farmerLoginBusy) return;
+          farmerLoginBusy = true;
+          const button = $("loginBtn");
+          button.disabled = true;
+          $("authMsg").textContent = "Checking login...";
+          try {
+            const { error } = await withFarmerTimeout(db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value }), "Password login", 18000);
+            if (error) throw error;
+            $("authMsg").textContent = "Login successful. Opening your farmer dashboard...";
+            await linkFarmer();
+          } finally {
+            farmerLoginBusy = false;
+            button.disabled = false;
+          }
+        }
+        $("resetPasswordBtn").addEventListener("click", async () => {
+          try {
+            const email = $("email").value.trim();
+            if (!email) { $("authMsg").textContent = "முதலில் உங்கள் Farmer Registration email உள்ளிடுங்கள்."; return; }
+            $("resetPasswordBtn").disabled = true; $("authMsg").textContent = "Password reset email அனுப்பப்படுகிறது...";
+            const redirectTo = "https://salmankhan200166-code.github.io/Jinna-forms-tn/farmer-products.html";
+            const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo });
+            if (error) throw error;
+            $("authMsg").textContent = "Password reset link உங்கள் email-க்கு அனுப்பப்பட்டுள்ளது. Inbox / Spam பார்க்கவும்.";
+          } catch (e) { $("authMsg").textContent = "Password reset அனுப்ப முடியவில்லை: " + e.message; }
+          finally { $("resetPasswordBtn").disabled = false; }
+        });
+        $("saveNewPasswordBtn").onclick = async () => {
+          try {
+            const password = $("newPassword").value;
+            if (password.length < 8) { $("authMsg").textContent = "குறைந்தது 8 எழுத்துகள் கொண்ட புதிய password உள்ளிடுங்கள்."; return; }
+            $("saveNewPasswordBtn").disabled = true;
+            const { error } = await db.auth.updateUser({ password });
+            if (error) throw error;
+            $("resetPanel").classList.add("hidden"); $("authMsg").textContent = "Password மாற்றப்பட்டது. இப்போது புதிய password மூலம் login செய்யலாம்.";
+            $("password").value = password;
+          } catch (e) { $("authMsg").textContent = "Password மாற்ற முடியவில்லை: " + e.message; }
+          finally { $("saveNewPasswordBtn").disabled = false; }
+        };
+        db.auth.onAuthStateChange((event, session) => {
+          if (event === "PASSWORD_RECOVERY" && session) { $("resetPanel").classList.remove("hidden"); $("authMsg").textContent = "புதிய password அமைக்கவும்."; }
+        });
+        $("loginBtn").onclick = async () => { try { $("authMsg").textContent = "Signing in..."; await login(); } catch (e) { $("authMsg").textContent = e.message || "Login failed. Please try again."; } };
+        $("signupBtn").onclick = async () => { try { const { data, error } = await db.auth.signUp({ email: $("email").value.trim(), password: $("password").value }); if (error) throw error; $("authMsg").textContent = data.session ? "Account created. Linking farmer..." : "Account created. Email verification link sent. Verify, then login."; if (data.session) await linkFarmer(); } catch (e) { $("authMsg").textContent = e.message; } };
+        async function loadFarmerOrders() {
+          const panel = $("farmerOrdersPanel"); panel.hidden = false;
+          const box = $("farmerOrders"); box.textContent = "Loading confirmed orders...";
+          const { data, error } = await db.rpc("get_farmer_orders");
+          box.replaceChildren();
+          if (error) { box.textContent = "Orders unavailable: " + error.message; return; }
+          if (!data?.length) { box.textContent = "No confirmed bookings yet / உறுதிசெய்யப்பட்ட முன்பதிவுகள் இல்லை."; return; }
+          data.forEach(order => {
+            const card = document.createElement("div"); card.className = "notice";
+            const detail = document.createElement("p");
+            detail.textContent = "#" + order.booking_id + " · " + (order.product_name || "Product") + " · Qty: " + order.quantity_kg + " · Total: ₹" + Number(order.total_amount || 0).toFixed(2) + " · Delivery: " + (order.delivery_date || "-") + " · Status: " + order.booking_status;
+            card.appendChild(detail);
+            const privacy = document.createElement("small");
+            privacy.textContent = "Customer contact and personal details are kept private by Jinna Farms. For any order query, contact Jinna Farms Admin only.";
+            privacy.style.display = "block"; privacy.style.color = "#526b58"; card.appendChild(privacy);
+            box.appendChild(card);
+          });
+        }
+
+        $("refreshFarmerOrders").onclick = loadFarmerOrders;
+        let farmerReportRows = [];
+        function getFarmerReportRows() {
+          const period = $("farmerReportPeriod")?.value || "all";
+          if (period === "all") return farmerReportRows;
+          const now = new Date(), start = new Date(now);
+          if (period === "daily") start.setHours(0, 0, 0, 0);
+          else if (period === "weekly") start.setDate(start.getDate() - 7);
+          else if (period === "monthly") start.setDate(start.getDate() - 30);
+          return farmerReportRows.filter(row => row.created_at && new Date(row.created_at) >= start);
+        }
+        function renderFarmerReport() {
+          const rows = getFarmerReportRows(), box = $("farmerReportList"), summary = $("farmerReportSummary");
+          box.replaceChildren();
+          const total = rows.reduce((s, x) => s + Number(x.total_amount || 0), 0), balance = rows.reduce((s, x) => s + Number(x.balance_amount || 0), 0);
+          summary.textContent = "Bookings: " + rows.length + " · Booking value: ₹" + total.toFixed(2) + " · Estimated farmer balance: ₹" + balance.toFixed(2) + " · Not a payout statement.";
+          if (!rows.length) { box.textContent = "No bookings in this period / இந்தக் காலத்தில் முன்பதிவுகள் இல்லை."; return; }
+          rows.forEach(row => { const item = document.createElement("div"); item.className = "notice"; item.textContent = "#" + row.booking_id + " · " + (row.product_name || "Product") + " · Qty " + row.quantity_kg + " · Total ₹" + Number(row.total_amount || 0).toFixed(2) + " · Farmer balance ₹" + Number(row.balance_amount || 0).toFixed(2) + " · " + row.booking_status; box.appendChild(item); });
+        }
+        async function loadFarmerReport() {
+          const panel = $("farmerReportPanel"); panel.hidden = false;
+          const { data, error } = await db.rpc("get_farmer_booking_report");
+          if (error) { $("farmerReportList").textContent = "Report unavailable: " + error.message; return; }
+          farmerReportRows = data || [];
+          renderFarmerReport();
+        }
+        $("farmerReportPeriod").onchange = renderFarmerReport;
+        $("printFarmerReport").onclick = () => window.print();
+        $("downloadFarmerExcel").onclick = () => {
+          const rowsData = getFarmerReportRows();
+          if (!rowsData.length) return alert("No report data to export.");
+          if (!window.XLSX) return $("downloadFarmerReport").click();
+          const rows = [["Booking ID", "Product", "Quantity", "Total", "Advance Recorded", "Farmer Balance Estimate", "Status", "Date"], ...rowsData.map(x => [x.booking_id, x.product_name, x.quantity_kg, x.total_amount, x.advance_amount, x.balance_amount, x.booking_status, x.created_at])];
+          const ws = XLSX.utils.aoa_to_sheet(rows), wb = XLSX.utils.book_new();
+          ws["!cols"] = [{ wch: 14 }, { wch: 24 }, { wch: 12 }, { wch: 14 }, { wch: 16 }, { wch: 24 }, { wch: 18 }, { wch: 22 }];
+          XLSX.utils.book_append_sheet(wb, ws, "Farmer Report");
+          XLSX.writeFile(wb, "jinna-farms-farmer-report.xlsx");
+        };
+        $("downloadFarmerReport").onclick = () => {
+          const rowsData = getFarmerReportRows();
+          if (!rowsData.length) return alert("No report data available.");
+          const rows = [["Booking ID", "Product", "Quantity", "Total", "Advance Recorded", "Farmer Balance Estimate", "Status", "Date"], ...rowsData.map(x => [x.booking_id, x.product_name, x.quantity_kg, x.total_amount, x.advance_amount, x.balance_amount, x.booking_status, x.created_at])];
+          const csv = rows.map(row => row.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
+          const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
+          const a = document.createElement("a"); a.href = url; a.download = "jinna-farms-farmer-report.csv"; a.click(); URL.revokeObjectURL(url);
+        };
+        async function loadFarmerStats() {
+          const box = $("farmerStats"); box.hidden = false;
+          const { data, error } = await db.rpc("get_farmer_dashboard_summary");
+          if (error) { $("statsNote").textContent = "Dashboard summary unavailable: " + error.message; return; }
+          const s = Array.isArray(data) ? data[0] : data;
+          if (!s) return;
+          $("statBookings").textContent = Number(s.total_bookings || 0).toLocaleString("en-IN");
+          $("statActive").textContent = Number(s.active_bookings || 0).toLocaleString("en-IN");
+          $("statCompleted").textContent = Number(s.completed_bookings || 0).toLocaleString("en-IN");
+          $("statEarnings").textContent = "₹" + Number(s.estimated_farmer_amount || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+        }
+        async function loadMyProducts() {
+          const { data, error } = await db.from("products").select("id,product_name,category,description,status,customer_price,base_price,price_per_kg,price_unit,quantity_value,quantity_kg,quantity_unit,ready_date,is_seasonal,season_label,season_start_date,season_end_date").eq("farmer_id", farmerId).order("created_at", { ascending: false }); if (error) { $("myProducts").textContent = error.message; return; } $("myProducts").replaceChildren(); if (!data.length) { $("myProducts").textContent = "No products yet."; return; } data.forEach(p => {
+            const wrap = document.createElement("div"); wrap.className = "notice";
+            const d = document.createElement("p"); d.textContent = p.product_name + " | " + p.status + " | Customer ₹" + Number(p.customer_price || 0).toFixed(2) + "/" + p.price_unit + " | Qty " + p.quantity_value + " " + p.quantity_unit + " | Ready " + (p.ready_date || "-") + (p.is_seasonal ? " | 🌿 " + (p.season_label || "Seasonal") + " (" + (p.season_start_date || "-") + " to " + (p.season_end_date || "-") + ")" : ""); wrap.append(d);
+            if (p.status === "approved") {
+              const request = document.createElement("button"); request.type = "button"; request.className = "secondary"; request.textContent = "Request Product Edit / பொருள் திருத்தக் கோரிக்கை";
+              request.onclick = async () => {
+                const pending = await db.from("product_change_requests").select("id").eq("product_id", p.id).eq("status", "pending").limit(1);
+                if (pending.error) { alert(pending.error.message); return; }
+                if (pending.data?.length) { alert("An edit request is already waiting for admin review."); return; }
+                const productName = prompt("New product name:", p.product_name); if (productName === null) return;
+                const category = prompt("New category:", p.category || ""); if (category === null) return;
+                const description = prompt("New description:", p.description || ""); if (description === null) return;
+                const basePrice = prompt("New base price (per " + (p.price_unit || "kg") + "):", String(p.base_price || p.price_per_kg || "")); if (basePrice === null) return;
+                const quantity = prompt("New total quantity (" + (p.quantity_unit || "kg") + "):", String(p.quantity_kg || p.quantity_value || "")); if (quantity === null) return;
+                const readyDate = prompt("New ready / harvest date (YYYY-MM-DD):", p.ready_date || ""); if (readyDate === null) return;
+                const base = Number(basePrice), qty = Number(quantity), today = new Date().toISOString().slice(0, 10);
+                if (!productName.trim() || !category.trim() || !Number.isFinite(base) || base <= 0 || !Number.isFinite(qty) || qty <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(readyDate) || readyDate < today) { alert("Enter valid product details, positive price/quantity and a date from today onward."); return; }
+                const changes = { product_name: productName.trim(), category: category.trim(), description: description.trim(), base_price: base, quantity_kg: qty, ready_date: readyDate };
+                const { error } = await db.from("product_change_requests").insert({ product_id: p.id, farmer_id: farmerId, requested_changes: changes, status: "pending" });
+                if (error) { alert("Request failed: " + error.message); return; }
+                request.disabled = true; request.textContent = "Edit Request Pending / கோரிக்கை நிலுவையில்";
+                alert("Your product edit request was sent for owner approval.");
+              };
+              wrap.append(request);
+            }
+            $("myProducts").append(wrap);
+          });
+        }
+        $("productForm").onsubmit = async e => { e.preventDefault(); const btn = $("submitBtn"); btn.disabled = true; try { if (!farmerId) throw new Error("Please login again."); const photo = $("photo").files[0]; if (!photo || photo.size > 15 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(photo.type)) throw new Error("JPG/PNG/WebP photo up to 15 MB only."); const base = Number($("price").value), qty = Number($("quantity").value); if (base <= 0 || qty <= 0) throw new Error("Enter valid price and quantity."); if ($("readyDate").value < $("readyDate").min) throw new Error("Past dates are not allowed."); const seasonal = $("seasonProduct").checked, seasonStart = $("seasonStartDate").value || null, seasonEnd = $("seasonEndDate").value || null; if (seasonal && (!seasonStart || !seasonEnd || seasonStart < todayLocal || seasonEnd < seasonStart)) throw new Error("Enter a valid seasonal date range."); const path = farmerId + "/" + Date.now() + "-" + Math.random().toString(36).slice(2); const up = await db.storage.from("product_photos").upload(path, photo, { upsert: false, contentType: photo.type }); if (up.error) throw up.error; const url = db.storage.from("product_photos").getPublicUrl(path).data.publicUrl; const payload = { farmer_id: farmerId, product_name: $("productName").value.trim(), category: $("category").value, product_attributes: $("category").value === "Fruits" ? { subcategory: $("fruitType").value } : $("category").value === "Greens" ? { subcategory: $("greensType").value } : $("category").value === "Grains" ? { subcategory: $("grainType").value } : $("category").value === "Pulses" ? { subcategory: $("pulseType").value } : ($("category").value === "Coconut" || $("category").value === "Coconut & Banana Products") ? { subcategory: $("coconutBananaType").value } : $("category").value === "Oilseeds" ? { subcategory: $("oilseedsType").value } : {}, description: $("description").value.trim(), photo_url: url, price_per_kg: base, base_price: base, customer_price: Number((base * 1.1).toFixed(2)), platform_margin: Number((base * .1).toFixed(2)), price_unit: $("priceUnit").value, quantity_kg: qty, quantity_value: qty, quantity_unit: $("quantityUnit").value, harvest_date: $("readyDate").value, ready_date: $("readyDate").value, is_seasonal: seasonal, season_label: seasonal ? ($("seasonLabel").value.trim() || "Seasonal") : null, season_start_date: seasonal ? seasonStart : null, season_end_date: seasonal ? seasonEnd : null, status: "pending", availability_status: "available" }; const ins = await db.from("products").insert(payload); if (ins.error) throw ins.error; $("productForm").reset(); $("seasonFields").hidden = true; $("seasonStartDate").required = false; $("seasonEndDate").required = false; $("seasonEndDate").min = todayLocal; pricePreview(); alert("Product submitted for admin approval."); await loadMyProducts(); } catch (err) { alert("Upload failed: " + err.message); } finally { btn.disabled = false; } };
+        const fruitTypeWrap = $("fruitTypeWrap"), fruitTypeSelect = $("fruitType"), greensTypeWrap = $("greensTypeWrap"), greensTypeSelect = $("greensType"), grainTypeWrap = $("grainTypeWrap"), grainTypeSelect = $("grainType"), pulseTypeWrap = $("pulseTypeWrap"), pulseTypeSelect = $("pulseType"), coconutBananaTypeWrap = $("coconutBananaTypeWrap"), coconutBananaTypeSelect = $("coconutBananaType"), oilseedsTypeWrap = $("oilseedsTypeWrap"), oilseedsTypeSelect = $("oilseedsType"), categorySelect = $("category"); function syncProductSubcategory() { const showFruit = categorySelect.value === "Fruits", showGreens = categorySelect.value === "Greens", showGrains = categorySelect.value === "Grains", showPulses = categorySelect.value === "Pulses", showCoconutBanana = categorySelect.value === "Coconut" || categorySelect.value === "Coconut & Banana Products", showOilseeds = categorySelect.value === "Oilseeds"; fruitTypeWrap.hidden = !showFruit; fruitTypeSelect.required = showFruit; greensTypeWrap.hidden = !showGreens; greensTypeSelect.required = showGreens; grainTypeWrap.hidden = !showGrains; grainTypeSelect.required = showGrains; pulseTypeWrap.hidden = !showPulses; pulseTypeSelect.required = showPulses; coconutBananaTypeWrap.hidden = !showCoconutBanana; coconutBananaTypeSelect.required = showCoconutBanana; oilseedsTypeWrap.hidden = !showOilseeds; oilseedsTypeSelect.required = showOilseeds; if (!showFruit) fruitTypeSelect.value = ""; if (!showGreens) greensTypeSelect.value = ""; if (!showGrains) grainTypeSelect.value = ""; if (!showPulses) pulseTypeSelect.value = ""; if (!showCoconutBanana) coconutBananaTypeSelect.value = ""; if (!showOilseeds) oilseedsTypeSelect.value = ""; } categorySelect.addEventListener("change", syncProductSubcategory); syncProductSubcategory();
+        $("logoutBtn").onclick = async () => { await db.auth.signOut(); location.reload(); };
+        (async () => { const { data } = await db.auth.getSession(); if (data.session) { try { await linkFarmer(); } catch (e) { $("authMsg").textContent = e.message; } } })();
+
+      } catch (initError) { console.error("Jinna Farms login initialization failed:", initError); document.getElementById("authMsg").textContent = "Login page could not connect: " + (initError.message || "Please refresh and try again."); }
+    })();
+  </script>
+  <style id="jf-theme-style">
+    html[data-jf-theme="dark"] {
+      color-scheme: dark
+    }
+
+    html[data-jf-theme="dark"] body {
+      background: #101a14 !important;
+      color: #e7eee8 !important
+    }
+
+    html[data-jf-theme="dark"] header,
+    html[data-jf-theme="dark"] nav,
+    html[data-jf-theme="dark"] main,
+    html[data-jf-theme="dark"] section,
+    html[data-jf-theme="dark"] article,
+    html[data-jf-theme="dark"] .container,
+    html[data-jf-theme="dark"] .card,
+    html[data-jf-theme="dark"] .panel,
+    html[data-jf-theme="dark"] .form-box,
+    html[data-jf-theme="dark"] .dashboard-card,
+    html[data-jf-theme="dark"] .product-card,
+    html[data-jf-theme="dark"] .farmer,
+    html[data-jf-theme="dark"] .modal-content {
+      background-color: #19271e !important;
+      color: #e7eee8 !important;
+      border-color: #34483a !important
+    }
+
+    html[data-jf-theme="dark"] h1,
+    html[data-jf-theme="dark"] h2,
+    html[data-jf-theme="dark"] h3,
+    html[data-jf-theme="dark"] h4,
+    html[data-jf-theme="dark"] label,
+    html[data-jf-theme="dark"] p,
+    html[data-jf-theme="dark"] small,
+    html[data-jf-theme="dark"] span {
+      border-color: #34483a
+    }
+
+    html[data-jf-theme="dark"] input,
+    html[data-jf-theme="dark"] select,
+    html[data-jf-theme="dark"] textarea {
+      background: #101a14 !important;
+      color: #f2f5f2 !important;
+      border-color: #526456 !important
+    }
+
+    html[data-jf-theme="dark"] a:not(.btn-primary):not(.product-cta) {
+      color: #d8bd78
+    }
+
+    html[data-jf-theme="dark"] table,
+    html[data-jf-theme="dark"] th,
+    html[data-jf-theme="dark"] td {
+      background-color: #19271e !important;
+      color: #e7eee8 !important;
+      border-color: #34483a !important
+    }
+
+    #jf-theme-toggle {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 99999;
+      border: 1px solid #d8bd78;
+      border-radius: 999px;
+      background: #123d27;
+      color: #fff;
+      padding: 10px 15px;
+      font: 600 13px/1.2 Arial, sans-serif;
+      box-shadow: 0 5px 20px #0003;
+      cursor: pointer
+    }
+
+    html[data-jf-theme="dark"] #jf-theme-toggle {
+      background: #d8bd78;
+      color: #172b20
+    }
+
+    @media(max-width:480px) {
+      #jf-theme-toggle {
+        right: 10px;
+        bottom: 10px;
+        padding: 9px 12px;
+        font-size: 12px
+      }
+    }
+  </style>
+  <script id="jf-theme-script">
+    (function () {
+      const key = "jinna-farms-theme";
+      const saved = localStorage.getItem(key);
+      const initial = saved === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-jf-theme", initial);
+      function addToggle() {
+        if (document.getElementById("jf-theme-toggle")) return;
+        const btn = document.createElement("button");
+        btn.id = "jf-theme-toggle";
+        btn.type = "button";
+        function paint() {
+          const dark = document.documentElement.getAttribute("data-jf-theme") === "dark";
+          btn.textContent = dark ? "☀️ Light / வெளிச்சம்" : "🌙 Dark / இருள்";
+          btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+        }
+        btn.addEventListener("click", function () {
+          const next = document.documentElement.getAttribute("data-jf-theme") === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-jf-theme", next);
+          localStorage.setItem(key, next);
+          paint();
+        });
+        document.body.appendChild(btn);
+        paint();
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addToggle); else addToggle();
+    })();
+  </script>
+  <style id="jf-mobile-floating-controls-fix">
+    @media(max-width:600px) {
+      body {
+        padding-bottom: 125px !important
+      }
+
+      #jf-language-toggle,
+      #jf-theme-toggle {
+        display: inline-flex !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: calc(100vw - 24px) !important;
+        align-items: center !important;
+        justify-content: center !important;
+        white-space: nowrap !important;
+        left: auto !important;
+        right: 12px !important;
+      }
+
+      #jf-language-toggle {
+        bottom: 68px !important;
+        padding: 8px 14px !important
+      }
+
+      #jf-theme-toggle {
+        bottom: 12px !important;
+        padding: 9px 14px !important
+      }
+    }
+  </style>
+  <style id="jf-language-style">
+    #jf-language-toggle {
+      position: fixed;
+      right: 16px;
+      bottom: 68px;
+      z-index: 99999;
+      border: 1px solid #d8bd78;
+      border-radius: 999px;
+      background: #fffdf5;
+      color: #123d27;
+      padding: 9px 14px;
+      font: 700 13px Arial, sans-serif;
+      box-shadow: 0 5px 20px #0002;
+      cursor: pointer
+    }
+
+    html[data-jf-theme="dark"] #jf-language-toggle {
+      background: #19271e;
+      color: #f1d99c
+    }
+
+    @media(max-width:480px) {
+      #jf-language-toggle {
+        right: 10px;
+        bottom: 62px;
+        padding: 8px 11px;
+        font-size: 12px
+      }
+    }
+  </style>
+  <script id="jf-language-script">
+    (function () {
+      const KEY = "jinna-farms-language-v2";
+      let language = localStorage.getItem(KEY) === null ? "en" : (localStorage.getItem(KEY) === "ta" ? "ta" : "en");
+      const textOriginals = new WeakMap(), attrOriginals = new WeakMap();
+      const taToEn = { "வாடிக்கையாளர் கணக்கு": "Customer Account", "விவசாயியிடமிருந்து நேரடியாக உங்களுக்கு": "Direct from farmers to you", "வாடிக்கையாளர் Dashboard": "Customer Dashboard", "Email மூலம் உள்நுழைவு": "Sign in with Email", "முழுப் பெயர்": "Full Name", "10 இலக்க கைபேசி எண்": "10-digit mobile number", "கணக்கை உருவாக்கு": "Create Account", "பின்னால்": "Back", "கைபேசி எண்": "Mobile Number", "மின்னஞ்சல்": "Email", "முகவரி": "Address", "நிறுவன முகவரி": "Company Address", "நிறுவனத்தின் பெயர்": "Company Name", "நிறுவன கைபேசி எண்": "Company Mobile Number", "முகப்புப் பக்கம்": "Home", "பொருட்களை வாங்க": "Shop Products", "முன்பதிவை Track செய்ய": "Track Booking", "எனது சுயவிவரம்": "My Profile", "எனது முகவரிகள்": "My Addresses", "முகவரி பெயர்": "Address Label", "பெறுபவர் பெயர்": "Recipient Name", "முழு முகவரி": "Full Address", "கிராமம்": "Village", "மாவட்டம்": "District", "முகவரியைச் சேமி": "Save Address", "விருப்பப் பொருட்கள்": "Wishlist", "உதவி மையம்": "Support Centre", "உதவி கோரிக்கை அனுப்பு": "Send Support Request", "கணக்கு விவரம் ஏற்றப்படுகிறது...": "Loading account details...", "ஏற்றப்படுகிறது...": "Loading...", "விவசாயிகளுக்கான பதிவு பக்கம்": "Farmer Registration Page", "விவசாயி பதிவு": "Farmer Registration", "Jinna Farms-ல் இணைந்து உங்கள் விளைபொருட்களை வாடிக்கையாளர்களிடம் கொண்டு செல்லுங்கள்.": "Join Jinna Farms and bring your farm products to customers.", "புகைப்படம் 15 MB-க்கு குறைவாக இருக்க வேண்டும்.": "Photo must be smaller than 15 MB.", "தனிநபர் Delivery Partner பதிவு": "Individual Delivery Partner Registration", "Transport Company பதிவு": "Transport Company Registration", "சேவை மாவட்டங்களைத் தேர்வு செய்யவும்": "Select service districts", "மாவட்டங்கள் தேர்வு செய்யப்படவில்லை": "No districts selected", "பதிவைச் சமர்ப்பிக்கவும்": "Submit Registration", "நிறுவனப் பதிவைச் சமர்ப்பிக்கவும்": "Submit Company Registration", "எனது வாகனங்கள்": "My Vehicles", "வாகனங்கள் இல்லை.": "No vehicles registered yet.", "விவசாயி உள்நுழைவு": "Farmer Login", "உங்கள் Farmer Registration-ல் கொடுத்த அதே email பயன்படுத்தவும். Email verification தேவைப்பட்டால் inbox-ஐப் பார்க்கவும்.": "Use the same email you provided during Farmer Registration. Check your inbox if email verification is required.", "வாடிக்கையாளர் ஆர்டர்கள்": "Customer Orders", "விற்பனை மற்றும் வருமான அறிக்கை": "Sales & Earnings Report", "எனது பண்ணை Dashboard": "My Farm Dashboard", "பொருள் பதிவு": "Product Upload", "நீங்கள் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும். உங்கள் அடிப்படை விலையிலிருந்து பிடித்தம் செய்யப்படாது.": "10% is added to your base price. Nothing is deducted from your base price.", "எந்தப் பகுதியை நிர்வகிக்க விரும்புகிறீர்களோ அதைத் தேர்வு செய்யுங்கள்.": "Select the section you want to manage.", "பொருட்களின் இருப்பு விவரம்": "Product stock details", "வாடிக்கையாளர் முன்பதிவுகள்": "Customer bookings", "விவசாயி பதிவுகள்": "Farmer registrations", "பொருள் அனுமதிகள்": "Product approvals", "டெலிவரி பங்குதாரர் பதிவுகள்": "Delivery partner registrations", "வாகனச் சரிபார்ப்பு": "Vehicle verification", "விற்பனை மற்றும் அறிக்கைகள்": "Sales and reports", "மதிப்பீடுகள்": "Reviews", "வாடிக்கையாளர் உதவி கோரிக்கைகள்": "Customer support tickets", "வாடிக்கையாளர்கள்": "Customers", "போக்குவரத்து நிறுவனங்கள்": "Transport companies", "முகப்பு": "Home", "நிர்வாக உறுதிப்படுத்தல் நிலுவையில்": "Awaiting admin confirmation", "உறுதி செய்யப்பட்டது": "Confirmed", "நிராகரிக்கப்பட்டது": "Rejected", "ரத்து செய்யப்பட்டது": "Cancelled", "நிறைவு பெற்றது": "Completed", "வழங்கப்பட்டது": "Delivered", "உங்கள் பதிவு Jinna Farms குழுவால் சரிபார்க்கப்படும்.": "Your registration will be reviewed by the Jinna Farms team.", "சரிபார்ப்பு முடிந்த பிறகே பதிவு உறுதி செய்யப்படும்.": "Registration is confirmed only after verification." };
+      const enToTa = { "Login": "உள்நுழைவு", "Customer Account": "வாடிக்கையாளர் கணக்கு", "Direct from farmers to you": "விவசாயியிடமிருந்து நேரடியாக உங்களுக்கு", "Customer Dashboard": "வாடிக்கையாளர் Dashboard", "Sign in with Email": "Email மூலம் உள்நுழைவு", "Full Name": "முழுப் பெயர்", "10-digit mobile number": "10 இலக்க கைபேசி எண்", "Create Account": "கணக்கை உருவாக்கு", "Back": "பின்னால்", "Mobile Number": "கைபேசி எண்", "Address": "முகவரி", "Home": "முகப்பு", "Shop Products": "பொருட்களை வாங்க", "Track Booking": "முன்பதிவை Track செய்ய", "My Profile": "எனது சுயவிவரம்", "My Addresses": "எனது முகவரிகள்", "Address Label": "முகவரி பெயர்", "Recipient Name": "பெறுபவர் பெயர்", "Full Address": "முழு முகவரி", "Village": "கிராமம்", "District": "மாவட்டம்", "Save Address": "முகவரியைச் சேமி", "Wishlist": "விருப்பப் பொருட்கள்", "Support Centre": "உதவி மையம்", "Send Support Request": "உதவி கோரிக்கை அனுப்பு", "Loading account details...": "கணக்கு விவரம் ஏற்றப்படுகிறது...", "Loading...": "ஏற்றப்படுகிறது...", "Farmer Registration Page": "விவசாயிகளுக்கான பதிவு பக்கம்", "Farmer Registration": "விவசாயி பதிவு", "Individual Delivery Partner Registration": "தனிநபர் Delivery Partner பதிவு", "Transport Company Registration": "Transport Company பதிவு", "Select service districts": "சேவை மாவட்டங்களைத் தேர்வு செய்யவும்", "No districts selected": "மாவட்டங்கள் தேர்வு செய்யப்படவில்லை", "Submit Registration": "பதிவைச் சமர்ப்பிக்கவும்", "Submit Company Registration": "நிறுவனப் பதிவைச் சமர்ப்பிக்கவும்", "My Vehicles": "எனது வாகனங்கள்", "Farmer Login": "விவசாயி உள்நுழைவு", "Customer Orders": "வாடிக்கையாளர் ஆர்டர்கள்", "Sales & Earnings Report": "விற்பனை மற்றும் வருமான அறிக்கை", "My Farm Dashboard": "எனது பண்ணை Dashboard", "Product Upload": "பொருள் பதிவு", "Product stock details": "பொருட்களின் இருப்பு விவரம்", "Customer bookings": "வாடிக்கையாளர் முன்பதிவுகள்", "Farmer registrations": "விவசாயி பதிவுகள்", "Product approvals": "பொருள் அனுமதிகள்", "Vehicle verification": "வாகனச் சரிபார்ப்பு", "Sales and reports": "விற்பனை மற்றும் அறிக்கைகள்", "Reviews": "மதிப்பீடுகள்", "Customers": "வாடிக்கையாளர்கள்", "Transport companies": "போக்குவரத்து நிறுவனங்கள்", "Confirmed": "உறுதி செய்யப்பட்டது", "Rejected": "நிராகரிக்கப்பட்டது", "Cancelled": "ரத்து செய்யப்பட்டது", "Completed": "நிறைவு பெற்றது", "Delivered": "வழங்கப்பட்டது" };
+      Object.assign(taToEn, {
+        "அனைத்து சாதனங்களிலிருந்தும் வெளியேறு": "Log out from all devices",
+        "சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடுங்கள்.": "Enter a valid 10-digit mobile number.",
+        "முழுப் பெயரை உள்ளிடுங்கள்.": "Enter your full name.",
+        "Login session கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.": "Login session was not found. Please try again.",
+        "கணக்கு உருவாக்கப்படுகிறது...": "Creating account...",
+        "Verification email அனுப்பப்பட்டுள்ளது. Email verify செய்த பிறகு Login செய்யுங்கள்.": "Verification email sent. Verify your email before logging in.",
+
+
+
+        "உள்நுழைகிறது...": "Signing in...",
+        "புதிய கணக்கிற்கு முழுப் பெயர் தேவை.": "A full name is required for a new account.",
+        "JPG, PNG, WEBP மட்டும். அதிகபட்சம் 15 MB.": "JPG, PNG or WEBP only. Maximum 15 MB.",
+        "என் தகவல்கள் சரியானவை. நான் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும்; என் விலையிலிருந்து பிடித்தம் செய்யப்படாது என்பதை ஏற்கிறேன்.": "I confirm my information is correct. I accept that 10% will be added to my base price and nothing will be deducted from my price.",
+        "பொருட்கள் ஏற்றப்படுகின்றன...": "Loading products...",
+        "முன்பதிவு நிலுவையில் உள்ளது": "Booking is pending",
+        "வாடிக்கையாளர் கணக்கு | Jinna Farms": "Customer Account | Jinna Farms",
+        "வாடிக்கையாளர் Dashboard | Jinna Farms": "Customer Dashboard | Jinna Farms"
+      });
+      Object.assign(enToTa, {
+        "Log out from all devices": "அனைத்து சாதனங்களிலிருந்தும் வெளியேறு",
+        "Enter a valid 10-digit mobile number.": "சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடுங்கள்.",
+        "Enter your full name.": "முழுப் பெயரை உள்ளிடுங்கள்.",
+        "Login session was not found. Please try again.": "Login session கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.",
+        "Creating account...": "கணக்கு உருவாக்கப்படுகிறது...",
+
+
+
+        "Signing in...": "உள்நுழைகிறது...",
+        "A full name is required for a new account.": "புதிய கணக்கிற்கு முழுப் பெயர் தேவை.",
+        "Loading products...": "பொருட்கள் ஏற்றப்படுகின்றன..."
+      });
+
+      const siteTaToEn = { "எந்தப் பகுதியை நிர்வகிக்க விரும்புகிறீர்களோ அதைத் தேர்வு செய்யுங்கள்.": "Choose the section you want to manage.", "பொருட்களின் இருப்பு விவரம்": "Product stock details", "வாடிக்கையாளர் முன்பதிவுகள்": "Customer bookings", "விவசாயி பதிவுகள்": "Farmer registrations", "பொருள் அனுமதிகள்": "Product approvals", "விவசாயி திருத்தக் கோரிக்கைகள்": "Farmer edit requests", "டெலிவரி பங்குதாரர் பதிவுகள்": "Delivery partner registrations", "வாகனச் சரிபார்ப்பு": "Vehicle verification", "விற்பனை மற்றும் அறிக்கைகள்": "Sales and reports", "மதிப்பீடுகள்": "Reviews", "வாடிக்கையாளர் உதவி கோரிக்கைகள்": "Customer support requests", "வாடிக்கையாளர்கள்": "Customers", "புதிய சாதன உள்நுழைவுகள்": "New device sign-ins", "போக்குவரத்து நிறுவனங்கள்": "Transport companies", "சலுகைகள் மற்றும் கூப்பன்கள்": "Offers and coupons", "பரிந்துரை வெகுமதிகள்": "Referral rewards", "உதவி வீடியோக்கள்": "Help videos", "நிர்வாக செயல்பாட்டு பதிவுகள்": "Admin activity logs", "டெலிவரி கட்டண முன்மொழிவுகள்": "Delivery fee proposals", "வாடிக்கையாளர் கணக்கு": "Customer Account", "கணக்கு விவரம் ஏற்றப்படுகிறது...": "Loading account details...", "பொருட்களை வாங்க": "Shop Products", "முகப்புப் பக்கம்": "Home", "ஏற்றப்படுகிறது...": "Loading...", "எனது முன்பதிவுகள்": "My Bookings", "இந்தக் கணக்கில் செய்யப்பட்ட முன்பதிவுகள் இங்கே காட்டப்படும்.": "Bookings made with this account will appear here.", "உதவி": "Help", "விவசாயியிடமிருந்து நேரடியாக உங்களுக்கு": "Direct from farmers to you", "கணக்கை உருவாக்கு": "Create Account", "பின்னால்": "Back", "புதிய கணக்கு உருவாக்கு": "Create a New Account", "உங்களுக்கு விருப்பமான உள்நுழைவு முறையைத் தேர்வு செய்யுங்கள்.": "Choose your preferred sign-in method.", "← முகப்புப் பக்கம்": "← Home", "கைபேசி எண்ணைச் சரிபார்க்கவும்.": "Verify mobile number.", "சேவை மாவட்டங்களைத் தேர்வு செய்யவும் ▾": "Select service districts ▾", "மாவட்டங்கள் தேர்வு செய்யப்படவில்லை": "No districts selected", "பதிவைச் சமர்ப்பிக்கவும்": "Submit Registration", "நிறுவன கைபேசி எண்ணைச் சரிபார்க்கவும்.": "Verify company mobile number.", "நிறுவனப் பதிவைச் சமர்ப்பிக்கவும்": "Submit Company Registration", "நீங்கள் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும். உங்கள் அடிப்படை விலையிலிருந்து பிடித்தம் செய்யப்படாது.": "10% is added to the base price you set. Nothing is deducted from your base price.", "விவசாயிகளுக்கான பதிவு பக்கம்": "Farmer Registration Page", "என் தகவல்கள் சரியானவை. நான் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும்; என் விலையிலிருந்து பிடித்தம் செய்யப்படாது என்பதை ஏற்கிறேன்.": "I confirm that my information is correct. I agree that 10% will be added to the base price I set, and nothing will be deducted from my price.", "உங்கள் தேவைக்கு ஏற்ற வகைகள்": "Shop by Category", "பண்ணையிலிருந்து கிடைக்கும் பல்வேறு பொருட்களைப் பாருங்கள்.": "Explore a range of products from local farms.", "அனைத்து பொருட்களும் →": "All Products →", "காய்கறிகள்": "Vegetables", "பழங்கள்": "Fruits", "அரிசி & தானியங்கள்": "Rice & Grains", "பயறு வகைகள்": "Pulses", "தேங்காய்": "Coconut", "தேன் & வெல்லம்": "Honey & Jaggery", "முட்டை & பால்": "Eggs & Dairy", "மசாலா பொருட்கள்": "Spices", "நாட்டு மாடு": "Native Cattle", "ஆடுகள்": "Goats", "கோழிகள்": "Chickens", "நேர்மை, வெளிப்படைத்தன்மை, விவசாயிகளுக்கு ஆதரவு.": "Trust, transparency and support for farmers.", "விவசாயிக்கு நேரடி வாய்ப்பு": "Direct Opportunities for Farmers", "உங்கள் விளைபொருட்களை அதிக வாடிக்கையாளர்களிடம் கொண்டு செல்ல உதவும் சந்தை.": "A marketplace that helps you reach more customers with your produce.", "விலை வெளிப்படைத்தன்மை": "Transparent Pricing", "அடிப்படை விலை மற்றும் தளக் கட்டண விவரங்கள் தெளிவாகக் காட்டப்படும்.": "Base prices and platform fees are displayed clearly.", "ஒப்புதல் பெற்ற பதிவுகள்": "Approved Listings", "வெளியிடப்படும் முன் பொருள் பதிவுகள் நிர்வாகத்தால் பரிசீலிக்கப்படும்.": "Product listings are reviewed by the admin before publication.", "எப்படி செயல்படுகிறது?": "How It Works", "விவசாயியிடமிருந்து உங்கள் வீட்டிற்கு — எளிய வழி.": "A simple journey from farm to your home.", "விவசாயி பதிவு செய்கிறார்": "The Farmer Registers", "விவசாயி தனது பொருட்கள், விலை, இருப்பு மற்றும் புகைப்படங்களைப் பதிவிடுகிறார்.": "The farmer lists products, prices, stock and photos.", "நீங்கள் தேர்வு செய்கிறீர்கள்": "You Choose", "பொருள் விவரங்கள் மற்றும் அறுவடைத் தேதியைப் பார்த்து முன்பதிவு செய்யலாம்.": "You can pre-book after checking product details and harvest dates.", "டெலிவரி ஏற்பாடு செய்யப்படும்": "Delivery Is Arranged", "வாடிக்கையாளர் கருத்துகள்": "Customer Reviews", "உண்மையான ஆர்டர்களுக்குப் பிறகு பகிரப்படும் மதிப்பீடுகள்.": "Reviews shared after genuine orders.", "முடிக்கப்பட்ட ஆர்டர்களுக்கான சரிபார்க்கப்பட்ட மதிப்பீடுகள் கிடைத்ததும் இங்கே காட்டப்படும்.": "Verified reviews for completed orders will appear here when available.", "உங்கள் விளைபொருட்களை ஆன்லைனில் பட்டியலிட்டு, புதிய வாடிக்கையாளர்களை அடையுங்கள்.": "List your farm produce online and reach new customers.", "விவசாயியாக பதிவு செய்க →": "Register as a Farmer →", "விவசாயியும் வாடிக்கையாளரும் இணையும் நம்பிக்கையான சந்தை.": "A trusted marketplace connecting farmers and customers.", "விரைவு இணைப்புகள்": "Quick Links", "முகப்பு": "Home", "பொருட்கள்": "Products", "முன்பதிவு நிலை": "Booking Status", "கணக்கு & பதிவு": "Accounts & Registration", "வாடிக்கையாளர் உள்நுழைவு": "Customer Login", "விவசாயி பதிவு": "Farmer Registration", "விவசாயி உள்நுழைவு": "Farmer Login", "டெலிவரி பங்குதாரர்": "Delivery Partner", "உதவி & தகவல்": "Help & Information", "தொடர்பு": "Contact" };
+      const siteEnToTa = { "Choose the section you want to manage.": "எந்தப் பகுதியை நிர்வகிக்க விரும்புகிறீர்களோ அதைத் தேர்வு செய்யுங்கள்.", "Product stock details": "பொருட்களின் இருப்பு விவரம்", "Customer bookings": "வாடிக்கையாளர் முன்பதிவுகள்", "Farmer registrations": "விவசாயி பதிவுகள்", "Product approvals": "பொருள் அனுமதிகள்", "Farmer edit requests": "விவசாயி திருத்தக் கோரிக்கைகள்", "Delivery partner registrations": "டெலிவரி பங்குதாரர் பதிவுகள்", "Vehicle verification": "வாகனச் சரிபார்ப்பு", "Sales and reports": "விற்பனை மற்றும் அறிக்கைகள்", "Reviews": "மதிப்பீடுகள்", "Customer support requests": "வாடிக்கையாளர் உதவி கோரிக்கைகள்", "Customers": "வாடிக்கையாளர்கள்", "New device sign-ins": "புதிய சாதன உள்நுழைவுகள்", "Transport companies": "போக்குவரத்து நிறுவனங்கள்", "Offers and coupons": "சலுகைகள் மற்றும் கூப்பன்கள்", "Referral rewards": "பரிந்துரை வெகுமதிகள்", "Help videos": "உதவி வீடியோக்கள்", "Admin activity logs": "நிர்வாக செயல்பாட்டு பதிவுகள்", "Delivery fee proposals": "டெலிவரி கட்டண முன்மொழிவுகள்", "Customer Account": "வாடிக்கையாளர் கணக்கு", "Loading account details...": "கணக்கு விவரம் ஏற்றப்படுகிறது...", "Shop Products": "பொருட்களை வாங்க", "Home": "முகப்பு", "Loading...": "ஏற்றப்படுகிறது...", "My Bookings": "எனது முன்பதிவுகள்", "Bookings made with this account will appear here.": "இந்தக் கணக்கில் செய்யப்பட்ட முன்பதிவுகள் இங்கே காட்டப்படும்.", "Help": "உதவி", "Direct from farmers to you": "விவசாயியிடமிருந்து நேரடியாக உங்களுக்கு", "Create Account": "கணக்கை உருவாக்கு", "Back": "பின்னால்", "Create a New Account": "புதிய கணக்கு உருவாக்கு", "Choose your preferred sign-in method.": "உங்களுக்கு விருப்பமான உள்நுழைவு முறையைத் தேர்வு செய்யுங்கள்.", "← Home": "← முகப்புப் பக்கம்", "Verify mobile number.": "கைபேசி எண்ணைச் சரிபார்க்கவும்.", "Select service districts ▾": "சேவை மாவட்டங்களைத் தேர்வு செய்யவும் ▾", "No districts selected": "மாவட்டங்கள் தேர்வு செய்யப்படவில்லை", "Submit Registration": "பதிவைச் சமர்ப்பிக்கவும்", "Verify company mobile number.": "நிறுவன கைபேசி எண்ணைச் சரிபார்க்கவும்.", "Submit Company Registration": "நிறுவனப் பதிவைச் சமர்ப்பிக்கவும்", "10% is added to the base price you set. Nothing is deducted from your base price.": "நீங்கள் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும். உங்கள் அடிப்படை விலையிலிருந்து பிடித்தம் செய்யப்படாது.", "Farmer Registration Page": "விவசாயிகளுக்கான பதிவு பக்கம்", "I confirm that my information is correct. I agree that 10% will be added to the base price I set, and nothing will be deducted from my price.": "என் தகவல்கள் சரியானவை. நான் நிர்ணயிக்கும் அடிப்படை விலைக்கு மேலாக 10% சேர்க்கப்படும்; என் விலையிலிருந்து பிடித்தம் செய்யப்படாது என்பதை ஏற்கிறேன்.", "Shop by Category": "உங்கள் தேவைக்கு ஏற்ற வகைகள்", "Explore a range of products from local farms.": "பண்ணையிலிருந்து கிடைக்கும் பல்வேறு பொருட்களைப் பாருங்கள்.", "All Products →": "அனைத்து பொருட்களும் →", "Vegetables": "காய்கறிகள்", "Fruits": "பழங்கள்", "Rice & Grains": "அரிசி & தானியங்கள்", "Pulses": "பயறு வகைகள்", "Coconut": "தேங்காய்", "Honey & Jaggery": "தேன் & வெல்லம்", "Eggs & Dairy": "முட்டை & பால்", "Spices": "மசாலா பொருட்கள்", "Native Cattle": "நாட்டு மாடு", "Goats": "ஆடுகள்", "Chickens": "கோழிகள்", "Trust, transparency and support for farmers.": "நேர்மை, வெளிப்படைத்தன்மை, விவசாயிகளுக்கு ஆதரவு.", "Direct Opportunities for Farmers": "விவசாயிக்கு நேரடி வாய்ப்பு", "A marketplace that helps you reach more customers with your produce.": "உங்கள் விளைபொருட்களை அதிக வாடிக்கையாளர்களிடம் கொண்டு செல்ல உதவும் சந்தை.", "Transparent Pricing": "விலை வெளிப்படைத்தன்மை", "Base prices and platform fees are displayed clearly.": "அடிப்படை விலை மற்றும் தளக் கட்டண விவரங்கள் தெளிவாகக் காட்டப்படும்.", "Approved Listings": "ஒப்புதல் பெற்ற பதிவுகள்", "Product listings are reviewed by the admin before publication.": "வெளியிடப்படும் முன் பொருள் பதிவுகள் நிர்வாகத்தால் பரிசீலிக்கப்படும்.", "How It Works": "எப்படி செயல்படுகிறது?", "A simple journey from farm to your home.": "விவசாயியிடமிருந்து உங்கள் வீட்டிற்கு — எளிய வழி.", "The Farmer Registers": "விவசாயி பதிவு செய்கிறார்", "The farmer lists products, prices, stock and photos.": "விவசாயி தனது பொருட்கள், விலை, இருப்பு மற்றும் புகைப்படங்களைப் பதிவிடுகிறார்.", "You Choose": "நீங்கள் தேர்வு செய்கிறீர்கள்", "You can pre-book after checking product details and harvest dates.": "பொருள் விவரங்கள் மற்றும் அறுவடைத் தேதியைப் பார்த்து முன்பதிவு செய்யலாம்.", "Delivery Is Arranged": "டெலிவரி ஏற்பாடு செய்யப்படும்", "Customer Reviews": "வாடிக்கையாளர் கருத்துகள்", "Reviews shared after genuine orders.": "உண்மையான ஆர்டர்களுக்குப் பிறகு பகிரப்படும் மதிப்பீடுகள்.", "Verified reviews for completed orders will appear here when available.": "முடிக்கப்பட்ட ஆர்டர்களுக்கான சரிபார்க்கப்பட்ட மதிப்பீடுகள் கிடைத்ததும் இங்கே காட்டப்படும்.", "List your farm produce online and reach new customers.": "உங்கள் விளைபொருட்களை ஆன்லைனில் பட்டியலிட்டு, புதிய வாடிக்கையாளர்களை அடையுங்கள்.", "Register as a Farmer →": "விவசாயியாக பதிவு செய்க →", "A trusted marketplace connecting farmers and customers.": "விவசாயியும் வாடிக்கையாளரும் இணையும் நம்பிக்கையான சந்தை.", "Quick Links": "விரைவு இணைப்புகள்", "Products": "பொருட்கள்", "Booking Status": "முன்பதிவு நிலை", "Accounts & Registration": "கணக்கு & பதிவு", "Customer Login": "வாடிக்கையாளர் உள்நுழைவு", "Farmer Registration": "விவசாயி பதிவு", "Farmer Login": "விவசாயி உள்நுழைவு", "Delivery Partner": "டெலிவரி பங்குதாரர்", "Help & Information": "உதவி & தகவல்", "Contact": "தொடர்பு" };
+      Object.assign(taToEn, siteTaToEn); Object.assign(enToTa, siteEnToTa);
+      function choose(raw) {
+        if (typeof raw !== "string") return raw;
+        let value = raw;
+        const dictionary = language === "ta" ? enToTa : taToEn;
+        for (const [source, target] of Object.entries(dictionary).sort((a, b) => b[0].length - a[0].length)) { if (value.includes(source)) value = value.split(source).join(target); }
+        if (!/[\u0B80-\u0BFF]/.test(value)) return value;
+        const parts = value.split(/\s*\/\s*/);
+        if (parts.length < 2) return value;
+        return (parts.find(part => language === "ta" ? /[\u0B80-\u0BFF]/.test(part) : !/[\u0B80-\u0BFF]/.test(part)) || value).trim();
+      }
+      function apply() {
+        document.title = choose(document.title);
+        const nativeAlert = window.alert.bind(window);
+        const nativeConfirm = window.confirm.bind(window);
+        const nativePrompt = window.prompt.bind(window);
+        if (!window.__jfLanguageDialogs) {
+          window.alert = (message) => nativeAlert(choose(String(message)));
+          window.confirm = (message) => nativeConfirm(choose(String(message)));
+          window.prompt = (message, defaultValue) => nativePrompt(choose(String(message)), defaultValue);
+          window.__jfLanguageDialogs = true;
+        }
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let node;
+        while (node = walker.nextNode()) {
+          const parent = node.parentElement;
+          if (!parent || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/i.test(parent.tagName)) continue;
+          if (!textOriginals.has(node)) textOriginals.set(node, node.nodeValue);
+          const translated = choose(textOriginals.get(node));
+          if (node.nodeValue !== translated) node.nodeValue = translated;
+        }
+        document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el => {
+          if (!attrOriginals.has(el)) attrOriginals.set(el, { placeholder: el.getAttribute("placeholder"), title: el.getAttribute("title"), aria: el.getAttribute("aria-label") });
+          const original = attrOriginals.get(el);
+          if (original.placeholder !== null && el.getAttribute("placeholder") !== choose(original.placeholder)) el.setAttribute("placeholder", choose(original.placeholder));
+          if (original.title !== null && el.getAttribute("title") !== choose(original.title)) el.setAttribute("title", choose(original.title));
+          if (original.aria !== null && el.getAttribute("aria-label") !== choose(original.aria)) el.setAttribute("aria-label", choose(original.aria));
+        });
+        document.documentElement.lang = language;
+        const button = document.getElementById("jf-language-toggle");
+        if (button) { const label = language === "ta" ? "English" : "தமிழ்"; if (button.textContent !== label) button.textContent = label; }
+      }
+      function init() {
+        if (!document.getElementById("jf-language-toggle")) {
+          const button = document.createElement("button"); button.type = "button"; button.id = "jf-language-toggle";
+          button.addEventListener("click", () => { language = language === "ta" ? "en" : "ta"; localStorage.setItem(KEY, language); apply(); });
+          document.body.appendChild(button);
+        }
+        apply();
+        new MutationObserver(() => apply()).observe(document.body, { childList: true, subtree: true });
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+    })();
+  </script>
+  <script id="jf-pwa-register">
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(error => console.warn("Jinna Farms offline support unavailable:", error));
+      });
+    }
+  </script>
+  <script id="jinna-home-brand-link">
+    (function () {
+      function linkBrandToHome() {
+        var candidates = document.querySelectorAll('header .brand,header h1,header h2,.top .brand,.top h1,.top h2,.header .brand,.header h1,.brand,.harvest-brand,body > h1,body > h2,main h1,main h2,h1,h2');
+        var brand = null;
+        for (var i = 0; i < candidates.length; i++) {
+          var el = candidates[i];
+          if (/Jinna\s*Farms/i.test(el.textContent || '') && !el.closest('a')) { brand = el; break; }
+        }
+        if (!brand) return;
+        var link = document.createElement('a');
+        link.href = './index.html';
+        link.setAttribute('aria-label', 'Jinna Farms - Home');
+        link.style.color = 'inherit';
+        link.style.textDecoration = 'none';
+        link.style.cursor = 'pointer';
+        while (brand.firstChild) link.appendChild(brand.firstChild);
+        brand.appendChild(link);
+        brand.style.cursor = 'pointer';
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', linkBrandToHome, { once: true });
+      else linkBrandToHome();
+    })();
+  </script>
 </body>
+
 </html>
