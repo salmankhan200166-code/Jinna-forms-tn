@@ -362,10 +362,10 @@ function clearAllFilters(){const cleanUrl=new URL(location.href);cleanUrl.search
 function updateFilterCount(){const count=(manualFarmArea?1:0)+(document.getElementById("readyDateFilter")?.value?1:0)+(document.getElementById("seasonalFilter")?.value?1:0)+(customerLocationConsent?1:0)+Object.values(categoryFilterValues).filter(v=>v!==""&&v!==null&&v!==undefined).length;const badge=document.getElementById("filterCount");if(badge){badge.hidden=count===0;badge.textContent=String(count);}}
 
 const categoryFilterSpecs={
- "Vegetables":[["variety","Variety","text"],["organic","Organic","select:Yes,No"],["freshness","Freshness","select:Harvested today,1 day,2 days,3+ days"]],
- "Fruits":[["variety","Variety","text"],["ripeness","Ripeness","select:Raw,Half ripe,Ripe"],["organic","Organic","select:Yes,No"]],
- "Grains":[["variety","Variety","text"],["grain_type","Grain type","text"],["quality_grade","Quality grade","select:Standard,Premium"]],
- "Pulses":[["variety","Variety","text"],["pulse_type","Pulse type","text"],["organic","Organic","select:Yes,No"]],
+ "Vegetables":[["subcategory","Product variety","text"],["organic","Organic","select:Yes,No"],["freshness","Freshness","select:Harvested today,1 day,2 days,3+ days"]],
+ "Fruits":[["subcategory","Product variety","text"],["ripeness","Ripeness","select:Raw,Half ripe,Ripe"],["organic","Organic","select:Yes,No"]],
+ "Grains":[["subcategory","Product variety","text"],["grain_type","Grain type","text"],["quality_grade","Quality grade","select:Standard,Premium"]],
+ "Pulses":[["subcategory","Product variety","text"],["pulse_type","Pulse type","text"],["organic","Organic","select:Yes,No"]],
  "Coconut & Banana Products":[["subcategory","Product variety","text"],["product_group","Product group","select:Coconut,Banana"],["product_form","Product form","select:Whole,Kernel,Oil,Husk,Shell,Rope,Fresh fruit,Stem,Flower,Leaf"]],
  "Honey & Jaggery":[["subcategory","Product variety","text"],["source","Source","text"],["purity","Purity","select:Raw,Filtered"]],
  "Eggs & Dairy":[["egg_type","Egg type","select:Country,Commercial,Duck,Quail"],["size","Egg size","select:Small,Medium,Large"],["dairy_type","Dairy type","select:Cow milk,Buffalo milk,Curd,Ghee,Other"],["fat_content","Fat content","text"],["expiry_date","Expiry date","date"]],
@@ -507,6 +507,8 @@ async function loadProducts() {
   if (selectedCategory) {
     if(selectedCategory==="Eggs & Dairy") query=query.in("category",["Eggs & Dairy","Eggs","Dairy"]);
     else if(selectedCategory==="Grocery & Home Essentials") query=query.in("category",["Grocery & Home Essentials","Grocery"]);
+    else if(selectedCategory==="Coconut & Banana Products") query=query.in("category",["Coconut & Banana Products","Coconut","Banana"]);
+    else if(selectedCategory==="Honey & Jaggery") query=query.in("category",["Honey & Jaggery","Honey"]);
     else query = query.ilike("category", selectedCategory);
   }
   if (searchTerm) {
