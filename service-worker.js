@@ -1,4 +1,4 @@
-const CACHE_NAME = "jinna-farms-shell-v87";
+const CACHE_NAME = "jinna-farms-shell-v88";
 const APP_SHELL = [
   "./",
   "./index.html",
