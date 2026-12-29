@@ -648,7 +648,7 @@ async function loadProducts() {
     return;
   }
 
-  if(selectedSubcategory){const wanted=selectedSubcategory.trim().toLowerCase();data=(data||[]).filter(p=>String(p.product_attributes?.subcategory||"").trim().toLowerCase()===wanted);}
+  if(selectedSubcategory){const wanted=selectedSubcategory.trim().toLowerCase();data=(data||[]).filter(p=>{const attrs=p.product_attributes||{};const actual=String(attrs.subcategory||attrs.meat_type||"").trim().toLowerCase();if(selectedCategory==="Meat & Poultry"&&wanted==="fish & seafood")return /fish|seafood|prawn|shrimp|crab|squid|sardine|mackerel|tuna|pomfret/i.test(actual);return actual===wanted;});}
   const salesMode=params.get("mode");
   const retailPanel=document.getElementById("retailShoppingPanel");
   if(retailPanel)retailPanel.hidden=salesMode!=="retail";
