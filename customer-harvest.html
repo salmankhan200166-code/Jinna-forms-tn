@@ -1097,6 +1097,7 @@ async function bookProduct(product) {
         <label>Delivery Date / விநியோக தேதி</label>
         <input id="deliveryDate" type="date" required
           style="width:100%;padding:11px;margin:6px 0 8px;">
+        <small id="bulkDeliveryWindowNote" style="display:block;color:#555;margin:0 0 12px;">Bulk delivery can be scheduled 2–7 days from today, on or after the product ready / harvest date.</small>
 
         <p style="font-size:12px;color:#555;margin:0 0 16px;">
           Please inspect the goods at pickup / handover before accepting them. / பொருளைப் பெறும்போது ஏற்றுக்கொள்வதற்கு முன் நேரில் சரிபார்க்கவும்.
@@ -1167,7 +1168,27 @@ async function bookProduct(product) {
   ].join("-");
 
   const harvestDate = product.ready_date || product.harvest_date || today;
-  dateInput.min = harvestDate > today ? harvestDate : today;
+  const dateAfterDays = days => {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    d.setDate(d.getDate() + days);
+    return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
+  };
+  function updateDeliveryWindow() {
+    const isBulkOrder = orderTypeControl.value === "bulk";
+    const earliest = isBulkOrder ? dateAfterDays(2) : today;
+    dateInput.min = harvestDate > earliest ? harvestDate : earliest;
+    dateInput.max = isBulkOrder ? dateAfterDays(7) : "";
+    if (dateInput.value && (dateInput.value < dateInput.min || (dateInput.max && dateInput.value > dateInput.max))) dateInput.value = "";
+    dateInput.setCustomValidity(dateInput.max && dateInput.min > dateInput.max
+      ? "This product is not ready within the 2–7 day bulk delivery window. Choose another product or order type."
+      : "");
+    const note = overlay.querySelector("#bulkDeliveryWindowNote");
+    if (note) note.textContent = isBulkOrder
+      ? "Bulk delivery can be scheduled 2–7 days from today, on or after the product ready / harvest date."
+      : "Choose a delivery date on or after the product ready / harvest date.";
+  }
+  updateDeliveryWindow();
+  orderTypeControl.addEventListener("change", updateDeliveryWindow);
 
   function calculateAmount() {
     const qty = Number($("bookingQty").value) || 0;
@@ -1234,8 +1255,8 @@ async function bookProduct(product) {
       return;
     }
 
-    if (!deliveryDate || deliveryDate < dateInput.min) {
-      alert("Choose a valid delivery date / சரியான விநியோக தேதியைத் தேர்வு செய்யவும்");
+    if (!deliveryDate || deliveryDate < dateInput.min || (dateInput.max && deliveryDate > dateInput.max)) {
+      alert("Choose a valid delivery date within the available delivery window / கிடைக்கும் விநியோக காலத்திற்குள் தேதியைத் தேர்வு செய்யவும்");
       return;
     }
     const deliveryMode=$("deliveryMode").value;
