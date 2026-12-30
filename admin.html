@@ -2386,7 +2386,7 @@
         db.from("transport_companies").select("id,company_name,mobile,service_districts").eq("status", "approved").order("company_name")
       ]);
       const district = String(booking.delivery_district || "").trim();
-      const partnerRows = (partners.data || []).filter(p => (!district || (p.service_districts || []).includes(district)) && partnerWithinWorkingHours(p, booking.delivery_date));
+      const partnerRows = (partners.data || []).filter(p => (!district || (p.service_districts || []).includes(district)) && partnerWithinWorkingHours(p,booking.delivery_date));
       const companyRows = (companies.data || []).filter(p => !district || (p.service_districts || []).includes(district));
       partnerRows.forEach(p => { const o = document.createElement("option"); o.value = "partner:" + p.id; const a = p.availability || {}; const hours = a.start_time && a.end_time ? a.start_time + "–" + a.end_time : "Hours not set"; o.textContent = "Partner · " + p.full_name + " · " + p.mobile + " · " + hours; select.appendChild(o); });
       companyRows.forEach(p => { const o = document.createElement("option"); o.value = "company:" + p.id; o.textContent = "Company · " + p.company_name + " · " + p.mobile; select.appendChild(o); });
