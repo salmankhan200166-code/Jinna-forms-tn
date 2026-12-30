@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123d27">
+<title>Partner Login | Jinna Farms</title>
+<style>
+:root{--green:#123d27;--green2:#1d5738;--cream:#f7f7ef;--ink:#172b20;--muted:#68776c;--line:#e6e9df}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif;display:grid;place-items:center;padding:20px}
+.wrap{width:min(100%,560px)}.brand{display:block;text-align:center;color:var(--green);font:800 30px Georgia,serif;text-decoration:none;margin-bottom:7px}.tag{text-align:center;color:var(--muted);font-size:13px;margin-bottom:25px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 14px 40px #102d1d12}.panel h1{text-align:center;color:var(--green);font-size:24px;margin:0 0 8px}.intro{text-align:center;color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 22px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:13px}.choice{display:flex;flex-direction:column;gap:9px;min-height:145px;padding:19px;border:1px solid var(--line);border-radius:15px;background:#fbfcf8;text-decoration:none;color:var(--green);transition:.2s}.choice:hover{border-color:#8eaa91;transform:translateY(-2px);box-shadow:0 8px 22px #102d1d10}.choice strong{font-size:18px}.choice span{font-size:12px;line-height:1.5;color:var(--muted)}.arrow{margin-top:auto;font-size:13px;font-weight:800;color:var(--green2)}
+.register{margin-top:20px;padding-top:17px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--muted);line-height:1.9}.register a,.back{color:var(--green2);font-weight:700;text-decoration:none}.back{display:block;text-align:center;margin-top:18px;font-size:13px}
+@media(max-width:420px){.panel{padding:20px}.choices{grid-template-columns:1fr}.choice{min-height:112px}}
+ .toolbar{display:flex;justify-content:center;gap:8px;margin:-12px 0 16px}.toolbar button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;color:var(--green);font-size:12px;font-weight:700;cursor:pointer}html[data-jf-theme="dark"] body{background:#101a14;color:#e7eee8}html[data-jf-theme="dark"] .panel,html[data-jf-theme="dark"] .choice{background:#19271e;color:#e7eee8;border-color:#34483a}html[data-jf-theme="dark"] .choice span,html[data-jf-theme="dark"] .intro,html[data-jf-theme="dark"] .tag{color:#b8c8bb}html[data-jf-theme="dark"] .toolbar button{background:#19271e;color:#e7eee8;border-color:#34483a}</style>
+</head>
+<body>
+<main class="wrap">
+<a class="brand" href="index.html">Jinna Farms</a>
+<p class="tag">From Farm to Customer</p><div class="toolbar"><button id="langButton" type="button">தமிழ்</button><button id="themeToggle" type="button">Dark / Light</button></div>
+<section class="panel">
+<h1 data-en="Partner Login" data-ta="கூட்டாளர் உள்நுழைவு">Partner Login</h1>
+<p class="intro" data-en="Choose your account type to continue to your existing dashboard or create a partner account." data-ta="உங்கள் கணக்கு வகையைத் தேர்ந்தெடுத்து Dashboard-க்கு செல்லுங்கள் அல்லது புதிய கூட்டாளர் கணக்கை உருவாக்குங்கள்.">Choose your account type to continue to your existing dashboard or create a partner account.</p>
+<div class="choices">
+<a class="choice" href="farmer-products.html"><strong data-en="Farmer" data-ta="விவசாயி">Farmer</strong><span data-en="Access your farm dashboard, products and customer bookings." data-ta="உங்கள் பண்ணை Dashboard, பொருட்கள் மற்றும் வாடிக்கையாளர் முன்பதிவுகளை நிர்வகிக்கவும்.">Access your farm dashboard, products and customer bookings.</span><span class="arrow" data-en="Continue as Farmer →" data-ta="விவசாயியாக தொடரவும் →">Continue as Farmer →</span></a>
+<a class="choice" href="seller-portal.html"><strong data-en="Seller" data-ta="விற்பனையாளர்">Seller</strong><span data-en="Access Wholesale, Retail, Grocery and Pet Shop seller accounts." data-ta="மொத்த, சில்லறை, மளிகை மற்றும் Pet Shop விற்பனையாளர் கணக்குகளை அணுகவும்.">Access Wholesale, Retail, Grocery and Pet Shop seller accounts.</span><span class="arrow" data-en="Continue as Seller →" data-ta="விற்பனையாளராக தொடரவும் →">Continue as Seller →</span></a>
+</div>
+<div class="register"><span data-en="New Farmer?" data-ta="புதிய விவசாயியா?">New Farmer?</span> <a href="farmer-register.html" data-en="Farmer Registration" data-ta="விவசாயி பதிவு">Farmer Registration</a><br><span data-en="New Seller?" data-ta="புதிய விற்பனையாளரா?">New Seller?</span> <a href="seller-portal.html" data-en="Seller Registration" data-ta="விற்பனையாளர் பதிவு">Seller Registration</a></div>
+</section>
+<a class="back" href="index.html" data-en="← Back to Home" data-ta="← முகப்புக்குத் திரும்பு">← Back to Home</a>
+</main>
+<script>
+const languageKey="jinna-farms-language-v2";
+let isTamil=localStorage.getItem(languageKey)==="ta";
+function paintLanguage(){document.documentElement.lang=isTamil?"ta":"en";document.getElementById("langButton").textContent=isTamil?"English":"தமிழ்";document.querySelectorAll("[data-ta][data-en]").forEach(el=>el.textContent=el.dataset[isTamil?"ta":"en"]);}
+document.getElementById("langButton").addEventListener("click",()=>{isTamil=!isTamil;localStorage.setItem(languageKey,isTamil?"ta":"en");paintLanguage();});paintLanguage();
+(function(){const key="jinna-farms-theme";const saved=localStorage.getItem(key);document.documentElement.setAttribute("data-jf-theme",saved==="dark"?"dark":"light");const btn=document.getElementById("themeToggle");function paint(){btn.textContent=document.documentElement.getAttribute("data-jf-theme")==="dark"?"Light Theme":"Dark Theme";}btn.addEventListener("click",()=>{const next=document.documentElement.getAttribute("data-jf-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-jf-theme",next);localStorage.setItem(key,next);paint();});paint();})();
+</script>
+</body>
+</html>
