@@ -1168,6 +1168,7 @@ async function bookProduct(product) {
   ].join("-");
 
   const harvestDate = product.ready_date || product.harvest_date || today;
+  dateInput.min = harvestDate > today ? harvestDate : today;
   const dateAfterDays = days => {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     d.setDate(d.getDate() + days);
